@@ -1,0 +1,113 @@
+{
+  "task_id": "S02-06",
+  "status": "done",
+  "branch": "task/execution-v4",
+  "base_sha": "9791ab7e1cda8e717794405616d650ee20ac06cb",
+  "changed_paths": [
+    "tools/previews/training-flow/",
+    ".workflow/state.json",
+    ".workflow/CURRENT.md",
+    ".workflow/evidence/S02-06.json"
+  ],
+  "red": {
+    "command": ".local-tools/node-v24.21.0-darwin-arm64/bin/node --test tools/previews/training-flow/state.test.mjs",
+    "exit_code": 1,
+    "observed_failure": "8 existing tests passed; 6 new rest tests failed: missing persisted rest, missing rest_active guard and unknown rest-expired action. Direct command observed exit1; initial redirected log wrapper exit0 is not the RED exit.",
+    "not_an_environment_failure": true
+  },
+  "additional_red": [
+    {
+      "command": "PLAYWRIGHT_BROWSERS_PATH=.local-tools/playwright-browsers .local-tools/node-v24.21.0-darwin-arm64/bin/node tools/previews/training-flow/focus-browser-check.mjs",
+      "exit_code": 1,
+      "observed_failure": "Rest dialog absent after Save set, old inline timer still visible."
+    },
+    {
+      "command": "PLAYWRIGHT_BROWSERS_PATH=.local-tools/playwright-browsers .local-tools/node-v24.21.0-darwin-arm64/bin/node tools/previews/training-flow/focus-browser-check.mjs",
+      "exit_code": 1,
+      "observed_failure": "Tab after second rest button moved to BODY instead of first button; fixed explicit dialog focus wrap."
+    },
+    {
+      "command": "PLAYWRIGHT_BROWSERS_PATH=.local-tools/playwright-browsers .local-tools/node-v24.21.0-darwin-arm64/bin/node tools/previews/training-flow/focus-browser-check.mjs",
+      "exit_code": 1,
+      "observed_failure": "Collapsed timer expiry hid focused rest-chip and left BODY focused; expect #actual focused received inactive."
+    }
+  ],
+  "green": {
+    "command": ".local-tools/node-v24.21.0-darwin-arm64/bin/node --test tools/previews/training-flow/state.test.mjs",
+    "exit_code": 0,
+    "summary": "14/14 passed, no skips. Timed transitions, repeated +30, pause/resume/reload, expired timer, corrupt rest recovery and honest facts."
+  },
+  "regression_commands": [
+    {
+      "command": "PLAYWRIGHT_BROWSERS_PATH=.local-tools/playwright-browsers .local-tools/node-v24.21.0-darwin-arm64/bin/node tools/previews/training-flow/focus-browser-check.mjs",
+      "exit_code": 0,
+      "summary": "Exact two actions/order, reload deadline, pause/leave/resume/draft, blank/zero/skipped, full/partial, no-video/focus nextstep, failed upload/retry, isolated old key, expiry without logs, stable focus and Tab wrap, collapsed expiry focus without stealing from preview, theme/language and reduced motion."
+    },
+    {
+      "command": "PLAYWRIGHT_BROWSERS_PATH=.local-tools/playwright-browsers .local-tools/node-v24.21.0-darwin-arm64/bin/node tools/previews/training-flow/browser-check.mjs",
+      "exit_code": 0,
+      "summary": "Existing seven-concept interactions passed, including no-video, replacement review, gallery state isolation and keyboard/mobile dialogs."
+    },
+    {
+      "command": "PLAYWRIGHT_BROWSERS_PATH=.local-tools/playwright-browsers .local-tools/node-v24.21.0-darwin-arm64/bin/node tools/previews/training-flow/focus-visual-check.mjs",
+      "exit_code": 0,
+      "summary": "144 screenshot states (138 Focus +6 gallery), no horizontal overflow/JavaScript errors. Main action visible at tested phone height900; rest actions >=48px."
+    },
+    {
+      "command": "PLAYWRIGHT_BROWSERS_PATH=.local-tools/playwright-browsers .local-tools/node-v24.21.0-darwin-arm64/bin/node private-evidence/training-focus/extras.mjs",
+      "exit_code": 0,
+      "summary": "10 additional screenshots: empty-input/actions/preview/collapsed-rest/menu at390 dark UA and320 light EN."
+    },
+    {
+      "command": "PLAYWRIGHT_BROWSERS_PATH=.local-tools/playwright-browsers .local-tools/node-v24.21.0-darwin-arm64/bin/node private-evidence/training-focus/gallery-final.mjs",
+      "exit_code": 0,
+      "summary": "6 gallery states recaptured after removing broken archive link; 12 top/note screenshots prepared for review."
+    },
+    {
+      "command": "Inline Python contrast check using captured browser computed colors",
+      "exit_code": 0,
+      "summary": "Rest button text contrast: dark green8.33 red6.28, light green6.53 red6.48."
+    },
+    {
+      "command": "python tools/roadmap.py validate; python tools/roadmap.py next (separate commands)",
+      "exit_code": 0,
+      "summary": "176 valid cards; next S02-07, no skipped blockers."
+    }
+  ],
+  "acceptance": {
+    "rest_exact_actions": "passed_local_synthetic",
+    "rest_pause_recovery": "passed_local_synthetic",
+    "honest_facts": "passed_local_synthetic",
+    "focused_layout": "passed_local_synthetic",
+    "accessibility_visual": "passed_local_synthetic",
+    "preserve_variants": "passed_local_synthetic"
+  },
+  "manual_checks": [
+    "Personally inspected all138 Focus screenshots via46 uncropped contact sheets:1440/390/320, UA/EN, dark/light. Today/program/workout/plan-open/rest/pause/paused-overview/homework/report/next/progress, plus390UA empty reports/review error/unclear.",
+    "Personally inspected10 additional error/open-state screenshots via4 contact sheets; full desktop workout darkUA and rest lightEN inspected separately. No clipping, overlap or horizontal overflow in tested states.",
+    "Final gallery: inspected changed top and note blocks at1440/390/320 dark/light using12 screenshots/4 contact sheets. Unchanged historical card details were not re-audited in this card.",
+    "Initial visual review found native number spinner distraction; removed Focus-only spinners and recaptured matrix before final review.",
+    "Read scoped baseline diff. Reviewer checked unchanged HTML/SVG/gallery/browser dependencies, local assets, no secrets/external service calls. Seven historical layouts and separate analysis archive retained."
+  ],
+  "unverified": [
+    "Safari and real mobile devices/OS keyboard",
+    "Server persistence, multi-device recovery, system clock corrections and closed-tab recovery",
+    "Real uploads/AI/coach review/auth/billing; synthetic local prototype only",
+    "No participant usability sessions or demand validation"
+  ],
+  "scope_deviations": [
+    "Tracked reviewed pre-existing12-file training-flow prototype dependencies plus2 new Focus browser/visual harnesses, as allowed by card. Saved prior baseline in ignored private-evidence. Removed gallery link to untracked analysis archive to avoid404 in clean checkout; archive untouched.",
+    "No product runtime/API/DB/shared production CSS changes. Prior Todo Tree, analysis archive and S14-00 changes remain unstaged."
+  ],
+  "review": {
+    "reviewer": "/root/flow_audit",
+    "result": "approved_after_fix",
+    "findings": [
+      "Fixed P2 collapsed rest expiry focus; reviewer confirmed scoped fix and non-stealing preview behavior.",
+      "Removed broken link to untracked analysis archive per baseline dependency review."
+    ]
+  },
+  "push_status": "pending_at_commit",
+  "next_task": "S02-07",
+  "notes": "No deployment or outreach. S02-07 prepares a testing protocol; actual participant sessions need separate outreach authorization. Runtime integration remains S08-06/S09-07/S10-09 with their API dependencies."
+}

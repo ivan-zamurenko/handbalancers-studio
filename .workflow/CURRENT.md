@@ -1,3 +1,35 @@
+# S02-06: Focus-прототип перевірено — 2026-12-11
+
+Після погодження напряму roadmap оновлено комітом `9791ab7` (S00-10):
+9 нових карток, 176 разом; старі states/gates і backend dependencies збережено.
+S02-06 виконано в чинному `tools/previews/training-flow/`, режим `?mode=focus`.
+Локальний перегляд: http://127.0.0.1:8765/_previews/training-flow/index.html?mode=focus
+
+Один екран практики, одна головна дія; plan/actions розгортаються.
+Rest popup із затемненням і круговим mm:ss, зелена +30 секунд першою,
+червона Пропустити другою. Touch/Escape collapse без skip; pause/leave/
+resume/reload зберігають чернетку та залишок. Звіт одразу пояснює next-step.
+Попередні 7 концептів та їх стан збережені окремо.
+
+Перевірки: RED→GREEN 14 state tests, Focus browser і попередній browser-check.
+144 screenshot-стани:138 Focus +6 gallery; особистий огляд усіх138 Focus,
+додаткових10 error/open-state та12 фінальних top/note gallery screenshots.
+1440/390/320, UA/EN, dark/light; overflow/JS errors0. Read-only review:
+виправлено фокус після завершення згорнутого таймера й broken archive link.
+Evidence: `.workflow/evidence/S02-06.json`; деталі/команди/межі у preview README.
+
+Це synthetic локальний прототип: real AI/API/uploads/coach review не підключені.
+Safari, реальні телефони й системна клавіатура не перевірені. Product runtime,
+спільний CSS та БД не змінено. Старі Todo Tree/analysis/S14-00 зміни не staged.
+S02-06 commit/push pending на цьому checkpoint; власний SHA — після commit.
+
+Наступна картка: S02-07 — підготувати протокол перевірки з користувачами.
+Не надсилати запрошення та не вважати usability/попит підтвердженими.
+Runtime-перенесення — S08-06/S09-07/S10-09 після API; запуск пілота —
+після S16-09 dependency audit і чинних gates.
+
+## Попередній checkpoint
+
 # S00-10: погоджений напрям внесено в roadmap — 2026-12-11
 
 Власник доручив скоригувати roadmap і почати. Зареєстровано 9 нових
