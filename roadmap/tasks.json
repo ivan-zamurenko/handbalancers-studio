@@ -3128,7 +3128,8 @@
       "module": "planning",
       "kind": "e2e",
       "depends_on": [
-        "S08-05"
+        "S08-05",
+        "S02-06"
       ],
       "gates": [],
       "files": [
@@ -3149,6 +3150,10 @@
         {
           "name": "theme_responsive_c1",
           "expected": "Light/dark, 390/1440, нет overflow."
+        },
+        {
+          "name": "focused_today",
+          "expected": "Одна головна дія Start/Resume за наявними API; history/review до S09-09/S10-09 мають чесний empty/unavailable стан, без fake future data; UA/EN/mobile за Focus."
         }
       ],
       "api": "GET /api/me/plan; GET /api/me/calendar?from=&to=; bounded interval и ownership.",
@@ -3161,7 +3166,8 @@
       "card": "roadmap/tasks/S08-06_client_today.md",
       "read": [
         "docs/contracts.md",
-        "docs/database-invariants.md"
+        "docs/database-invariants.md",
+        "docs/plans/2026-12-11-product-direction.md"
       ]
     },
     {
@@ -3478,7 +3484,8 @@
       "module": "training",
       "kind": "e2e",
       "depends_on": [
-        "S09-06"
+        "S09-06",
+        "S02-06"
       ],
       "gates": [],
       "files": [
@@ -3511,6 +3518,14 @@
         {
           "name": "resume_priority_on_dashboard",
           "expected": "Начатая собственная session имеет приоритет над новым Start в C1."
+        },
+        {
+          "name": "rest_popup",
+          "expected": "Круговий mm:ss; дві дії +30 green/Skip red; repeated add, zero, touch collapse, tick focus stable."
+        },
+        {
+          "name": "paused_exit",
+          "expected": "Вийти до огляду й повернутися в ту саму paused-session із чернеткою/rest; server ACK/401/409/recovery чесні."
         }
       ],
       "api": "Нет нового публичного API.",
@@ -3523,7 +3538,8 @@
       "card": "roadmap/tasks/S09-07_workout_c3.md",
       "read": [
         "docs/contracts.md",
-        "docs/frontend.md"
+        "docs/frontend.md",
+        "docs/plans/2026-12-11-product-direction.md"
       ]
     },
     {
@@ -4085,13 +4101,15 @@
       "module": "reviews",
       "kind": "e2e",
       "depends_on": [
-        "S10-08"
+        "S10-08",
+        "S02-06"
       ],
       "gates": [],
       "files": [
         "server/templates/member/session_detail.html",
         "server/templates/member/feedback.html",
-        "server/studio/reviews/queries.py"
+        "server/studio/reviews/queries.py",
+        "server/templates/member/dashboard.html"
       ],
       "test_file": "tests/e2e/s10-09-member-feedback.spec.js",
       "test_cases": [
@@ -4110,6 +4128,14 @@
         {
           "name": "full_coach_client_cycle",
           "expected": "Упражнение → программа → назначение → выполнение → feedback работает локально."
+        },
+        {
+          "name": "visible_next_step",
+          "expected": "Наступна дія й причина видимі одразу; absent/insufficient review не стає technique score."
+        },
+        {
+          "name": "today_published_review",
+          "expected": "Today показує лише реальний published review власника і посилання на вже реалізовану історію; empty/pending не підмінено демоданими."
         }
       ],
       "api": "GET /api/me/reviews; GET /api/sessions/{id}/report.",
@@ -4122,7 +4148,8 @@
       "card": "roadmap/tasks/S10-09_member_feedback.md",
       "read": [
         "docs/contracts.md",
-        "docs/frontend.md"
+        "docs/frontend.md",
+        "docs/plans/2026-12-11-product-direction.md"
       ]
     },
     {
@@ -8375,6 +8402,517 @@
       "card": "roadmap/tasks/S14-22_coaching_rollout.md",
       "read": [
         "docs/ai-coaching.md",
+        "docs/contracts.md",
+        "docs/owner-gates.md"
+      ]
+    },
+    {
+      "id": "S00-10",
+      "stage": "00",
+      "slug": "product_direction_roadmap",
+      "title": "Уточнити roadmap під повний навчальний цикл",
+      "goal": "Зареєстровані окремі UX/research/content/planning/pilot задачі; чинні виконані задачі, gates й тарифи збережені.",
+      "module": "foundation",
+      "kind": "tooling",
+      "owner": "Integrator",
+      "complexity": "M",
+      "depends_on": [
+        "S00-09"
+      ],
+      "gates": [],
+      "files": [
+        "roadmap/tasks.json",
+        "roadmap/ROADMAP.md",
+        "roadmap/MILESTONES.md",
+        "docs/plans/2026-12-11-product-direction.md",
+        "docs/decisions.md",
+        "tools/tests/test_roadmap.py"
+      ],
+      "inputs": "Погоджений напрям 2026-12-11; чинні контракти й prerequisites картки.",
+      "outputs": "Зареєстровані окремі UX/research/content/planning/pilot задачі; чинні виконані задачі, gates й тарифи збережені.",
+      "test_file": "tools/tests/test_roadmap.py",
+      "test_cases": [
+        {
+          "name": "preserve_history",
+          "expected": "Усі попередні states/gates і completed definitions незмінні; нові функції todo."
+        },
+        {
+          "name": "valid_graph",
+          "expected": "Усі картки/read paths існують; DAG без циклів, JSON/картки/індекси узгоджені."
+        },
+        {
+          "name": "focus_first",
+          "expected": "Після цієї картки selector обирає S02-06; synthetic preview не закриває runtime/research."
+        },
+        {
+          "name": "honest_delivery",
+          "expected": "Визначені research, методика, missing planning UI і окремий аудит pilot readiness; ніякого fake Pro або пропуску security."
+        }
+      ],
+      "api": "Чинні API; нові контракти не вводити без явного опису всередині задачі.",
+      "db": "Немає DDL у документаційних/preview задачах. Для runtime revision визначається від actual head.",
+      "notes": "Поточне доручення: скоригувати roadmap і почати. Один writer, read-only review; не включати сторонні Todo Tree чи analysis зміни.",
+      "command": "python tools/roadmap.py validate && python -m unittest discover -s tools/tests -p test_roadmap.py -v",
+      "commit": "docs(roadmap): [S00-10] product direction roadmap",
+      "status": "todo",
+      "order": 7.21,
+      "card": "roadmap/tasks/S00-10_product_direction_roadmap.md",
+      "read": [
+        "docs/plans/2026-12-11-product-direction.md",
+        "docs/contracts.md",
+        "docs/owner-gates.md"
+      ]
+    },
+    {
+      "id": "S02-06",
+      "stage": "02",
+      "slug": "focused_training_prototype",
+      "title": "Зібрати один Focus-прототип повного заняття",
+      "goal": "Один синтетичний цикл з простим mobile UI, rest/pause popup, домашкою і видимим next-step звіту.",
+      "module": "ui",
+      "kind": "e2e",
+      "owner": "Integrator",
+      "complexity": "M",
+      "depends_on": [
+        "S00-10",
+        "S02-02",
+        "S02-03",
+        "S02-04"
+      ],
+      "gates": [],
+      "files": [
+        "tools/previews/training-flow/app.js",
+        "tools/previews/training-flow/state.js",
+        "tools/previews/training-flow/flow.css",
+        "tools/previews/training-flow/content.js",
+        "tools/previews/training-flow/gallery.js",
+        "tools/previews/training-flow/README.md",
+        "tools/previews/training-flow/state.test.mjs",
+        "tools/previews/training-flow/focus-browser-check.mjs"
+      ],
+      "inputs": "Погоджений напрям 2026-12-11; чинні контракти й prerequisites картки.",
+      "outputs": "Один синтетичний цикл з простим mobile UI, rest/pause popup, домашкою і видимим next-step звіту.",
+      "test_file": "tools/previews/training-flow/focus-browser-check.mjs",
+      "test_cases": [
+        {
+          "name": "rest_exact_actions",
+          "expected": "Popup із dim backdrop, circle mm:ss; рівно дві кнопки: зелена +30 секунд першою, червона Пропустити другою; repeated +30 і countdown zero."
+        },
+        {
+          "name": "rest_pause_recovery",
+          "expected": "Rest зберігається при reload, pause заморожує; touch/Escape collapse без skip; leave-paused→overview→resume зберігає session/чернетку/залишок."
+        },
+        {
+          "name": "honest_facts",
+          "expected": "Rest не записує/не пропускає підхід; blank/zero/skipped різні; явні full/partial finish; немає автоматичних доданих logs."
+        },
+        {
+          "name": "focused_layout",
+          "expected": "Компактний приклад, поле й одна головна дія на mobile; план/другорядні дії розкриваються; report одразу пояснює наступне заняття."
+        },
+        {
+          "name": "accessibility_visual",
+          "expected": "1440/390/320 UA/EN light/dark, keyboard/focus/reduced motion, overflow та sticky; screenshots особисто переглянуті."
+        },
+        {
+          "name": "preserve_variants",
+          "expected": "Старі сім макетів і їх sessionStorage ізольовані; existing state/browser checks проходять; лише synthetic дані."
+        }
+      ],
+      "api": "Чинні API; нові контракти не вводити без явного опису всередині задачі.",
+      "db": "Немає DDL у документаційних/preview задачах. Для runtime revision визначається від actual head.",
+      "notes": "Режим ?mode=focus у чинному preview, без нового продукту. Перевірені залежності index/art/gallery файлів дозволені для tracking існуючого untracked preview; попередній baseline зберегти. Не змінювати production CSS/API, не видавати sessionStorage за server persistence.",
+      "command": ".local-tools/node-v24.21.0-darwin-arm64/bin/node --test tools/previews/training-flow/state.test.mjs && PLAYWRIGHT_BROWSERS_PATH=.local-tools/playwright-browsers .local-tools/node-v24.21.0-darwin-arm64/bin/node tools/previews/training-flow/focus-browser-check.mjs",
+      "commit": "feat(ui): [S02-06] focused training prototype",
+      "status": "todo",
+      "order": 7.22,
+      "card": "roadmap/tasks/S02-06_focused_training_prototype.md",
+      "read": [
+        "docs/plans/2026-12-11-product-direction.md",
+        "docs/contracts.md",
+        "docs/owner-gates.md"
+      ]
+    },
+    {
+      "id": "S02-07",
+      "stage": "02",
+      "slug": "user_validation_protocol",
+      "title": "Підготувати перевірюваний протокол інтерв’ю й usability",
+      "goal": "Готові завдання, відбір учасників, privacy/consent, критерії й порожній журнал спостережень для 10 інтерв’ю та 5 usability.",
+      "module": "ui",
+      "kind": "tooling",
+      "owner": "Integrator",
+      "complexity": "M",
+      "depends_on": [
+        "S02-06"
+      ],
+      "gates": [],
+      "files": [
+        "docs/research/studio-user-validation.md",
+        "tools/check_user_validation.py"
+      ],
+      "inputs": "Погоджений напрям 2026-12-11; чинні контракти й prerequisites картки.",
+      "outputs": "Готові завдання, відбір учасників, privacy/consent, критерії й порожній журнал спостережень для 10 інтерв’ю та 5 usability.",
+      "test_file": "tools/check_user_validation.py",
+      "test_cases": [
+        {
+          "name": "nonleading_tasks",
+          "expected": "Питання про минулі реальні випадки до демонстрації; задачі без підказки відповіді."
+        },
+        {
+          "name": "predeclared_criteria",
+          "expected": "Запропоновані пороги, denominator, відмови й stop criteria записані до набору."
+        },
+        {
+          "name": "no_fabricated_participants",
+          "expected": "Учасники/результати не вигадані; підготовка не є проведеним дослідженням; outreach тільки за окремим дозволом."
+        }
+      ],
+      "api": "Чинні API; нові контракти не вводити без явного опису всередині задачі.",
+      "db": "Немає DDL у документаційних/preview задачах. Для runtime revision визначається від actual head.",
+      "notes": "Підготовка дозволена; нікому не надсилати запрошення. Пороги дослідження не стають фізичною методикою.",
+      "command": "python tools/check_user_validation.py",
+      "commit": "docs(ui): [S02-07] user validation protocol",
+      "status": "todo",
+      "order": 7.23,
+      "card": "roadmap/tasks/S02-07_user_validation_protocol.md",
+      "read": [
+        "docs/plans/2026-12-11-product-direction.md",
+        "docs/contracts.md",
+        "docs/owner-gates.md"
+      ]
+    },
+    {
+      "id": "S02-08",
+      "stage": "02",
+      "slug": "observed_usability",
+      "title": "Перевірити Focus на реальних учасниках",
+      "goal": "Спостереження за 10 інтерв’ю/5 usability, конкретні UX findings і повторна перевірка критичних виправлень.",
+      "module": "ui",
+      "kind": "gate",
+      "owner": "Integrator",
+      "complexity": "M",
+      "depends_on": [
+        "S02-07"
+      ],
+      "gates": [
+        "G_PRIVACY"
+      ],
+      "files": [
+        "docs/research/studio-usability-findings.md",
+        "tools/check_user_validation.py"
+      ],
+      "inputs": "Погоджений напрям 2026-12-11; чинні контракти й prerequisites картки.",
+      "outputs": "Спостереження за 10 інтерв’ю/5 usability, конкретні UX findings і повторна перевірка критичних виправлень.",
+      "test_file": "tools/check_user_validation.py",
+      "test_cases": [
+        {
+          "name": "actual_sessions",
+          "expected": "Реальні добровільні учасники за погодженим набором/consent; немає synthetic user evidence."
+        },
+        {
+          "name": "critical_path",
+          "expected": "Start/log/rest/pause/leave/full-partial/no-video/report nextstep без підказок; зафіксовані помилки й hesitation."
+        },
+        {
+          "name": "privacy_and_decision",
+          "expected": "Публічний звіт без персональних даних, фактичні denominator і рішення; немає учасників — env_blocked."
+        }
+      ],
+      "api": "Чинні API; нові контракти не вводити без явного опису всередині задачі.",
+      "db": "Немає DDL у документаційних/preview задачах. Для runtime revision визначається від actual head.",
+      "notes": "Gate privacy не замінює явного дозволу на контактування. Наявний дозвіл на локальну розробку не означає outreach.",
+      "command": "python tools/check_user_validation.py --observations",
+      "commit": "feat(ui): [S02-08] observed usability",
+      "status": "todo",
+      "order": 7.24,
+      "card": "roadmap/tasks/S02-08_observed_usability.md",
+      "read": [
+        "docs/plans/2026-12-11-product-direction.md",
+        "docs/contracts.md",
+        "docs/owner-gates.md"
+      ]
+    },
+    {
+      "id": "S05-08",
+      "stage": "05",
+      "slug": "focused_public_journey",
+      "title": "Уточнити нішеву пропозицію й публічний шлях",
+      "goal": "Зрозуміла аудиторія, приклад навчання/розбору, автор і чесні self/AI/human пакети у public/onboarding UI.",
+      "module": "public",
+      "kind": "e2e",
+      "owner": "Integrator",
+      "complexity": "M",
+      "depends_on": [
+        "S02-07",
+        "S05-03b"
+      ],
+      "gates": [],
+      "files": [
+        "server/templates/public/",
+        "server/studio/public/routes.py",
+        "tests/e2e/s05-08-focused-public-journey.spec.js"
+      ],
+      "inputs": "Погоджений напрям 2026-12-11; чинні контракти й prerequisites картки.",
+      "outputs": "Зрозуміла аудиторія, приклад навчання/розбору, автор і чесні self/AI/human пакети у public/onboarding UI.",
+      "test_file": "tests/e2e/s05-08-focused-public-journey.spec.js",
+      "test_cases": [
+        {
+          "name": "specific_value",
+          "expected": "Відвідувач бачить кому допомагає Studio і приклад наступної дії; немає гарантій строку результату."
+        },
+        {
+          "name": "honest_tiers",
+          "expected": "Ціни, shared published catalog і trial contract незмінні; AI позначено; недоступна користь не продається."
+        },
+        {
+          "name": "retained_inputs",
+          "expected": "Onboarding не губить відповіді, UA/EN/themes/320/390/1440 і prelaunch readiness перевірені."
+        }
+      ],
+      "api": "Чинні API; нові контракти не вводити без явного опису всередині задачі.",
+      "db": "Немає DDL у документаційних/preview задачах. Для runtime revision визначається від actual head.",
+      "notes": "",
+      "command": "npx playwright test tests/e2e/s05-08-focused-public-journey.spec.js --project=chromium",
+      "commit": "feat(product): [S05-08] focused public journey",
+      "status": "todo",
+      "order": 41.1,
+      "card": "roadmap/tasks/S05-08_focused_public_journey.md",
+      "read": [
+        "docs/plans/2026-12-11-product-direction.md",
+        "docs/contracts.md",
+        "docs/owner-gates.md"
+      ]
+    },
+    {
+      "id": "S06-08",
+      "stage": "06",
+      "slug": "initial_learning_route",
+      "title": "Підготувати перший повний навчальний маршрут",
+      "goal": "Власник затвердив prerequisites, демонстрації, cues, критерії, навантаження й правила повторної оцінки для першої групи.",
+      "module": "exercises",
+      "kind": "gate",
+      "owner": "Integrator",
+      "complexity": "M",
+      "depends_on": [
+        "S07-09",
+        "S02-07"
+      ],
+      "gates": [
+        "G_METHOD",
+        "G_RULES"
+      ],
+      "files": [
+        "docs/content/initial-handstand-route.md",
+        "tools/check_learning_route.py"
+      ],
+      "inputs": "Погоджений напрям 2026-12-11; чинні контракти й prerequisites картки.",
+      "outputs": "Власник затвердив prerequisites, демонстрації, cues, критерії, навантаження й правила повторної оцінки для першої групи.",
+      "test_file": "tools/check_learning_route.py",
+      "test_cases": [
+        {
+          "name": "owner_method",
+          "expected": "Немає вигаданих анатомічних норм/навантаження; зміст і межі перевіряє власник."
+        },
+        {
+          "name": "complete_route",
+          "expected": "Підготовка/прогресія, приклад, ціль, rest, insufficient evidence й readiness покриті."
+        },
+        {
+          "name": "published_versions",
+          "expected": "Контент використовує чинний immutable publish; all-paid shared catalog збережений."
+        }
+      ],
+      "api": "Чинні API; нові контракти не вводити без явного опису всередині задачі.",
+      "db": "Немає DDL у документаційних/preview задачах. Для runtime revision визначається від actual head.",
+      "notes": "",
+      "command": "python tools/check_learning_route.py",
+      "commit": "feat(product): [S06-08] initial learning route",
+      "status": "todo",
+      "order": 58.1,
+      "card": "roadmap/tasks/S06-08_initial_learning_route.md",
+      "read": [
+        "docs/plans/2026-12-11-product-direction.md",
+        "docs/contracts.md",
+        "docs/owner-gates.md"
+      ]
+    },
+    {
+      "id": "S11-13",
+      "stage": "11",
+      "slug": "reviewed_plan_ui",
+      "title": "З’єднати review із майбутнім планом",
+      "goal": "Тренер бачить контекст, обирає source версію, preview before/after, підтверджує apply; клієнт бачить причину наступного заняття.",
+      "module": "planning",
+      "kind": "e2e",
+      "owner": "Integrator",
+      "complexity": "M",
+      "depends_on": [
+        "S11-05",
+        "S10-09",
+        "S02-06"
+      ],
+      "gates": [],
+      "files": [
+        "server/templates/coach/review_plan.html",
+        "server/templates/member/feedback.html",
+        "server/static/js/features/planning/review-plan.js",
+        "tests/e2e/s11-13-reviewed-plan.spec.js"
+      ],
+      "inputs": "Погоджений напрям 2026-12-11; чинні контракти й prerequisites картки.",
+      "outputs": "Тренер бачить контекст, обирає source версію, preview before/after, підтверджує apply; клієнт бачить причину наступного заняття.",
+      "test_file": "tests/e2e/s11-13-reviewed-plan.spec.js",
+      "test_cases": [
+        {
+          "name": "review_to_apply",
+          "expected": "Опублікований review→дозволена нова/похідна версія→preview→atomic apply→клієнтська причина."
+        },
+        {
+          "name": "immutability_revision",
+          "expected": "Stale revision/started occurrence/completed history захищені на сервері; published дерево не редагується."
+        },
+        {
+          "name": "owner_entitlement",
+          "expected": "Права тренера й актуальний тариф перевірені; private notes не клієнтський feedback."
+        },
+        {
+          "name": "honest_unchanged",
+          "expected": "Без зміни є пояснення повторення, без достатніх даних немає висновку; UA/EN/themes/error input preserved."
+        }
+      ],
+      "api": "Чинні API; нові контракти не вводити без явного опису всередині задачі.",
+      "db": "Немає DDL у документаційних/preview задачах. Для runtime revision визначається від actual head.",
+      "notes": "",
+      "command": "npx playwright test tests/e2e/s11-13-reviewed-plan.spec.js --project=chromium",
+      "commit": "feat(product): [S11-13] reviewed plan ui",
+      "status": "todo",
+      "order": 95.1,
+      "card": "roadmap/tasks/S11-13_reviewed_plan_ui.md",
+      "read": [
+        "docs/plans/2026-12-11-product-direction.md",
+        "docs/contracts.md",
+        "docs/owner-gates.md"
+      ]
+    },
+    {
+      "id": "S16-09",
+      "stage": "16",
+      "slug": "pilot_delivery_scope",
+      "title": "Визначити залежності й перевірки вузького пілота",
+      "goal": "Конкретний аудит dependency cut і readiness matrix для human/self дослідження; потрібні child cards зареєстровані до запуску.",
+      "module": "operations",
+      "kind": "tooling",
+      "owner": "Integrator",
+      "complexity": "M",
+      "depends_on": [
+        "S02-07",
+        "S00-10"
+      ],
+      "gates": [],
+      "files": [
+        "docs/verification/pilot-delivery-scope.md",
+        "roadmap/tasks.json",
+        "tools/check_pilot_readiness.py"
+      ],
+      "inputs": "Погоджений напрям 2026-12-11; чинні контракти й prerequisites картки.",
+      "outputs": "Конкретний аудит dependency cut і readiness matrix для human/self дослідження; потрібні child cards зареєстровані до запуску.",
+      "test_file": "tools/check_pilot_readiness.py",
+      "test_cases": [
+        {
+          "name": "dependency_evidence",
+          "expected": "Перевірити builder/manual-session та AI-linked S16/S17 залежності по actual code; зміна DAG тільки з доказом і збереженими acceptance."
+        },
+        {
+          "name": "required_checks",
+          "expected": "Auth/owner/paid/privacy/video/lifecycle/recovery/a11y/security/backup/operations та спосіб доставки включені явно."
+        },
+        {
+          "name": "no_readiness_shortcut",
+          "expected": "Документ не означає passed readiness; відсутній check → нова dependency/картка, не skipped."
+        },
+        {
+          "name": "sale_boundary",
+          "expected": "Research cohort не Pro; Plus/Pro повний склад і G_COMMERCE/G_PRODUCTION збережені; S13-07 policy не future AI integration."
+        }
+      ],
+      "api": "Чинні API; нові контракти не вводити без явного опису всередині задачі.",
+      "db": "Немає DDL у документаційних/preview задачах. Для runtime revision визначається від actual head.",
+      "notes": "Ця картка уточнює граф перед runtime delivery. Поточний S00-10 не видаляє старі dependencies. Результат аудиту не запускає зовнішній пілот.",
+      "command": "python tools/roadmap.py validate && python tools/check_pilot_readiness.py --scope",
+      "commit": "docs(product): [S16-09] pilot delivery scope",
+      "status": "todo",
+      "order": 7.25,
+      "card": "roadmap/tasks/S16-09_pilot_delivery_scope.md",
+      "read": [
+        "docs/plans/2026-12-11-product-direction.md",
+        "docs/contracts.md",
+        "docs/owner-gates.md"
+      ]
+    },
+    {
+      "id": "S17-06",
+      "stage": "17",
+      "slug": "learning_pilot_evidence",
+      "title": "Перевірити повторну користь у дослідницькій групі",
+      "goal": "Чотиритижневий дозволений пілот 10–15 людей: практика, зрозумілість nextstep, review SLA, час тренера та висновок про пропозицію.",
+      "module": "release",
+      "kind": "gate",
+      "owner": "Integrator",
+      "complexity": "M",
+      "depends_on": [
+        "S02-08",
+        "S06-08",
+        "S11-13",
+        "S10-13",
+        "S10-14",
+        "S13-07",
+        "S16-09",
+        "S17-01",
+        "S17-02",
+        "S16-07"
+      ],
+      "gates": [
+        "G_PRIVACY",
+        "G_VIDEO",
+        "G_METHOD",
+        "G_RULES",
+        "G_PRODUCTION"
+      ],
+      "files": [
+        "docs/research/studio-pilot-findings.md",
+        "tools/check_pilot_readiness.py"
+      ],
+      "inputs": "Погоджений напрям 2026-12-11; чинні контракти й prerequisites картки.",
+      "outputs": "Чотиритижневий дозволений пілот 10–15 людей: практика, зрозумілість nextstep, review SLA, час тренера та висновок про пропозицію.",
+      "test_file": "tools/check_pilot_readiness.py",
+      "test_cases": [
+        {
+          "name": "delivery_ready",
+          "expected": "Усі actual readiness checks обраного способу доставки пройдені; немає waiver прихованих prerequisites."
+        },
+        {
+          "name": "actual_cohort",
+          "expected": "Реальні добровільні учасники/consent, фактичні тижні й denominator; жодного invented outcome."
+        },
+        {
+          "name": "capacity_value",
+          "expected": "Повернення/наступна дія/час тренера/SLA виміряні; інтерес, покупка й поновлення розділені."
+        },
+        {
+          "name": "scope_honest",
+          "expected": "Research формат не урізаний Pro; оплата/deploy/outreach лише за конкретним дозволом; gates не autoapprove."
+        }
+      ],
+      "api": "Чинні API; нові контракти не вводити без явного опису всередині задачі.",
+      "db": "Немає DDL у документаційних/preview задачах. Для runtime revision визначається від actual head.",
+      "notes": "Консервативні поточні release dependencies лишаються до конкретного результату S16-09. Без дозволу/учасників env_blocked; жодного маркетингового надсилання цим планом.",
+      "command": "python tools/check_pilot_readiness.py --cohort",
+      "commit": "feat(product): [S17-06] learning pilot evidence",
+      "status": "todo",
+      "order": 134.1,
+      "card": "roadmap/tasks/S17-06_learning_pilot_evidence.md",
+      "read": [
+        "docs/plans/2026-12-11-product-direction.md",
         "docs/contracts.md",
         "docs/owner-gates.md"
       ]

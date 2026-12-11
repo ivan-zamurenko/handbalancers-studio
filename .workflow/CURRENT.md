@@ -1,3 +1,76 @@
+# S00-10: погоджений напрям внесено в roadmap — 2026-12-11
+
+Власник доручив скоригувати roadmap і почати. Зареєстровано 9 нових
+карток (176 разом), перша реалізація — S02-06 Focus-прототип. S08-06,
+S09-07, S10-09 отримали його контракт; реальна dashboard history/review
+підключається лише після появи API. Старі167states/gates/completed
+визначення й backend dependencies збережені. Runtime/БД не змінено.
+
+Перевірки: roadmap valid176, 22 tooling tests, preservation/card/index/
+selector audit, scoped diff check. Незалежний read-only review clean
+після виправлення future-data acceptance. Evidence S00-10.json.
+Раніше підготовлені research/plan включені як підстава; Todo Tree,
+analysis previews і локальне уточнення S14-00 не включені в commit.
+Commit/push pending на цьому checkpoint; SHA повідомляється після commit.
+
+Наступний крок: S02-06 — один Focus у чинному training-flow preview,
+RED/GREEN, 1440/390/320 UA/EN dark/light, особистий visual review.
+Popup rest: green +30 секунд first, red Пропустити second; pause/leave/
+resume, факти й report nextstep. Лише synthetic state, без real AI/API.
+
+## Попередній checkpoint
+
+# Дослідження продукту й запропонований напрям — 2026-12-11
+
+За дорученням власника виконано глибокий аналіз ринку, форумів, Studio UI
+та roadmap. Результати: `docs/research/2026-12-11-product-strategy.md`
+і `docs/plans/2026-12-11-product-direction.md`. 10 основних конкурентів,
+6 UX-референсів, 14 Reddit-тредів, офіційні джерела й видимі store reviews.
+Якісні сигнали відділені від маркетингу та гіпотез; реальних інтерв'ю,
+cohort, оплат, AI benchmarks або публікацій не було.
+
+Рекомендація для рішення: спеціалізований навчальний шлях стійки,
+один послідовний UI й перевірка попиту паралельно з backend.
+Сегмент, нове меню, delivery-зріз і пороги досліджень ще не затверджені.
+Вимога власника до rest зафіксована: popup, затемнення, круговий countdown,
+перша зелена «+30 секунд», друга червона «Пропустити».
+
+Локальний UX-аудит: 8 екранів/станів, 1440/390 px dark/light UA;
+32 screenshots, 4 контактні аркуші, окремі повні сторінки. Це не повна
+UI acceptance: 320/EN/реальні пристрої/авторизований профіль не перевірені.
+Read-only review плану: виправлені touch-доступ до паузи під час rest
+та вихід до огляду зі збереженням paused-session; зауваження закриті
+на рівні специфікації. Поведінка потребує перевірки після реалізації.
+
+Runtime, task states, тарифи, gates, hosted БД незмінні цим дослідженням.
+Commit/push не виконано. Evidence: `.workflow/evidence/product-study-2026-12-11.json`.
+Наступний рекомендований дизайн-крок після рішення про напрям — один
+інтерактивний сценарій із новим rest і зрозумілим report, потім usability.
+Чинний selector окремо показує S14-00; цей план не запускає його автоматично.
+
+## Попередній checkpoint
+
+# Сім локальних концептів тренувального циклу — 2026-11-24
+
+Виконано погоджений prototype plan у `tools/previews/training-flow/`:
+7 композицій, gallery, програма → focus workout → домашка → звіт →
+наступне заняття. Поточні токени Studio, dark/light, UA/EN; тільки synthetic
+sessionStorage. Product runtime/БД/API/AI не змінено; roadmap task states
+не закриваються цим макетом. Попередні 5 макетів аналізу збережено.
+
+Перевірки: 8 state tests; browser-check full/partial, pause/reload,
+attach/retry/no-video, next exercise, keyboard та gallery isolation;
+візуальний огляд 1440/390 dark/light і додатково 320 EN. Виправлені
+review зауваження та mobile CSS collision; повторний read-only review clean.
+Деталі й обмеження: tools/previews/training-flow/README.md.
+Артефакти: gitignored private-evidence/training-flow/.
+
+Результат локальний, commit/push не виконувалися. Наступний крок — вибір
+композиції власником, потім погоджена UI-картка. Це не дозвіл змінити
+production меню, виконати hosted migrations чи передавати відео AI.
+
+## Попередній checkpoint
+
 # AI-roadmap і навчання власника — 2026-11-24
 
 S00-09: погоджений план внесено у чинний roadmap. Додано 20 майбутніх

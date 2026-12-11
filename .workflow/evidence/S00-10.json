@@ -1,0 +1,59 @@
+{
+  "task_id": "S00-10",
+  "status": "done",
+  "branch": "task/execution-v4",
+  "base_sha": "30dfb28ddc143671b65a7c2b7615f91baa8e5833",
+  "changed_paths": [
+    "roadmap/tasks.json",
+    "roadmap/ROADMAP.md",
+    "roadmap/MILESTONES.md",
+    "roadmap/stages/",
+    "9 new task cards",
+    "S08-06/S09-07/S10-09 todo cards",
+    "docs/plans/2026-12-11-product-direction.md",
+    "docs/research/2026-12-11-product-strategy.md",
+    "docs/decisions.md",
+    ".workflow/state.json",
+    ".workflow/CURRENT.md"
+  ],
+  "red": {
+    "command": null,
+    "observed_failure": "Documentation task: validated real graph/history/contracts, no fabricated RED. A Python editing typo was corrected and is not TDD evidence.",
+    "not_an_environment_failure": null
+  },
+  "green": {
+    "command": "python tools/roadmap.py validate",
+    "exit_code": 0,
+    "summary": "176 cards; 9 added, previous167task states/gates/completed definitions preserved. 3todo UI cards addFocus dependencies/read/acceptance; S10-09 adds dashboard integration responsibility."
+  },
+  "regression_commands": [
+    {
+      "command": "python -m unittest discover -s tools/tests -p 'test_roadmap*.py' -v",
+      "exit_code": 0,
+      "summary": "22 passed (16 selector/validator +6 existing local Todo Tree tests; Todo Tree changes not staged)."
+    },
+    {
+      "command": "Inline Python baseline preservation/card/index/selector checks",
+      "exit_code": 0,
+      "summary": "Baseline saved in ignored private-evidence/product-direction-baseline-2026-12-11. Existing states/gates and completed definitions preserved; no old dependencies deleted; next after S00-10 = S02-06."
+    }
+  ],
+  "manual_checks": [
+    "Read scoped roadmap/doc diff; confirmed origin task/execution-v4 with existing remote_verified state",
+    "No runtime/DB changes; new actual usability/cohort gated; policy checks not AI integration evidence",
+    "Research sources/limits and prior UI audit stored in product-study-2026-12-11.json"
+  ],
+  "scope_deviations": [
+    "Included previously prepared research/plan as evidence for authorized direction. Prior Todo Tree, analysis previews and S14-00 local changes remain unstaged."
+  ],
+  "review": {
+    "reviewer": "/root/flow_audit",
+    "result": "approved",
+    "findings": [
+      "Fixed S08-06 future history/review dependency gap: empty/unavailable before available APIs; real dashboard publication belongs to S10-09."
+    ]
+  },
+  "push_status": "pending_at_commit",
+  "next_task": "S02-06",
+  "notes": "Approval is roadmap/local implementation; no outreach, live sale, hosted migration or deploy. Existing backend DAG remains conservative pending S16-09 audit."
+}

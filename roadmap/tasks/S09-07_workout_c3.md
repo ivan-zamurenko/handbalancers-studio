@@ -6,7 +6,7 @@
 |---|---|
 | Порядок | 71 / 134 |
 | Модуль | training |
-| Зависит от | S09-06 |
+| Зависит от | S09-06, S02-06 |
 | Внешние gates | Нет для локальной реализации |
 | Тип проверки | e2e |
 | Статус при выдаче | todo |
@@ -14,6 +14,7 @@
 ## Прочитать один раз для этой задачи
 - `docs/contracts.md`
 - `docs/frontend.md`
+- `docs/plans/2026-12-11-product-direction.md`
 Точечные ссылки в этих документах открывать по необходимости. Не перечитывать references/v3 целиком.
 
 ## Разрешённая область изменений
@@ -33,6 +34,8 @@
 | `focus_mode` | Нет отвлекающей нижней навигации; безопасный выход подтверждает session state. |
 | `light_dark_input_stable` | Смена темы сохраняет введённое. |
 | `resume_priority_on_dashboard` | Начатая собственная session имеет приоритет над новым Start в C1. |
+| `rest_popup` | Круговий mm:ss; дві дії +30 green/Skip red; repeated add, zero, touch collapse, tick focus stable. |
+| `paused_exit` | Вийти до огляду й повернутися в ту саму paused-session із чернеткою/rest; server ACK/401/409/recovery чесні. |
 
 Команда проверки (создать test-файл до реализации):
 ```sh
@@ -79,3 +82,9 @@ git commit -m "feat(training): [S09-07] workout c3"
 Шаблон команды push намеренно не исполняется с неподтверждённым origin. Если remote отсутствует — локальный commit и push_status=pending, не blocker кодирования.
 
 Evidence: `.workflow/evidence/S09-07.json` по шаблону. Собственный SHA коммита не записывать внутрь того же коммита: branch/ref и base SHA до commit, итоговый SHA — в ответе/следующем checkpoint. Интегратор отмечает task done после проверки; dependency для следующего writer должна быть реально в его checkout.
+
+## Погоджений UX 2026-12-11
+
+Інтегрувати перевірений Focus із S02-06, замінюючи synthetic state реальним API.
+Чинні acceptance/owner/paid/revision/ACK зберігаються; прототип не є server evidence.
+Rest popup: круговий mm:ss, перша зелена «+30 секунд», друга червона «Пропустити»; touch collapse, pause/leave/resume/reload та pending sync за погодженим планом.

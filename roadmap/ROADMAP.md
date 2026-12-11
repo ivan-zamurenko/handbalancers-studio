@@ -1,8 +1,8 @@
 # Roadmap v4 — поетапний розвиток Studio
 
-Реєстр містить **167 карток**. Фактичні статуси й evidence — у `.workflow/state.json`; цей індекс не означає готовність функцій.
+Реєстр містить **176 карток**. Фактичні статуси й evidence — у `.workflow/state.json`; цей індекс не означає готовність функцій.
 
-Початок: `python tools/roadmap.py next`. Залежності визначають порядок; номер Sxx не є жорсткою чергою. Пріоритет власника 2026-11-24: просте поступове AI-ведення в поточному продукті та навчання Python з основ.
+Початок: `python tools/roadmap.py next`. Залежності визначають порядок; номер Sxx не є жорсткою чергою. Пріоритет власника 2026-12-11: один простий навчальний цикл, Focus-прототип і перевірка користі; поступове AI-ведення й навчання Python зберігаються.
 
 Контракти: [AI-супровід і дані](../docs/ai-coaching.md), [навчання](../docs/learning/README.md), [перше завдання](../docs/learning/01-duration.md), [віхи](MILESTONES.md).
 
@@ -23,6 +23,7 @@
 | [S00-07](tasks/S00-07_ci_baseline.md) | Проверять каждый небольшой коммит в CI | tooling |
 | [S00-08](tasks/S00-08_agent_integrations.md) | Підключити Superpowers і Firecrawl для цього проєкту | tooling |
 | [S00-09](tasks/S00-09_ai_coaching_roadmap.md) | Закріпити простий AI-roadmap і навчання власника | tooling |
+| [S00-10](tasks/S00-10_product_direction_roadmap.md) | Уточнити roadmap під повний навчальний цикл | tooling |
 
 ## S01 — Локальная БД и границы доступа
 
@@ -49,6 +50,9 @@ C1/A1/C3 foundations, UA/EN, доступные формы и обе темы.
 | [S02-03](tasks/S02-03_theme_clock.md) | Реализовать auto/light/dark без потери ввода | js |
 | [S02-04](tasks/S02-04_localization.md) | Создать UK/EN словари и форматирование | unit |
 | [S02-05](tasks/S02-05_http_client.md) | Создать единый браузерный клиент API | js |
+| [S02-06](tasks/S02-06_focused_training_prototype.md) | Зібрати один Focus-прототип повного заняття | e2e |
+| [S02-07](tasks/S02-07_user_validation_protocol.md) | Підготувати перевірюваний протокол інтерв’ю й usability | tooling |
+| [S02-08](tasks/S02-08_observed_usability.md) | Перевірити Focus на реальних учасниках | gate |
 
 ## S03 — Регистрация и сессии
 
@@ -102,6 +106,7 @@ OAuth через Supabase, связность identities и безопасная
 | [S05-07](tasks/S05-07_command_receipts.md) | Ввести идемпотентные команды для продуктовых эффектов | integration |
 | [S05-03a](tasks/S05-03a_public_preview.md) | Запустити незалежний публічний лендінг для перегляду | e2e |
 | [S05-03b](tasks/S05-03b_landing_refinement.md) | Уточнити схему поступу та іконки спорядження | e2e |
+| [S05-08](tasks/S05-08_focused_public_journey.md) | Уточнити нішеву пропозицію й публічний шлях | e2e |
 
 ## S06 — Упражнения
 
@@ -116,6 +121,7 @@ OAuth через Supabase, связность identities и безопасная
 | [S06-05](tasks/S06-05_exercise_editor_ui.md) | Собрать тренерский редактор упражнения | e2e |
 | [S06-07](tasks/S06-07_exercise_demonstration.md) | Прив’язати приклад виконання до версії вправи | integration |
 | [S06-06](tasks/S06-06_planning_metadata.md) | Описать нагрузку без выдуманных нормативов | unit |
+| [S06-08](tasks/S06-08_initial_learning_route.md) | Підготувати перший повний навчальний маршрут | gate |
 
 ## S07 — Программы
 
@@ -202,6 +208,7 @@ C3, подходы, паузы, сохранение, завершение и и
 | [S11-10](tasks/S11-10_change_requests.md) | Создать запрос клиента без изменения календаря | integration |
 | [S11-11](tasks/S11-11_approve_request.md) | Одобрить запрос через свежий расчёт | integration |
 | [S11-12](tasks/S11-12_planner_properties.md) | Проверить конкуренцию и инварианты планировщика | integration |
+| [S11-13](tasks/S11-13_reviewed_plan_ui.md) | З’єднати review із майбутнім планом | e2e |
 
 ## S12 — Тестовая программа и оценка
 
@@ -288,6 +295,7 @@ C3, подходы, паузы, сохранение, завершение и и
 | [S16-06](tasks/S16-06_container_build.md) | Собрать воспроизводимый локальный контейнер | tooling |
 | [S16-07](tasks/S16-07_backup_restore.md) | Проверить восстановление в отдельной среде | gate |
 | [S16-08](tasks/S16-08_release_matrix.md) | Собрать матрицу фактической готовности возможностей | tooling |
+| [S16-09](tasks/S16-09_pilot_delivery_scope.md) | Визначити залежності й перевірки вузького пілота | tooling |
 
 ## S17 — Проверки внешних сервисов и выпуск
 
@@ -300,3 +308,4 @@ C3, подходы, паузы, сохранение, завершение и и
 | [S17-03](tasks/S17-03_ai_release_evaluation.md) | Проверить реальный AI и разрешить ограниченный rollout | gate |
 | [S17-04](tasks/S17-04_commerce_ready.md) | Проверить готовность реальной коммерции | gate |
 | [S17-05](tasks/S17-05_production_release.md) | Выпустить только утверждённый релиз с rollback планом | gate |
+| [S17-06](tasks/S17-06_learning_pilot_evidence.md) | Перевірити повторну користь у дослідницькій групі | gate |

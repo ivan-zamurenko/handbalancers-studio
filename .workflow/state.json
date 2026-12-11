@@ -845,6 +845,43 @@
       "status": "todo",
       "evidence": null,
       "push_status": "not_started"
+    },
+    "S00-10": {
+      "status": "done",
+      "evidence": ".workflow/evidence/S00-10.json",
+      "push_status": "pending_at_commit"
+    },
+    "S02-06": {
+      "status": "todo",
+      "evidence": null
+    },
+    "S02-07": {
+      "status": "todo",
+      "evidence": null
+    },
+    "S02-08": {
+      "status": "todo",
+      "evidence": null
+    },
+    "S05-08": {
+      "status": "todo",
+      "evidence": null
+    },
+    "S06-08": {
+      "status": "todo",
+      "evidence": null
+    },
+    "S11-13": {
+      "status": "todo",
+      "evidence": null
+    },
+    "S16-09": {
+      "status": "todo",
+      "evidence": null
+    },
+    "S17-06": {
+      "status": "todo",
+      "evidence": null
     }
   },
   "gates": {

@@ -1,0 +1,132 @@
+{
+  "date": "2026-12-11",
+  "scope": "Owner-requested public product/competitor/forum research, local UX audit, and proposed product/UX/delivery plan. Documentation only.",
+  "status": "research_and_proposed_plan_complete",
+  "base_sha": "30dfb28ddc143671b65a7c2b7615f91baa8e5833",
+  "branch": "task/execution-v4",
+  "commit_status": "not_committed",
+  "push_status": "not_pushed",
+  "artifacts": [
+    "docs/research/2026-12-11-product-strategy.md",
+    "docs/plans/2026-12-11-product-direction.md"
+  ],
+  "owner_requirements": [
+    "Minimal controls/distraction",
+    "Rest popup with dimmed backdrop and circular countdown",
+    "Exactly two rest buttons, green +30 секунд first, red Пропустити second"
+  ],
+  "research": {
+    "core_competitors": 10,
+    "additional_ux_references": 6,
+    "cited_source_ids": 35,
+    "reddit_threads": 14,
+    "primary_source_ids": "C01-C21",
+    "forum_source_ids": "R01-R14",
+    "methods": [
+      "Firecrawl public search/scrape",
+      "web fallback for unsupported Reddit scraping",
+      "repository source/state/task graph audit",
+      "local public/synthetic preview screenshots"
+    ],
+    "raw_cache": ".firecrawl/product-study-2026-12-11/",
+    "limitations": [
+      "Purposive qualitative sample, not representative sentiment or market share",
+      "Historical reviews distinguished from current product defects",
+      "Marketing figures are not independently validated active/paying users",
+      "No paid competitor access, purchases, outreach, interviews, cohort, willingness-to-pay verification, or AI accuracy benchmark",
+      "Exact-name Studio searches found no relevant results in searched index; not proof of no mentions"
+    ]
+  },
+  "local_ui_audit": {
+    "screens": [
+      "landing",
+      "plans",
+      "onboarding",
+      "program",
+      "workout",
+      "rest",
+      "pause",
+      "report"
+    ],
+    "widths": [
+      1440,
+      390
+    ],
+    "themes": [
+      "dark",
+      "light"
+    ],
+    "locale": "uk",
+    "screenshots": 32,
+    "contact_sheets": 4,
+    "personally_viewed": [
+      "All four contact sheets",
+      "Full workout-390-dark.png",
+      "Full report-390-light.png",
+      "Full plans-1440-dark.png"
+    ],
+    "private_artifacts": "private-evidence/product-study-2026-12-11/",
+    "geometry_records": 24,
+    "horizontal_overflow_records": 0,
+    "limitations": [
+      "Long screens are cropped in contact sheets",
+      "Not full UI acceptance",
+      "No 320px, EN, real device, authenticated loaded profile, or new rest implementation tested in this audit"
+    ]
+  },
+  "checks": [
+    {
+      "command": "python tools/roadmap.py validate",
+      "exit_code": 0,
+      "result": "valid true, 167 tasks, no errors"
+    },
+    {
+      "command": "python tools/roadmap.py next",
+      "exit_code": 0,
+      "result": "S14-00 remains next; not executed by this research"
+    },
+    {
+      "command": "Inline Python document/source/link/state/dependency validation",
+      "exit_code": 0,
+      "result": "9 local links resolve; 35 consistent source IDs; Markdown fences/whitespace valid; state 60 done/106 todo/1 skipped; dependency counts 35/44/53/58/66 match graph; 15-client capacity arithmetic matches explicitly hypothetical inputs",
+      "output": ".firecrawl/product-study-2026-12-11/document-validation.json"
+    },
+    {
+      "command": "git check-ignore .firecrawl/product-study-2026-12-11/group-0-0.json private-evidence/product-study-2026-12-11/workout-390-dark.png",
+      "exit_code": 0,
+      "result": "Both research cache and private screenshots ignored"
+    },
+    {
+      "command": "git diff --check -- .workflow/CURRENT.md docs/decisions.md docs/research/2026-12-11-product-strategy.md docs/plans/2026-12-11-product-direction.md",
+      "exit_code": 0,
+      "result": "No whitespace errors; untracked documents separately checked by Python"
+    }
+  ],
+  "review": {
+    "reviewer": "/root/flow_audit",
+    "mode": "read_only",
+    "research": "No substantive contradictions against repo/prices/tiers/permissions found",
+    "findings_closed": [
+      "Documented 58-task backend union and separate missing coach planning UI integration card",
+      "Added touch backdrop collapse so mobile users can pause during rest without skipping it",
+      "Added explicit leave-paused path preserving session/draft/rest and returning through Today"
+    ],
+    "final_status": "No unresolved substantive findings in reviewed specification",
+    "limit": "Specification review, not implementation acceptance"
+  },
+  "unchanged_by_this_work": [
+    "Product runtime/API/database",
+    "Task states/dependencies",
+    "Prices/entitlements",
+    "Owner gates",
+    "Hosted services/production",
+    "Earlier unrelated dirty work"
+  ],
+  "not_run": [
+    "Implementation RED/GREEN tests: no runtime implementation",
+    "Full application test suite: documentation-only work",
+    "User usability sessions/cohort",
+    "Real sales/deploy"
+  ],
+  "next_recommended": "Decide product direction, prepare one coherent prototype with specified rest/pause flow, then observe target users; do not treat proposed strategy as approved runtime scope."
+}

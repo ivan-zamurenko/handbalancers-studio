@@ -6,7 +6,7 @@
 |---|---|
 | Порядок | 83 / 134 |
 | Модуль | reviews |
-| Зависит от | S10-08 |
+| Зависит от | S10-08, S02-06 |
 | Внешние gates | Нет для локальной реализации |
 | Тип проверки | e2e |
 | Статус при выдаче | todo |
@@ -14,11 +14,13 @@
 ## Прочитать один раз для этой задачи
 - `docs/contracts.md`
 - `docs/frontend.md`
+- `docs/plans/2026-12-11-product-direction.md`
 Точечные ссылки в этих документах открывать по необходимости. Не перечитывать references/v3 целиком.
 
 ## Разрешённая область изменений
 - `server/templates/member/session_detail.html`
 - `server/templates/member/feedback.html`
+- `server/templates/member/dashboard.html`
 - `server/studio/reviews/queries.py`
 - `tests/e2e/s10-09-member-feedback.spec.js`
 
@@ -31,6 +33,8 @@
 | `published_only` | Черновик не виден клиенту. |
 | `no_video_unreviewed` | Отсутствие видео не превращается в failure техники. |
 | `full_coach_client_cycle` | Упражнение → программа → назначение → выполнение → feedback работает локально. |
+| `visible_next_step` | Наступна дія й причина видимі одразу; absent/insufficient review не стає technique score. |
+| `today_published_review` | Today показує лише реальний published review власника і посилання на вже реалізовану історію; empty/pending не підмінено демоданими. |
 
 Команда проверки (создать test-файл до реализации):
 ```sh
@@ -77,3 +81,9 @@ git commit -m "feat(reviews): [S10-09] member feedback"
 Шаблон команды push намеренно не исполняется с неподтверждённым origin. Если remote отсутствует — локальный commit и push_status=pending, не blocker кодирования.
 
 Evidence: `.workflow/evidence/S10-09.json` по шаблону. Собственный SHA коммита не записывать внутрь того же коммита: branch/ref и base SHA до commit, итоговый SHA — в ответе/следующем checkpoint. Интегратор отмечает task done после проверки; dependency для следующего writer должна быть реально в его checkout.
+
+## Погоджений UX 2026-12-11
+
+Інтегрувати перевірений Focus із S02-06, замінюючи synthetic state реальним API.
+Чинні acceptance/owner/paid/revision/ACK зберігаються; прототип не є server evidence.
+Звіт одразу показує наступний крок/причину; private notes і непідтверджена техніка не публікуються. Planning apply лишається окремою S11-13.

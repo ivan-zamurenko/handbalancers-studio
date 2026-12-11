@@ -6,13 +6,14 @@
 |---|---|
 | Порядок | 64 / 134 |
 | Модуль | planning |
-| Зависит от | S08-05 |
+| Зависит от | S08-05, S02-06 |
 | Внешние gates | Нет для локальной реализации |
 | Тип проверки | e2e |
 | Статус при выдаче | todo |
 
 ## Прочитать один раз для этой задачи
 - `docs/contracts.md`
+- `docs/plans/2026-12-11-product-direction.md`
 - `docs/database-invariants.md`
 Точечные ссылки в этих документах открывать по необходимости. Не перечитывать references/v3 целиком.
 
@@ -30,6 +31,7 @@
 | `next_actual_occurrence` | Карточка ссылается на существующий planned occurrence. |
 | `empty_plan_waiting` | Без назначения нет выдуманного тренировочного имени. |
 | `theme_responsive_c1` | Light/dark, 390/1440, нет overflow. |
+| `focused_today` | Одна головна дія Start/Resume за наявними API; history/review до S09-09/S10-09 мають чесний empty/unavailable стан, без fake future data; UA/EN/mobile за Focus. |
 
 Команда проверки (создать test-файл до реализации):
 ```sh
@@ -76,3 +78,8 @@ git commit -m "feat(planning): [S08-06] client today"
 Шаблон команды push намеренно не исполняется с неподтверждённым origin. Если remote отсутствует — локальный commit и push_status=pending, не blocker кодирования.
 
 Evidence: `.workflow/evidence/S08-06.json` по шаблону. Собственный SHA коммита не записывать внутрь того же коммита: branch/ref и base SHA до commit, итоговый SHA — в ответе/следующем checkpoint. Интегратор отмечает task done после проверки; dependency для следующего writer должна быть реально в его checkout.
+
+## Погоджений UX 2026-12-11
+
+Інтегрувати перевірений Focus із S02-06, замінюючи synthetic state реальним API.
+Чинні acceptance/owner/paid/revision/ACK зберігаються; прототип не є server evidence.
