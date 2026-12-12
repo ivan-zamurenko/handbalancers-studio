@@ -1,0 +1,61 @@
+{
+  "task_id": "S16-13",
+  "status": "done",
+  "base_sha": "9ab6e5c",
+  "red": {
+    "command": "DOCKER_HOST=unix://$HOME/.colima/studio-s01/docker.sock .venv/bin/python -m tools.local_stack test .venv/bin/python -m pytest server/tests/integration/billing/test_checkout_attempts.py::test_parallel_same_key_has_one_provider_chain server/tests/integration/billing/test_billing_portal.py::test_portal_budget_is_atomic_before_provider_calls -q --tb=short",
+    "exit_code": 1,
+    "result": "2failed: four provider chains for one attempt vs1; eight portal200 responses vs3allowed+5rate-limited."
+  },
+  "green": {
+    "command": "DOCKER_HOST=unix://$HOME/.colima/studio-s01/docker.sock .venv/bin/python -m tools.local_stack test .venv/bin/python -m pytest server/tests/integration/billing/test_checkout_attempts.py server/tests/integration/billing/test_billing_portal.py -q --tb=short",
+    "exit_code": 0,
+    "result": "Initial29passed; then extended failures/owner-independence/grants cases included in affected suite."
+  },
+  "regressions": [
+    {
+      "command": "DOCKER_HOST=unix://$HOME/.colima/studio-s01/docker.sock .venv/bin/python -m tools.local_stack test .venv/bin/python -m pytest server/tests/integration/billing server/tests/integration/database/test_migration_baseline.py server/tests/integration/database/test_auth_storage.py::test_model_matches_head server/tests/integration/onboarding/test_entitlement_projection.py -q --tb=short",
+      "exit_code": 0,
+      "result": "196passed: all billing, upgrade/repeat/grants/RLS, metadata no drift, subscription invariants."
+    },
+    {
+      "command": ".venv/bin/ruff check server/studio; .venv/bin/ruff format --check server/studio; .venv/bin/mypy server/studio",
+      "exit_code": 0,
+      "result": "Passed64sourcefiles; newmigration/tests also lint/formatchecked."
+    },
+    {
+      "command": "python tools/roadmap.py validate; python tools/check_user_validation.py",
+      "exit_code": 0,
+      "result": "181cards valid; usabilityprotocol valid, observations remainpending."
+    }
+  ],
+  "test_adjustments": [
+    {
+      "files": [
+        "server/tests/integration/database/test_migration_baseline.py",
+        "server/tests/integration/onboarding/test_entitlement_projection.py"
+      ],
+      "reason": "Two current-head assertions0016→0017 follow newlyadded additive migration. Existing upgrade/repeat/downgrade-preservation assertions unchanged; no expectations weakened."
+    }
+  ],
+  "review": {
+    "reviewer": "security_surface",
+    "read_only": true,
+    "result": "No blocking code/migration/test findings. Auditdoc corrected to exclude confirmed R6 from otherwise-no-owner-bypass statement."
+  },
+  "full_suite": {
+    "status": "passed",
+    "initial_attempt": "Plain pytest server/tests stopped at collection:4same-basename module collisions between contract/integration/security dirs. Retried with standard --import-mode=importlib, no skipped tests or test edits.",
+    "command": "PATH=\"$PWD/.local-tools/supabase-cli/node_modules/@supabase/cli-darwin-arm64/bin:$PATH\" DOCKER_HOST=unix://$HOME/.colima/studio-s01/docker.sock .venv/bin/python -m tools.local_stack test .venv/bin/python -m pytest server/tests --import-mode=importlib -q --tb=short",
+    "exit_code": 0,
+    "result": "720passed,0skipped,1existingStarletteTestClientdeprecationwarning;138.54s"
+  },
+  "scope": "Synthetic localprovider fakes + isolatedPostgreSQL. New0017 applied onlylocaltestboundaries. NoUI source, hostedStripe/livecharge/deploy/keyrotation. UnrelatedTodoTree/analysis/S14-00edits preserved.",
+  "unverified": [
+    "Production1000student throughput/p95/edge limits and workerbacklog",
+    "Hostedproviderconfiguration/Stripe roundtrip",
+    "R7actualkeyrotation; retainedencryptedwebhook payloads require transition tooling"
+  ],
+  "push_status": "pending_at_commit",
+  "next_action": "OwnerU1-U6results; productiongates enumerated in securitycapacity report. No claimall vulnerabilities eliminated."
+}

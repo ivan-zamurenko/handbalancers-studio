@@ -3,11 +3,12 @@
 import importlib
 from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime, timedelta
-from threading import Barrier
+from threading import Barrier, Event, Lock
 from uuid import uuid4
 
 import pytest
 from sqlalchemy import text
+from sqlalchemy.exc import IntegrityError
 from studio.shared.context import Actor
 
 from server.tests.integration.database.test_auth_storage import (  # noqa: F401
@@ -92,6 +93,159 @@ def test_parallel_checkout_one_active(api, flow):
     assert len(set(provider.keys)) == 1
     with db.connect() as c:
         assert c.scalar(text("SELECT count(*) FROM studio.checkout_attempts")) == 1
+
+
+def test_parallel_same_key_has_one_provider_chain(flow):
+    service, provider, _ = flow
+    original = provider.create_checkout
+    entered, release, mutex = Event(), Event(), Lock()
+    calls = []
+
+    def blocked(**params):
+        with mutex:
+            calls.append(params["attempt_id"])
+            first = len(calls) == 1
+        if first:
+            entered.set()
+            assert release.wait(timeout=5)
+        return original(**params)
+
+    provider.create_checkout = blocked
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        first = pool.submit(begin, service)
+        try:
+            assert entered.wait(timeout=3)
+            others = [pool.submit(begin, service) for _ in range(3)]
+            results = [future.result(timeout=3) for future in others]
+            assert len(calls) == 1
+            assert all(result["state"] == "creating" for result in results)
+        finally:
+            release.set()
+        result = first.result(timeout=3)
+    assert result["state"] == "open"
+    assert all(row["id"] == result["id"] for row in results)
+
+
+@pytest.mark.parametrize("stage", ["customer", "checkout"])
+def test_failed_provider_attempts_consume_budget_and_retry_original_key(api, flow, stage):
+    from studio.billing.stripe_gateway import BillingUnavailable
+
+    service, provider, db = flow
+    original = getattr(provider, "create_" + stage)
+    calls = []
+
+    def fail(*args, **kwargs):
+        calls.append((args, kwargs))
+        raise BillingUnavailable()
+
+    setattr(provider, "create_" + stage, fail)
+    for _ in range(5):
+        with pytest.raises(BillingUnavailable):
+            begin(service)
+    with pytest.raises(api.BillingRateLimited):
+        begin(service)
+    assert len(calls) == 5
+    with db.begin() as connection:
+        row = connection.execute(text("SELECT * FROM studio.checkout_attempts")).mappings().one()
+        assert row["provider_attempts"] == 5
+        assert row["provider_lease_token"] is None
+        connection.execute(
+            text("UPDATE studio.checkout_attempts SET provider_window=now()-interval '61 seconds'")
+        )
+    setattr(provider, "create_" + stage, original)
+    result = begin(service)
+    assert result["id"] == row["id"] and result["state"] == "open"
+    assert result["expires_at"] == row["expires_at"]
+    assert "provider_lease_token" not in result and "provider_attempts" not in result
+
+
+@pytest.mark.parametrize("interruption", ["expired", "successor", "completed"])
+def test_stale_checkout_cannot_finalize_or_release_successor(flow, interruption):
+    service, provider, db = flow
+    original = provider.create_checkout
+    successor = uuid4()
+
+    def stale(**params):
+        result = original(**params)
+        with db.begin() as connection:
+            if interruption == "expired":
+                connection.execute(
+                    text(
+                        "UPDATE studio.checkout_attempts SET provider_lease_until=now()-interval '1 second'"
+                    )
+                )
+            elif interruption == "successor":
+                connection.execute(
+                    text("UPDATE studio.checkout_attempts SET provider_lease_token=:token"),
+                    {"token": successor},
+                )
+            else:
+                connection.execute(text("UPDATE studio.checkout_attempts SET state='completed'"))
+        return result
+
+    provider.create_checkout = stale
+    result = begin(service)
+    assert result["state"] == ("completed" if interruption == "completed" else "creating")
+    assert result["checkout_url"] is None
+    with db.connect() as connection:
+        token = connection.scalar(text("SELECT provider_lease_token FROM studio.checkout_attempts"))
+    assert token == (successor if interruption == "successor" else None)
+
+
+def test_abandoned_checkout_lease_recovers_with_original_intent(flow):
+    from studio.billing.stripe_gateway import BillingUnavailable
+
+    service, provider, db = flow
+    provider.fail = True
+    with pytest.raises(BillingUnavailable):
+        begin(service)
+    with db.begin() as connection:
+        connection.execute(
+            text(
+                "UPDATE studio.checkout_attempts SET provider_lease_token=:token, "
+                "provider_lease_until=now()-interval '1 second'"
+            ),
+            {"token": uuid4()},
+        )
+    provider.fail = False
+    result = begin(service)
+    assert provider.keys == [result["id"], result["id"]]
+    assert result["state"] == "open"
+
+
+def test_provider_budget_constraints_and_narrow_grants(flow):
+    service, _, db = flow
+    begin(service)
+    with db.begin() as connection:
+        for statement in (
+            "UPDATE studio.billing_customers SET portal_attempts=4",
+            "UPDATE studio.checkout_attempts SET provider_attempts=6",
+            "UPDATE studio.checkout_attempts SET provider_lease_token=gen_random_uuid()",
+        ):
+            with pytest.raises(IntegrityError), connection.begin_nested():
+                connection.execute(text(statement))
+        columns = connection.execute(
+            text(
+                "SELECT column_name, has_column_privilege('studio_worker','studio.billing_customers',column_name,'UPDATE') "
+                "FROM information_schema.columns WHERE table_schema='studio' AND table_name='billing_customers'"
+            )
+        ).all()
+        assert {name for name, allowed in columns if allowed} == {
+            "reconcile_token",
+            "reconcile_until",
+            "portal_window",
+            "portal_attempts",
+        }
+        assert not connection.scalar(
+            text("SELECT has_table_privilege('studio_web','studio.checkout_attempts','UPDATE')")
+        )
+        for column in ("portal_window", "portal_attempts"):
+            assert not connection.scalar(
+                text(
+                    "SELECT has_column_privilege('studio_web','studio.billing_customers',:column,'UPDATE')"
+                ),
+                {"column": column},
+            )
 
 
 def test_timeout_retry_original_key(api, flow):

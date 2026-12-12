@@ -30,6 +30,10 @@ class CheckoutNotFound(ValueError):
     pass
 
 
+class BillingRateLimited(ValueError):
+    pass
+
+
 def lock_customer(session: Session, user_id: UUID) -> None:
     session.execute(
         text("SELECT pg_advisory_xact_lock(hashtextextended(:u,13))"), {"u": str(user_id)}
@@ -73,6 +77,7 @@ class CheckoutService:
         if setup_required(self.web_transaction, actor):
             raise CheckoutForbidden()
         now = datetime.now(UTC)
+        lease = uuid4()
         with self.transaction() as session:
             lock_customer(session, actor.user_id)
             row: Any = (
@@ -137,13 +142,52 @@ class CheckoutService:
                 )
                 row = {**row, "trial_enabled": trial_enabled}
             attempt = dict(row)
+            # DB time, a short transaction, and a durable claim shared by workers.
+            # Replays already open return above without spending another budget.
+            if attempt["expires_at"] < now + timedelta(minutes=30):
+                raise CheckoutConflict()
+            busy = session.scalar(
+                text(
+                    "SELECT provider_lease_until > clock_timestamp() "
+                    "FROM studio.checkout_attempts WHERE id=:id"
+                ),
+                {"id": attempt["id"]},
+            )
+            if busy:
+                return view(attempt)
+            claimed = session.scalar(
+                text("""
+UPDATE studio.checkout_attempts SET
+ provider_attempts=CASE WHEN provider_window <= clock_timestamp()-interval '1 minute'
+   THEN 1 ELSE provider_attempts+1 END,
+ provider_window=CASE WHEN provider_window <= clock_timestamp()-interval '1 minute'
+   THEN clock_timestamp() ELSE provider_window END,
+ provider_lease_token=:token, provider_lease_until=clock_timestamp()+interval '60 seconds'
+WHERE id=:id AND (provider_lease_until IS NULL OR provider_lease_until<=clock_timestamp())
+ AND (provider_attempts<5 OR provider_window<=clock_timestamp()-interval '1 minute')
+RETURNING id
+"""),
+                {"token": lease, "id": attempt["id"]},
+            )
+            if claimed is None:
+                raise BillingRateLimited()
             customer = session.scalar(
                 text("SELECT provider_customer_id FROM studio.billing_customers WHERE user_id=:u"),
                 {"u": actor.user_id},
             )
-        # Ambiguous expired calls need provider reconciliation, never a new key.
-        if attempt["expires_at"] < now + timedelta(minutes=30):
-            raise CheckoutConflict()
+        try:
+            return self._create(actor, attempt, customer, lease)
+        finally:
+            with self.transaction() as session:
+                session.execute(
+                    text(
+                        "UPDATE studio.checkout_attempts SET provider_lease_token=NULL, "
+                        "provider_lease_until=NULL WHERE id=:id AND provider_lease_token=:token"
+                    ),
+                    {"id": attempt["id"], "token": lease},
+                )
+
+    def _create(self, actor: Actor, attempt: dict[str, Any], customer: str | None, lease: UUID):
         if customer is None:
             customer = self.gateway.create_customer(actor.user_id)
             with self.transaction() as session:
@@ -164,7 +208,7 @@ class CheckoutService:
         result = self.gateway.create_checkout(
             attempt_id=attempt["id"],
             customer_id=customer,
-            plan_code=plan_code,
+            plan_code=attempt["plan_code"],
             trial=attempt["trial_enabled"],
             origin=self.origin,
             expires_at=int(attempt["expires_at"].timestamp()),
@@ -172,9 +216,17 @@ class CheckoutService:
         with self.transaction() as session:
             session.execute(
                 text(
-                    "UPDATE studio.checkout_attempts SET provider_session_id=:s,checkout_url=:url,state='open' WHERE id=:i AND user_id=:u AND state='creating'"
+                    "UPDATE studio.checkout_attempts SET provider_session_id=:s,checkout_url=:url,state='open' "
+                    "WHERE id=:i AND user_id=:u AND state='creating' "
+                    "AND provider_lease_token=:token AND provider_lease_until>clock_timestamp()"
                 ),
-                {"s": result["id"], "url": result["url"], "i": attempt["id"], "u": actor.user_id},
+                {
+                    "s": result["id"],
+                    "url": result["url"],
+                    "i": attempt["id"],
+                    "u": actor.user_id,
+                    "token": lease,
+                },
             )
         return self.get(actor, attempt["id"])
 

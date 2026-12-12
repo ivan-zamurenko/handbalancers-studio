@@ -2,7 +2,7 @@
 
 from sqlalchemy import text
 
-from studio.billing.checkout import CheckoutNotFound, CheckoutService
+from studio.billing.checkout import BillingRateLimited, CheckoutNotFound, CheckoutService
 from studio.shared.context import Actor
 
 
@@ -14,5 +14,19 @@ def create_portal(service: CheckoutService, actor: Actor) -> dict[str, str]:
         )
         if customer is None:
             raise CheckoutNotFound()
+        allowed = session.scalar(
+            text("""
+UPDATE studio.billing_customers SET
+ portal_attempts=CASE WHEN portal_window<=clock_timestamp()-interval '1 minute'
+   THEN 1 ELSE portal_attempts+1 END,
+ portal_window=CASE WHEN portal_window<=clock_timestamp()-interval '1 minute'
+   THEN clock_timestamp() ELSE portal_window END
+WHERE user_id=:u AND (portal_attempts<3 OR portal_window<=clock_timestamp()-interval '1 minute')
+RETURNING user_id
+"""),
+            {"u": actor.user_id},
+        )
+        if allowed is None:
+            raise BillingRateLimited()
     # No transaction or customer identifier is carried from the browser.
     return {"url": service.gateway.create_portal(customer, service.origin + "/subscription")}

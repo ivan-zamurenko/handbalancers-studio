@@ -1,3 +1,34 @@
+# S16-13: локальний security audit завершено — 2026-12-12
+
+Закриті відтворені R1–R6 у чинному auth/accounts/billing runtime:
+HTTP admission/body deadline, timezone cache, refresh polling budget,
+mixed/table-owner role rejection, portal quota й checkout claim/fencing.
+S16-13 RED:4provider chainsvs1, portal8×200vs3allowed. GREEN: billing+
+migrations/entitlement196; підсумковий server suite720passed безskips,
+1existingStarlettewarning. Full suite потребує --import-mode=importlib
+через однакові basenames різних suites. Ruff/format/mypy clean, review clean.
+
+Full command у `.workflow/evidence/S16-13.json`; audit/gates:
+`docs/security-capacity-2026-12-12.md`. Additive0017 перевірено тільки на
+локальній test boundary. No hosted calls/live payments/deploy/UI changes.
+S02-07 `62d29aa`, S16-10 `a04e993`, S16-11 `9d03032`, S16-12 `9ab6e5c` pushed.
+S16-13 commit/push pending при записі; власний SHA повідомляється після commit.
+
+1000 ASGI slow-body probe не доводить production1000student throughput.
+Перед запуском відкриті edge/proxy/DB budgets, metrics/readiness/worker backlog,
+retention, staging load/provider gates. R7 key rotation НЕ виконана: потрібен
+перевірений transition mechanism для auth ciphertext ТА retained encrypted
+webhook payloads; простий logout+env replacement тепер недостатній.
+
+Owner U1–U6 walkthrough results pending; документ:
+`docs/research/studio-user-validation.md`. Наступний крок із власником —
+розібрати результати проходження; не позначати S02-08 проведеним і не
+надсилати запрошення самостійно. Старі Todo Tree/tools/roadmap.py/analysis/
+S14-00 edits лишилися поза комітами. Відомих невиправлених defects у нових
+локальних змінах немає; external/операційні gates не маскувати як passed.
+
+## Попередній checkpoint
+
 # S16-12: runtime role isolation — 2026-12-12
 
 Закрито5 підтверджених misconfiguration gaps: web+worker, auth+worker/web,

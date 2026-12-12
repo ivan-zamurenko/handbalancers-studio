@@ -1,6 +1,6 @@
 # Roadmap v4 — поетапний розвиток Studio
 
-Реєстр містить **180 карток**. Фактичні статуси й evidence — у `.workflow/state.json`; цей індекс не означає готовність функцій.
+Реєстр містить **181 карток**. Фактичні статуси й evidence — у `.workflow/state.json`; цей індекс не означає готовність функцій.
 
 Початок: `python tools/roadmap.py next`. Залежності визначають порядок; номер Sxx не є жорсткою чергою. Пріоритет власника 2026-12-11: один простий навчальний цикл, Focus-прототип і перевірка користі; поступове AI-ведення й навчання Python зберігаються.
 
@@ -298,6 +298,9 @@ C3, подходы, паузы, сохранение, завершение и и
 | [S16-08](tasks/S16-08_release_matrix.md) | Собрать матрицу фактической готовности возможностей | tooling |
 | [S16-09](tasks/S16-09_pilot_delivery_scope.md) | Визначити залежності й перевірки вузького пілота | tooling |
 | [S16-10](tasks/S16-10_request_resource_limits.md) | Обмежити ресурси HTTP-запитів перед дорогими операціями | security |
+| [S16-11](tasks/S16-11_refresh_poll_budget.md) | Обмежити DB polling під час refresh | security |
+| [S16-12](tasks/S16-12_runtime_role_isolation.md) | Відхиляти змішані та owner runtime roles | security |
+| [S16-13](tasks/S16-13_billing_provider_budgets.md) | Обмежити повторні виклики платіжного провайдера | security |
 
 ## S17 — Проверки внешних сервисов и выпуск
 
@@ -311,7 +314,3 @@ C3, подходы, паузы, сохранение, завершение и и
 | [S17-04](tasks/S17-04_commerce_ready.md) | Проверить готовность реальной коммерции | gate |
 | [S17-05](tasks/S17-05_production_release.md) | Выпустить только утверждённый релиз с rollback планом | gate |
 | [S17-06](tasks/S17-06_learning_pilot_evidence.md) | Перевірити повторну користь у дослідницькій групі | gate |
-
-- [S16-11 — Обмежити DB polling під час refresh](tasks/S16-11_refresh_poll_budget.md)
-
-- [S16-12 — Відхиляти змішані та owner runtime roles](tasks/S16-12_runtime_role_isolation.md)

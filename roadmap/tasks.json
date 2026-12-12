@@ -9126,6 +9126,65 @@
       "read": [
         "docs/security-capacity-2026-12-12.md"
       ]
+    },
+    {
+      "id": "S16-13",
+      "stage": "16",
+      "slug": "billing_provider_budgets",
+      "title": "Обмежити повторні виклики платіжного провайдера",
+      "goal": "Durable per-user portal quota і fenced checkout claim з обмеженням повторів перед зовнішньою мережею.",
+      "module": "core",
+      "kind": "security",
+      "owner": "Integrator",
+      "complexity": "M",
+      "depends_on": [
+        "S16-12",
+        "S13-02"
+      ],
+      "gates": [],
+      "files": [
+        "server/alembic/versions/0017_billing_provider_budgets.py",
+        "server/studio/billing/models.py",
+        "server/studio/billing/checkout.py",
+        "server/studio/billing/portal.py",
+        "server/studio/billing/routes.py",
+        "server/tests/integration/database/test_migration_baseline.py",
+        "server/tests/integration/onboarding/test_entitlement_projection.py",
+        "server/tests/integration/billing/test_billing_portal.py",
+        "server/tests/integration/billing/test_checkout_attempts.py"
+      ],
+      "inputs": "Пряме доручення власника 2026-12-12: аудит вразливостей і 1000 одночасних учнів.",
+      "outputs": "Durable per-user portal quota і fenced checkout claim з обмеженням повторів перед зовнішньою мережею.",
+      "test_file": "server/tests/integration/billing/test_checkout_attempts.py",
+      "test_cases": [
+        {
+          "name": "portal_budget",
+          "expected": "3 provider starts/min/customer, atomic acrossworkers; fourth429Retry-After60; failures consume committed budget; otherusers independent."
+        },
+        {
+          "name": "checkout_claim",
+          "expected": "5 provider chains/min/attempt; same-key concurrent creating callers return existingview with no extra network; completedreplay consumesnoquota; differentkey409."
+        },
+        {
+          "name": "fencing",
+          "expected": "60s tokenlease, crashrecovery with originalkey; stale/expired lease cannotfinalize/clear successor; webhookterminalstate cannotreopen."
+        },
+        {
+          "name": "transaction_and_grants",
+          "expected": "No DB transaction across network; quota committedbeforecall; narrow column grants; migration0017afteractualhead0016; metadata/no-drift/isolation remainvalid."
+        }
+      ],
+      "api": "Чинні API; нові контракти не вводити без явного опису всередині задачі.",
+      "db": "Немає DDL у документаційних/preview задачах. Для runtime revision визначається від actual head.",
+      "notes": "Local isolated PostgreSQL + provider contract fake only; no Stripe calls, charge, deploy or old database mutation. Existing tables get counters/lease fields; no externalqueue. No new UI source; creating status already rendered. Current canonical contracts remain except explicit429 budgets. Expiry/idempotency/entitlement never relaxed.",
+      "command": "DOCKER_HOST=unix://$HOME/.colima/studio-s01/docker.sock .venv/bin/python -m tools.local_stack test .venv/bin/python -m pytest server/tests/integration/billing -q --tb=short",
+      "commit": "fix(billing): [S16-13] bound provider calls and fence checkout",
+      "status": "todo",
+      "order": 7.238,
+      "card": "roadmap/tasks/S16-13_billing_provider_budgets.md",
+      "read": [
+        "docs/security-capacity-2026-12-12.md"
+      ]
     }
   ]
 }

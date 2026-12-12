@@ -29,12 +29,18 @@ class BillingCustomer(Base):
         CheckConstraint(
             "length(provider_customer_id) BETWEEN 1 AND 255", name="ck_billing_customer_provider"
         ),
+        CheckConstraint("portal_attempts BETWEEN 0 AND 3", name="ck_customer_portal_attempts"),
+        CheckConstraint("isfinite(portal_window)", name="ck_customer_portal_window"),
     )
 
     user_id: Mapped[UUID] = mapped_column(ForeignKey(User.id), primary_key=True)
     provider_customer_id: Mapped[str] = mapped_column(Text, nullable=False)
     reconcile_token: Mapped[UUID | None]
     reconcile_until: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    portal_window: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=text("now()")
+    )
+    portal_attempts: Mapped[int] = mapped_column(Integer, nullable=False, server_default=text("0"))
 
 
 class Subscription(Base):
@@ -78,6 +84,14 @@ class Subscription(Base):
 class CheckoutAttempt(Base):
     __tablename__ = "checkout_attempts"
     __table_args__ = (
+        CheckConstraint("provider_attempts BETWEEN 0 AND 5", name="ck_checkout_provider_attempts"),
+        CheckConstraint("isfinite(provider_window)", name="ck_checkout_provider_window"),
+        CheckConstraint(
+            "(provider_lease_token IS NULL AND provider_lease_until IS NULL) OR "
+            "(provider_lease_token IS NOT NULL AND provider_lease_until IS NOT NULL "
+            "AND isfinite(provider_lease_until))",
+            name="ck_checkout_provider_lease",
+        ),
         CheckConstraint("discovery_attempts BETWEEN 0 AND 5", name="ck_checkout_discovery"),
         UniqueConstraint("id", "user_id", name="uq_checkout_owner"),
         UniqueConstraint("user_id", "idempotency_key", name="uq_checkout_key"),
@@ -123,6 +137,14 @@ class CheckoutAttempt(Base):
     expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
     provider_session_id: Mapped[str | None] = mapped_column(Text)
     checkout_url: Mapped[str | None] = mapped_column(Text)
+    provider_window: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=text("now()")
+    )
+    provider_attempts: Mapped[int] = mapped_column(
+        Integer, nullable=False, server_default=text("0")
+    )
+    provider_lease_token: Mapped[UUID | None]
+    provider_lease_until: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
 
 class WebhookEvent(Base):

@@ -13,6 +13,7 @@ from studio.accounts.routes import _actor
 from studio.auth.db_work import run_db
 from studio.auth.oauth_routes import HEADERS
 from studio.billing.checkout import (
+    BillingRateLimited,
     CheckoutConflict,
     CheckoutForbidden,
     CheckoutNotFound,
@@ -55,6 +56,8 @@ async def checkout(request: Request, data: CheckoutInput) -> JSONResponse:
         raise HTTPException(403) from None
     except CheckoutConflict:
         raise HTTPException(409) from None
+    except BillingRateLimited:
+        raise HTTPException(429, headers={"Retry-After": "60"}) from None
     except (BillingUnavailable, SQLAlchemyError, UnsafeWebRole):
         raise HTTPException(503) from None
     return JSONResponse(jsonable_encoder(result), headers=HEADERS)
@@ -96,6 +99,8 @@ async def billing_portal(request: Request, data: PortalInput) -> JSONResponse:
             status_code=409,
             headers=HEADERS,
         )
+    except BillingRateLimited:
+        raise HTTPException(429, headers={"Retry-After": "60"}) from None
     except (BillingUnavailable, SQLAlchemyError, UnsafeWebRole):
         raise HTTPException(503) from None
     return JSONResponse(result, headers=HEADERS)
