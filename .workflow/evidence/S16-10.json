@@ -1,0 +1,53 @@
+{
+  "task_id": "S16-10",
+  "status": "done",
+  "branch": "task/execution-v4",
+  "base_sha": "62d29aa",
+  "red": {
+    "command": ".venv/bin/python -m pytest server/tests/security/auth/test_request_resources.py -q",
+    "exit_code": 1,
+    "result": "8 failed for missing behavior: 1000 entered vs64; missing/drip bodies exceed guard; unlimited200 vs503; timezone60enumerations vs1."
+  },
+  "green": {
+    "command": ".venv/bin/python -m pytest server/tests/security/auth/test_request_resources.py -q --tb=short",
+    "exit_code": 0,
+    "result": "10 passed, including immediate empty chunks and cancellation-safe worker drain."
+  },
+  "regressions": [
+    {
+      "command": ".venv/bin/python -m pytest server/tests/security/auth server/tests/contracts server/tests/unit -q --tb=short",
+      "result": "293 passed; one existing Starlette TestClient deprecation warning."
+    },
+    {
+      "command": "DOCKER_HOST=unix://$HOME/.colima/studio-s01/docker.sock DOCKER_CONTEXT=default .venv/bin/python -m tools.local_stack test .venv/bin/python -m pytest server/tests/security/accounts/test_profile_preferences.py -q --tb=short",
+      "result": "5 passed against isolated real PostgreSQL."
+    },
+    {
+      "command": ".venv/bin/ruff check server/studio server/tests/security/auth/test_request_resources.py; .venv/bin/ruff format --check server/studio server/tests/security/auth/test_request_resources.py; .venv/bin/mypy server/studio",
+      "result": "passed; mypy64source files"
+    },
+    {
+      "command": ".venv/bin/python tools/roadmap.py validate",
+      "result": "valid178"
+    }
+  ],
+  "review": {
+    "reviewer": "security_surface",
+    "read_only": true,
+    "result": "No blocking findings. Worker-drain probe promoted to regression. Wording fixed to ASGI requests.",
+    "open_findings": []
+  },
+  "additional_audit": {
+    "database": "3 narrow real-PG portal/checkout/refresh tests passed after explicit Colima socket; no stack reset or provisioning.",
+    "python": "uv export --locked then pip-audit==2.10.1 --strict --no-deps --disable-pip:44 dependencies,0 vulnerable,0 skipped",
+    "npm": "npm audit --audit-level=low --json:0 vulnerabilities; locks unchanged"
+  },
+  "unverified": [
+    "Production/staging1000student throughput, p95 and edge/proxy deployment limits",
+    "Real providers and future training/AI runtime",
+    "Operational key rotation R7 remains unconfirmed"
+  ],
+  "scope": "HTTP boundary and cached timezone only; no UI source, DB DDL, production load or provider calls.",
+  "push_status": "pending_at_commit",
+  "next_action": "Continue authorized remediation R3 refresh polling, R4/R5 billing amplification, R6 narrow-role hardening; owner U1-U6 feedback pending."
+}

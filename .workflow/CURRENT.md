@@ -1,3 +1,25 @@
+# S16-10: HTTP resource limits — 2026-12-12
+
+Закрито slow-body/unbounded admission і повторне timezone filesystem scanning.
+64 active requests/app/process; 10 s total body deadline; 408/503 safe errors;
+health/live доступний; cancellation-safe DB worker утримує слот до завершення.
+RED8 → GREEN10; affected auth/contracts/unit293, real-PG profile5 passed;
+ruff/format/mypy/roadmap valid178; read-only review clean.
+
+Dependency audit: Python44/npm3,0 known advisories, locks unchanged.
+Ізольована DB доступна через DOCKER_HOST=unix://$HOME/.colima/studio-s01/docker.sock;
+перший socket blocker усунуто без reset/start/provision. Дані synthetic.
+Evidence: `.workflow/evidence/S16-10.json`; audit: `docs/security-capacity-2026-12-12.md`.
+Commit/push pending при записі. Попередній S02-07 `62d29aa` pushed.
+
+Доручення security audit триває: наступні обмежені картки R3 refresh polling,
+R4/R5 billing provider amplification, R6 narrow-role configuration. Production
+1000-student capacity й key rotation R7 не підтверджені; live calls не було.
+Owner U1–U6 feedback pending; usability tasks готові, S02-08 не проведено.
+Старі Todo Tree/tools/roadmap.py/analysis/S14-00 зміни поза карткою.
+
+## Попередній checkpoint
+
 # S02-07: завдання для проходження підготовлено — 2026-12-12
 
 Власник погодив підготовку й сам пройде U1–U6. Документ:

@@ -8975,6 +8975,65 @@
       "read": [
         "docs/design/cinema-focus.md"
       ]
+    },
+    {
+      "id": "S16-10",
+      "stage": "16",
+      "slug": "request_resource_limits",
+      "title": "Обмежити ресурси HTTP-запитів перед дорогими операціями",
+      "goal": "Закрити відтворені slow-body та timezone CPU amplification; перевірити bounded admission на 1000 паралельних запитах.",
+      "module": "core",
+      "kind": "security",
+      "owner": "Integrator",
+      "complexity": "M",
+      "depends_on": [
+        "S03-09",
+        "S04-06"
+      ],
+      "gates": [],
+      "files": [
+        "server/studio/shared/security.py",
+        "server/studio/shared/errors.py",
+        "server/studio/main.py",
+        "server/studio/accounts/routes.py",
+        "server/tests/security/auth/test_request_resources.py"
+      ],
+      "inputs": "Пряме доручення власника 2026-12-12: аудит вразливостей і 1000 одночасних учнів.",
+      "outputs": "Ліміт активних HTTP, загальний body deadline, дешева timezone allowlist; без змін ownership або транзакцій.",
+      "test_file": "server/tests/security/auth/test_request_resources.py",
+      "test_cases": [
+        {
+          "name": "bounded_admission",
+          "expected": "1000 одночасних slow-body запитів допускають не більше 64 активних на ASGI app/process, решта отримує 503+Retry-After без читання body; health/live лишається доступним."
+        },
+        {
+          "name": "total_body_deadline",
+          "expected": "Повністю відсутній або повільно надсиланий JSON отримує 408 за загальним бюджетом, не новим timeout на кожен chunk; байтовий cap64KB лишається."
+        },
+        {
+          "name": "slot_lifecycle",
+          "expected": "Звичайне завершення, exception, disconnect та cancellation звільняють слот; немає черги очікування admission чи подвійної відповіді."
+        },
+        {
+          "name": "cheap_timezone",
+          "expected": "Allowlist часових поясів будується один раз; повторні дозволені/невідомі значення не сканують filesystem; невідомі значення лишаються422."
+        },
+        {
+          "name": "preserve_boundary",
+          "expected": "Оригінальний safe error envelope, request ID, security headers, Origin/CSRF та auth/account checks не послаблено."
+        }
+      ],
+      "api": "Чинні API; нові контракти не вводити без явного опису всередині задачі.",
+      "db": "Немає DDL у документаційних/preview задачах. Для runtime revision визначається від actual head.",
+      "notes": "Локальні synthetic probes; не live DDoS/load. 1000 ASGI requests probe не доводить production throughput. Чинний request ID/error/no-store/CSRF/body byte cap збережено. DB transactions не перериваються загальним request timeout. Без міграцій, зовнішніх provider calls чи deploy.",
+      "command": ".venv/bin/python -m pytest server/tests/security/auth/test_request_resources.py -q",
+      "commit": "fix(security): [S16-10] bound request resource usage",
+      "status": "todo",
+      "order": 7.235,
+      "card": "roadmap/tasks/S16-10_request_resource_limits.md",
+      "read": [
+        "docs/security-capacity-2026-12-12.md"
+      ]
     }
   ]
 }

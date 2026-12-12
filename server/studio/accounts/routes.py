@@ -1,5 +1,6 @@
 """Thin HTTP for own profile/preferences; identity only from the session cookie."""
 
+from functools import cache
 from typing import Annotated, Literal
 from uuid import UUID
 from zoneinfo import available_timezones
@@ -22,8 +23,13 @@ from studio.shared.context import Actor
 router = APIRouter(prefix="/api/me")
 
 
+@cache
+def _timezones() -> frozenset[str]:
+    return frozenset(available_timezones())
+
+
 def _timezone(value: str) -> str:
-    if value not in available_timezones():
+    if value not in _timezones():
         raise ValueError("Unknown timezone")
     return value
 

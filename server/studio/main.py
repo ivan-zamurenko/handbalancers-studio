@@ -29,7 +29,7 @@ from studio.public.routes import router as public_router
 from studio.settings import Settings, load_settings
 from studio.shared.http import RequestContextMiddleware, http_error, validation_error
 from studio.shared.logging import configure_access_logging
-from studio.shared.security import RequestBodyLimitMiddleware
+from studio.shared.security import RequestAdmissionMiddleware, RequestBodyLimitMiddleware
 
 
 def create_app(settings: Settings | Mapping[str, object] | None = None) -> FastAPI:
@@ -76,6 +76,7 @@ def create_app(settings: Settings | Mapping[str, object] | None = None) -> FastA
             www_redirect=False,
         )
     app.add_middleware(RequestBodyLimitMiddleware)
+    app.add_middleware(RequestAdmissionMiddleware)
     app.add_middleware(
         RequestContextMiddleware,
         hsts=deployed,
