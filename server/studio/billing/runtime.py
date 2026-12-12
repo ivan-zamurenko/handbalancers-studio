@@ -19,6 +19,10 @@ SELECT NOT r.rolsuper AND NOT r.rolbypassrls AND NOT r.rolcreaterole
  AND NOT pg_has_role(current_user,'migration_owner','MEMBER')
  AND NOT EXISTS (SELECT 1 FROM pg_namespace n WHERE n.nspname IN ('studio','studio_private')
                  AND pg_has_role(current_user,n.nspowner,'MEMBER'))
+ AND NOT EXISTS (
+     SELECT 1 FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
+     WHERE n.nspname IN ('studio','studio_private')
+     AND pg_has_role(current_user,c.relowner,'MEMBER'))
 FROM pg_roles r WHERE r.rolname=current_user
 """)
 

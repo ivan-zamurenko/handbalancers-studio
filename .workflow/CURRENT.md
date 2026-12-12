@@ -1,3 +1,18 @@
+# S16-12: runtime role isolation — 2026-12-12
+
+Закрито5 підтверджених misconfiguration gaps: web+worker, auth+worker/web,
+web/worker individual-table ownership. RED5failed10passed → affected42passed.
+Guards відхиляють чужі runtime memberships і table-owner chains; narrow
+roles працюють. NOLOGIN test roles/grants/ownership/data повністю rollback.
+Це не HTTP privilege escalation звичайного учня. Lint/format/mypy clean,
+read-only review clean. Evidence `.workflow/evidence/S16-12.json`.
+Commit/push pending при записі; попередня S16-11 `9d03032` pushed.
+Наступне: S16-13 billing provider budgets/lease/fencing. Потім підсумок
+security audit та решта deployment/key-rotation/1000-capacity gates.
+Owner U1–U6 walkthrough results pending; сторонні edits не включені.
+
+## Попередній checkpoint
+
 # S16-11: refresh polling budget — 2026-12-12
 
 Real-PG RED: три waiters по68transactions/6s. GREEN: ≤14 на кожен,

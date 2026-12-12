@@ -28,7 +28,7 @@
 | R3 | Очікувачі refresh опитують БД кожні 50 мс протягом загального бюджету 6 с | S16-11: bounded exponential backoff+jitter; real-PG RED68 transactions/waiter → GREEN≤14/6с, lease/fencing/logout збережені |
 | R4 | Кожен дозволений portal POST викликає Stripe; quota користувача немає | Далі: atomic per-user quota до зовнішнього виклику, реальний DB concurrency test |
 | R5 | Same-key checkout у стані creating повторює provider calls паралельно | Durable key уже захищає від подвійної покупки; потрібне окреме обмеження amplification без DB lock під час мережі |
-| R6 | Web-role check не відхиляє membership studio_worker | Configuration hardening; HTTP-витік не доведений, поточні readers явно фільтрують власника |
+| R6 | Web+worker/auth+worker/auth+web приймалися guards; web/worker table ownership теж. Real-PG web table owner бачить і змінює чужий synthetic row | S16-12: mixed runtime memberships і table-owner chain відхиляються. Misconfiguration bypass, не звичайна user privilege escalation; 15 нових real-PG cases |
 | R7 | Попередній security review має непідтверджену ротацію розкритого ключа | Операційний gate з docs/security-review-2026-11-07.md; не закривати кодом або без перевірки ротації |
 
 У read-only перевірці auth/accounts/billing не знайдено нового обходу owner,

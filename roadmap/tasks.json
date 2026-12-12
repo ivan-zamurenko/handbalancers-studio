@@ -9077,6 +9077,55 @@
       "read": [
         "docs/security-capacity-2026-12-12.md"
       ]
+    },
+    {
+      "id": "S16-12",
+      "stage": "16",
+      "slug": "runtime_role_isolation",
+      "title": "Відхиляти змішані та owner runtime roles",
+      "goal": "Fail closed для web/auth/worker підключень із чужою runtime membership або ownership таблиць.",
+      "module": "core",
+      "kind": "security",
+      "owner": "Integrator",
+      "complexity": "M",
+      "depends_on": [
+        "S16-11"
+      ],
+      "gates": [],
+      "files": [
+        "server/studio/db.py",
+        "server/studio/auth/runtime.py",
+        "server/studio/billing/runtime.py",
+        "server/tests/security/database/test_runtime_roles.py"
+      ],
+      "inputs": "Пряме доручення власника 2026-12-12: аудит вразливостей і 1000 одночасних учнів.",
+      "outputs": "Fail closed для web/auth/worker підключень із чужою runtime membership або ownership таблиць.",
+      "test_file": "server/tests/security/database/test_runtime_roles.py",
+      "test_cases": [
+        {
+          "name": "mixed_roles",
+          "expected": "Web+worker, auth+worker/web і всі інші mixed runtime combinations відхиляються; чисті narrow roles працюють."
+        },
+        {
+          "name": "table_owner",
+          "expected": "Роль web/worker, що володіє лише таблицею, а не schema, відхиляється; реальний RLS bypass до fix відтворено."
+        },
+        {
+          "name": "no_persistent_privilege",
+          "expected": "Тест створює тільки транзакційні NOLOGIN roles у isolated test DB; rollback прибирає grants/ownership/roles, production не чіпає."
+        }
+      ],
+      "api": "Чинні API; нові контракти не вводити без явного опису всередині задачі.",
+      "db": "Немає DDL у документаційних/preview задачах. Для runtime revision визначається від actual head.",
+      "notes": "Configuration hardening для підтвердженого R6; не називати unauthenticated HTTP exploit. Без migration чи changes to expected application grants. PostgreSQL transactions/actual RLS, не mock. No UI source changes.",
+      "command": "DOCKER_HOST=unix://$HOME/.colima/studio-s01/docker.sock .venv/bin/python -m tools.local_stack test .venv/bin/python -m pytest server/tests/security/database/test_runtime_roles.py -q --tb=short",
+      "commit": "fix(security): [S16-12] reject elevated runtime roles",
+      "status": "todo",
+      "order": 7.237,
+      "card": "roadmap/tasks/S16-12_runtime_role_isolation.md",
+      "read": [
+        "docs/security-capacity-2026-12-12.md"
+      ]
     }
   ]
 }

@@ -77,6 +77,8 @@ def check_auth_role(session: Session) -> None:
         text("""
 SELECT NOT r.rolsuper AND NOT r.rolbypassrls AND NOT r.rolcreaterole
     AND pg_has_role(current_user, 'studio_auth_runtime', 'USAGE')
+    AND NOT pg_has_role(current_user, 'studio_web', 'MEMBER')
+    AND NOT pg_has_role(current_user, 'studio_worker', 'MEMBER')
     AND NOT pg_has_role(current_user, 'migration_owner', 'MEMBER')
     AND NOT EXISTS (
         SELECT 1 FROM pg_namespace n
