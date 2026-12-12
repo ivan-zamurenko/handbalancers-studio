@@ -9034,6 +9034,49 @@
       "read": [
         "docs/security-capacity-2026-12-12.md"
       ]
+    },
+    {
+      "id": "S16-11",
+      "stage": "16",
+      "slug": "refresh_poll_budget",
+      "title": "Обмежити DB polling під час refresh",
+      "goal": "Зменшити amplification очікувачів refresh зі збереженням DB lease/fencing, deadline й local revocation.",
+      "module": "core",
+      "kind": "security",
+      "owner": "Integrator",
+      "complexity": "M",
+      "depends_on": [
+        "S16-10"
+      ],
+      "gates": [],
+      "files": [
+        "server/studio/auth/refresh.py",
+        "server/tests/integration/auth/test_refresh_session.py"
+      ],
+      "inputs": "Пряме доручення власника 2026-12-12: аудит вразливостей і 1000 одночасних учнів.",
+      "outputs": "Зменшити amplification очікувачів refresh зі збереженням DB lease/fencing, deadline й local revocation.",
+      "test_file": "server/tests/integration/auth/test_refresh_session.py",
+      "test_cases": [
+        {
+          "name": "bounded_polling",
+          "expected": "Кілька реальних DB waiters за 6 с виконують не більше 14 read/claim transactions кожен; provider не викликається до отримання lease."
+        },
+        {
+          "name": "safety",
+          "expected": "Parallel rotation, transient retry, logout, stale fencing, cancellation і real-local-Supabase refresh не регресують."
+        }
+      ],
+      "api": "Чинні API; нові контракти не вводити без явного опису всередині задачі.",
+      "db": "Немає DDL у документаційних/preview задачах. Для runtime revision визначається від actual head.",
+      "notes": "Тільки auth refresh. Isolated PostgreSQL + локальний Supabase, без hosted provider/load. Exponential backoff із bounded jitter; загальний WAIT budget лишається6с. Без in-memory session truth, нових integrations чи DB schema changes. DOCKER_HOST явний Colima studio-s01.",
+      "command": "PATH=\"$PWD/.local-tools/supabase-cli/node_modules/@supabase/cli-darwin-arm64/bin:$PATH\" DOCKER_HOST=unix://$HOME/.colima/studio-s01/docker.sock .venv/bin/python -m tools.local_stack test .venv/bin/python -m pytest server/tests/integration/auth/test_refresh_session.py -q --tb=short",
+      "commit": "fix(auth): [S16-11] bound refresh database polling",
+      "status": "todo",
+      "order": 7.236,
+      "card": "roadmap/tasks/S16-11_refresh_poll_budget.md",
+      "read": [
+        "docs/security-capacity-2026-12-12.md"
+      ]
     }
   ]
 }

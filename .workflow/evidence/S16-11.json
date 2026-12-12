@@ -1,0 +1,40 @@
+{
+  "task_id": "S16-11",
+  "status": "done",
+  "base_sha": "a04e993",
+  "red": {
+    "command": "DOCKER_HOST=unix://$HOME/.colima/studio-s01/docker.sock .venv/bin/python -m tools.local_stack test .venv/bin/python -m pytest server/tests/integration/auth/test_refresh_session.py::test_busy_refresh_waiters_have_bounded_database_polling -q --tb=short",
+    "exit_code": 1,
+    "observed": "Real PostgreSQL three waiters [68,68,68] transactions over6s; expected≤14each."
+  },
+  "green": {
+    "command": "DOCKER_HOST=unix://$HOME/.colima/studio-s01/docker.sock .venv/bin/python -m tools.local_stack test .venv/bin/python -m pytest server/tests/integration/auth/test_refresh_session.py -q --tb=short",
+    "result": "21 passed,1 env setup error: local Supabase CLI missing from PATH."
+  },
+  "environment_recovery": {
+    "command": "PATH=\"$PWD/.local-tools/supabase-cli/node_modules/@supabase/cli-darwin-arm64/bin:$PATH\" DOCKER_HOST=unix://$HOME/.colima/studio-s01/docker.sock .venv/bin/python -m tools.local_stack test .venv/bin/python -m pytest server/tests/integration/auth/test_refresh_session.py::test_real_local_supabase_refresh -q --tb=short",
+    "exit_code": 0,
+    "result": "1passed; all22 refresh cases verified across the two runs; no test skipped/expectation weakened."
+  },
+  "regressions": [
+    {
+      "command": ".venv/bin/python -m pytest server/tests/security/auth/test_csrf_rate_limits.py server/tests/unit/auth/test_provider_limits.py -q --tb=short",
+      "result": "72passed"
+    },
+    {
+      "command": ".venv/bin/ruff check server/studio/auth/refresh.py server/tests/integration/auth/test_refresh_session.py; .venv/bin/ruff format --check server/studio/auth/refresh.py server/tests/integration/auth/test_refresh_session.py; .venv/bin/mypy server/studio/auth/refresh.py",
+      "result": "passed"
+    }
+  ],
+  "review": {
+    "reviewer": "security_surface",
+    "read_only": true,
+    "result": "No blocking findings; runnable command now includes explicit Colima socket and installed local CLI PATH.",
+    "open_findings": []
+  },
+  "unverified": [
+    "Hosted auth capacity/limits and production1000student workload"
+  ],
+  "push_status": "pending_at_commit",
+  "next_action": "Billing provider amplification and narrow DB-role guards."
+}

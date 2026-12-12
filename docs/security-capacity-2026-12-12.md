@@ -25,7 +25,7 @@
 |---|---|---|
 | R1 | 1000 незавершених JSON body одночасно чекають receive; byte cap не обмежує час | S16-10: admission максимум 64 активних HTTP на app/process, 503 + Retry-After для надлишку, 10 с на читання всього body, 408 після deadline |
 | R2 | Кожне timezone validation сканує доступні часові пояси до авторизації; 30 локальних валідацій ≈0.61 с | S16-10: одна immutable cached allowlist на процес, невідомий пояс досі відхиляється |
-| R3 | Очікувачі refresh опитують БД кожні 50 мс протягом загального бюджету 6 с | Далі: обмежити polling, зберегти DB lease/fencing, logout і cancellation semantics |
+| R3 | Очікувачі refresh опитують БД кожні 50 мс протягом загального бюджету 6 с | S16-11: bounded exponential backoff+jitter; real-PG RED68 transactions/waiter → GREEN≤14/6с, lease/fencing/logout збережені |
 | R4 | Кожен дозволений portal POST викликає Stripe; quota користувача немає | Далі: atomic per-user quota до зовнішнього виклику, реальний DB concurrency test |
 | R5 | Same-key checkout у стані creating повторює provider calls паралельно | Durable key уже захищає від подвійної покупки; потрібне окреме обмеження amplification без DB lock під час мережі |
 | R6 | Web-role check не відхиляє membership studio_worker | Configuration hardening; HTTP-витік не доведений, поточні readers явно фільтрують власника |

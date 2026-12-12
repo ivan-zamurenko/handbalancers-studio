@@ -2,6 +2,7 @@
 
 import asyncio
 import json
+import random
 import time
 from collections.abc import Callable
 from contextlib import AbstractContextManager
@@ -73,7 +74,10 @@ async def _refresh_identity(
             store.release_refresh(session, cookie, version, revoke=revoke)
 
     deadline = time.monotonic() + WAIT_SECONDS
+    delay = 0.05
     while True:
+        if time.monotonic() >= deadline:
+            raise RefreshUnavailable()
         tokens, fresh, version, profile = await run_db(read_or_claim)
         if fresh:
             try:
@@ -82,9 +86,13 @@ async def _refresh_identity(
                 raise RefreshUnavailable() from None
         if version is not None:
             break
-        if time.monotonic() >= deadline:
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
             raise RefreshUnavailable()
-        await asyncio.sleep(0.05)
+        # Bound DB work per waiter and spread retry bursts across workers. The
+        # DB lease remains authoritative; no session/revocation state is cached.
+        await asyncio.sleep(min(remaining, random.uniform(delay * 0.75, delay)))
+        delay = min(delay * 2, 1.0)
 
     try:
         try:

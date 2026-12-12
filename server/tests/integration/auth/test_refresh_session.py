@@ -5,7 +5,9 @@ import copy
 import hashlib
 import time
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import contextmanager
 from datetime import UTC, datetime, timedelta
+from threading import Lock
 
 import pytest
 from fastapi.testclient import TestClient
@@ -319,6 +321,55 @@ def test_busy_lease_is_bounded_and_recovers(expired_session, monkeypatch):
     service.gateway.refresh = refresh
     with client_for(service, cookie_name, cookie) as client:
         assert client.get("/api/session").status_code == 200
+
+
+def test_busy_refresh_waiters_have_bounded_database_polling(expired_session):
+    from studio.auth import refresh as module
+
+    service, _, cookie, _, _ = expired_session
+    original = service.transaction
+    with original() as session:
+        lease = service.store.claim_refresh(session, cookie)
+    assert lease is not None
+    counts = [0, 0, 0]
+    mutex = Lock()
+
+    async def forbidden_refresh(_token):
+        pytest.fail("A waiter without the lease must not call the provider")
+
+    service.gateway.refresh = forbidden_refresh
+
+    def transaction_for(index):
+        @contextmanager
+        def counted():
+            with mutex:
+                counts[index] += 1
+            with original() as session:
+                yield session
+
+        return counted
+
+    async def waiter(index):
+        with pytest.raises(module.RefreshUnavailable):
+            await module.refresh_identity(
+                cookie,
+                transaction=transaction_for(index),
+                store=service.store,
+                gateway=service.gateway,
+                validator=service.validator,
+            )
+
+    async def run():
+        await asyncio.gather(*(waiter(index) for index in range(3)))
+
+    try:
+        started = time.monotonic()
+        asyncio.run(run())
+        assert time.monotonic() - started < 7
+        assert all(1 <= count <= 14 for count in counts), counts
+    finally:
+        with original() as session:
+            service.store.release_refresh(session, cookie, lease)
 
 
 def test_token_swap_rolls_back_as_one_unit(expired_session):

@@ -1,3 +1,18 @@
+# S16-11: refresh polling budget — 2026-12-12
+
+Real-PG RED: три waiters по68transactions/6s. GREEN: ≤14 на кожен,
+bounded exponential backoff+jitter, authoritative lease/fencing й final
+revocation recheck збережені. Refresh suite21passed + CLI PATH env error;
+із PATH до .local-tools/supabase-cli/node_modules/@supabase/cli-darwin-arm64/bin
+повтор заблокованого real-local-Supabase тесту1passed. Разом22 без skips.
+Auth quota/provider regressions72passed; lint/format/mypy clean, review clean.
+Evidence `.workflow/evidence/S16-11.json`. Commit/push pending при записі.
+Попередня S16-10 `a04e993` pushed. Наступні R4/R5 billing amplification і
+R6 role isolation; owner walkthrough досі pending. Deployment1000capacity,
+key rotation і майбутній training runtime не оголошувати перевіреними.
+
+## Попередній checkpoint
+
 # S16-10: HTTP resource limits — 2026-12-12
 
 Закрито slow-body/unbounded admission і повторне timezone filesystem scanning.
