@@ -1,0 +1,57 @@
+{
+  "task_id": "S02-07",
+  "status": "done",
+  "branch": "task/execution-v4",
+  "base_sha": "a6f34727d95b506fae3ab7d49b9ad01c7f683b70",
+  "changed_paths": [
+    "docs/research/studio-user-validation.md",
+    "tools/check_user_validation.py",
+    ".workflow/state.json",
+    ".workflow/CURRENT.md",
+    ".workflow/evidence/S02-07.json"
+  ],
+  "red": {
+    "command": "python tools/check_user_validation.py",
+    "exit_code": 1,
+    "observed_failure": "missing_protocol before document creation; standalone invocation confirmed exit1."
+  },
+  "green": {
+    "command": "python tools/check_user_validation.py",
+    "exit_code": 0,
+    "result": "Prepared protocol structure valid; no observed research claimed."
+  },
+  "regressions": [
+    {
+      "command": ".venv/bin/ruff check tools/check_user_validation.py",
+      "exit_code": 0
+    },
+    {
+      "command": ".venv/bin/ruff format --check tools/check_user_validation.py",
+      "exit_code": 0
+    },
+    {
+      "command": "python tools/roadmap.py validate",
+      "exit_code": 0,
+      "result": "177 cards valid before completion; repeated at checkpoint."
+    }
+  ],
+  "manual_checks": [
+    "Compared U1-U6 against actual Focus controls and fixture URLs.",
+    "Mutation checks reject invented observations, denominator4, compulsory recording and disabled critical stop.",
+    "Owner walkthrough invited asynchronously; results pending; not counted among 5 external participants."
+  ],
+  "review": {
+    "reviewer": "cinema_hooks",
+    "read_only": true,
+    "result": "Clarified ambiguous U5 no-video outcome: rubric explicitly accepts return retaining summary OR no-video submission/report; manifest matches. Remaining protocol reviewed clean.",
+    "open_findings": []
+  },
+  "unverified": [
+    "External interviews/usability not conducted",
+    "Owner results not yet received",
+    "Localhost is not remotely accessible; external participant test access must be prepared separately"
+  ],
+  "scope": "Documentation and validator only. No UI source, outreach, payments, provider calls or private data. Prior unrelated files preserved.",
+  "push_status": "pending_at_commit",
+  "next_action": "Owner U1-U6 walkthrough plus newly authorized security/capacity audit for 1000 concurrent students; register bounded remediation cards. S02-08 remains uncompleted."
+}

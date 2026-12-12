@@ -1,3 +1,26 @@
+# S02-07: завдання для проходження підготовлено — 2026-12-12
+
+Власник погодив підготовку й сам пройде U1–U6. Документ:
+`docs/research/studio-user-validation.md`; власникові передано посилання й
+формат відгуку. Результати ще не отримані; це не 5 незалежних usability-сесій.
+Протокол фіксує 10 інтерв’ю / 5 usability, сегменти, нейтральні завдання,
+згоду, знаменники, відмови, stop criteria й порожній журнал. Запрошень немає.
+
+Validator RED missing_protocol → GREEN; 4 mutation-перевірки, lint/format
+та roadmap validation пройдені. Read-only review: уточнено обидва допустимі
+сценарії U5 без відео, решта без зауважень. UI/runtime не змінено.
+Evidence: `.workflow/evidence/S02-07.json`. Commit/push pending при записі;
+власний SHA повідомляється після commit. Попередній S02-09: `a6f3472` pushed.
+
+Нове доручення: знайти й виправити вразливості з урахуванням 1000 одночасних
+учнів. Read-only розвідка підтвердила відсутність body deadline/admission
+та повторне дороге timezone enumeration до auth. Наступний крок — окрема
+картка виправлення, RED/GREEN й подальший аудит auth/billing/RLS/concurrency.
+1000 ASGI pending-body probes не є доказом production capacity. Hosted
+load/rotation/deploy не виконувалися. S02-08 залишається непроведеним.
+
+## Попередній checkpoint
+
 # S02-09: погоджений Cinema в інтерактивному Focus — 2026-12-12
 
 Після «Краще. Давай далі» перенесено Cinema description-v4 у чинний preview:
