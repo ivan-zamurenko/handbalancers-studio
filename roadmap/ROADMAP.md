@@ -1,6 +1,6 @@
 # Roadmap v4 — поетапний розвиток Studio
 
-Реєстр містить **176 карток**. Фактичні статуси й evidence — у `.workflow/state.json`; цей індекс не означає готовність функцій.
+Реєстр містить **177 карток**. Фактичні статуси й evidence — у `.workflow/state.json`; цей індекс не означає готовність функцій.
 
 Початок: `python tools/roadmap.py next`. Залежності визначають порядок; номер Sxx не є жорсткою чергою. Пріоритет власника 2026-12-11: один простий навчальний цикл, Focus-прототип і перевірка користі; поступове AI-ведення й навчання Python зберігаються.
 
@@ -51,6 +51,7 @@ C1/A1/C3 foundations, UA/EN, доступные формы и обе темы.
 | [S02-04](tasks/S02-04_localization.md) | Создать UK/EN словари и форматирование | unit |
 | [S02-05](tasks/S02-05_http_client.md) | Создать единый браузерный клиент API | js |
 | [S02-06](tasks/S02-06_focused_training_prototype.md) | Зібрати один Focus-прототип повного заняття | e2e |
+| [S02-09](tasks/S02-09_cinema_focus_refinement.md) | Перенести погоджений Cinema в інтерактивний Focus | e2e |
 | [S02-07](tasks/S02-07_user_validation_protocol.md) | Підготувати перевірюваний протокол інтерв’ю й usability | tooling |
 | [S02-08](tasks/S02-08_observed_usability.md) | Перевірити Focus на реальних учасниках | gate |
 

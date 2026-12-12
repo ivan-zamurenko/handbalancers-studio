@@ -317,56 +317,86 @@ button:disabled { opacity:.45; cursor:not-allowed; }
 
 @media(max-width:780px){.journal-workout>.stack{order:-1}}
 
-/* The agreed Focus is isolated from the seven historical studies. */
-.flow-shell[data-mode=focus]{--action-green:#78cca0;--on-green:#10261a;--action-red:#ad3440}
-[data-theme=light] .flow-shell[data-mode=focus]{--action-green:#176b40;--on-green:#fff;--action-red:#ac303b}
+/* Focus Cinema is isolated from the seven historical studies. */
+.flow-shell[data-mode=focus]{--action-green:#78cca0;--on-green:#10261a;--rest-green:#a4d5b9;--rest-red:#efadae;--rest-green-bg:#1e3228;--rest-red-bg:#352526;--rest-green-line:#385b47;--rest-red-line:#664144}
+[data-theme=light] .flow-shell[data-mode=focus]{--action-green:#176b40;--on-green:#fff;--rest-green:#245b3d;--rest-red:#943d43;--rest-green-bg:#e9f1eb;--rest-red-bg:#f8eeee;--rest-green-line:#a7c7b1;--rest-red-line:#dfbabc}
 .flow-shell[data-mode=focus] .study-controls{display:none}
 .flow-shell[data-mode=focus].focus-mode .header-tools{display:none}
 .flow-shell[data-mode=focus] .flow-main{max-width:1320px}
-.flow-shell[data-mode=focus].focus-mode .flow-main{max-width:1100px;margin-inline:auto;padding-top:30px}
-.flow-shell[data-mode=focus] .primary,.flow-shell[data-mode=focus] .rest-add{background:var(--action-green);color:var(--on-green);border-color:var(--action-green)}
-.flow-shell[data-mode=focus] .rest-skip{background:var(--action-red);color:#fff;border-color:var(--action-red)}
+.flow-shell[data-mode=focus].focus-mode .flow-main{max-width:920px;margin-inline:auto;padding-top:28px}
+.flow-shell[data-mode=focus] .primary{background:var(--action-green);color:var(--on-green);border-color:var(--action-green)}
 .flow-shell[data-mode=focus] button:focus-visible,.flow-shell[data-mode=focus] summary:focus-visible{outline:3px solid var(--green);outline-offset:4px}
-.flow-shell[data-mode=focus] .focus-head{flex-direction:row;align-items:flex-start;gap:16px}
+.flow-shell[data-mode=focus] .focus-head{flex-direction:row;align-items:center;gap:16px}
 .flow-shell[data-mode=focus] .focus-head>div:first-child{min-width:0;flex:1}
-.flow-shell[data-mode=focus] .focus-head h1{font-size:38px;line-height:1.15}
+.flow-shell[data-mode=focus] .focus-head h1{font-size:36px;line-height:1.15;margin:8px 0 0;letter-spacing:-.04em}
+.flow-shell[data-mode=focus] .focus-head .eyebrow{font-size:10px;letter-spacing:.16em;margin:0}
 .flow-shell[data-mode=focus] .focus-actions{width:auto;flex-shrink:0}
-.flow-shell[data-mode=focus] .focus-actions button{min-height:48px;white-space:nowrap}
-.flow-shell[data-mode=focus] .session-progress{margin:24px 0}
-.focus-workspace{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(240px,1fr);gap:28px;align-items:start}
-.focus-practice{min-width:0}
-.flow-shell .compact-demo{width:100%;display:flex;align-items:center;text-align:left;gap:12px;padding:14px 18px;min-height:56px;background:var(--surface)}
-.compact-demo>span{flex:1}.compact-demo>small{font-size:12px;color:var(--muted)}
-.focus-cue{font-size:17px;line-height:1.6;margin:18px 0 22px;color:var(--muted)}
-.flow-shell[data-mode=focus] .set-card{padding:24px}
-.flow-shell[data-mode=focus] .set-card .panel-top{margin-bottom:20px}
-.flow-shell[data-mode=focus] .result-field input{font-size:60px;max-width:210px;min-width:0}
+.flow-shell[data-mode=focus] .focus-actions button{min-height:48px;white-space:nowrap;font-size:13px;font-weight:400;padding:10px 14px;border-color:transparent}
+.workout-metadata{display:flex;gap:30px;margin:22px 0 0}
+.workout-metadata>div+div{border-left:1px solid var(--line);padding-left:30px}
+.workout-metadata dt{font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.workout-metadata dd{margin:0;font-size:15px;font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.workout-metadata dd>span>span{color:var(--muted);font-size:13px;margin-left:4px}
+.flow-shell[data-mode=focus] .session-progress{margin:18px 0 20px;height:2px}
+.focus-workspace{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.focus-practice{min-width:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--surface)}
+.cinema-media{height:330px;position:relative;background:#b0aa9e;isolation:isolate}
+.cinema-media:has(>img){height:auto;aspect-ratio:16/9}
+.cinema-media>img{display:block;width:100%;height:100%;object-fit:contain}
+.cinema-media .art-stage,.cinema-media .pose-art{height:100%}
+.cinema-media .pose-art{padding:10px 0 36px}
+.cinema-media .art-foot,.cinema-demo-label{position:absolute;bottom:15px;right:18px;font-size:10px;line-height:1.4}
+.cinema-demo-label{color:#fff;background:#252723b8;border-radius:4px;padding:4px 7px}
+.flow-shell .cinema-technique{position:absolute;left:18px;bottom:10px;min-height:48px;gap:9px;padding:10px 12px;color:#f5f5f2;background:#242723e8;border:1px solid #ffffff30;border-radius:7px;font-size:12px;font-weight:400}
+.cinema-technique .icon{width:15px;height:15px}
+.exercise-description{padding:18px 24px;border-bottom:1px solid var(--line)}
+.flow-shell .exercise-description h2{font-size:10px;line-height:1.4;letter-spacing:.04em;color:var(--muted);margin:0 0 6px;font-weight:400}
+.exercise-description p{font-size:14px;line-height:1.6;margin:0}
+.flow-shell[data-mode=focus] .set-card{padding:18px 24px;border:0;border-radius:0;background:transparent}
+.flow-shell[data-mode=focus] #set-form{display:grid;grid-template-columns:auto 1fr auto;gap:0 24px;align-items:center}
+.cinema-result{display:flex;align-items:center;gap:18px}
+.flow-shell[data-mode=focus] .set-card label{font-size:12px;color:var(--muted);font-weight:400;white-space:nowrap}
+.flow-shell[data-mode=focus] .result-field{margin:0;gap:8px;align-items:baseline}
+.flow-shell[data-mode=focus] .result-field input{font-size:32px;max-width:86px;min-width:0;padding:4px 0;line-height:1.2}
+.flow-shell[data-mode=focus] .result-field>span{font-size:12px}
 .flow-shell[data-mode=focus] input[type=number]{appearance:textfield;-moz-appearance:textfield}
 .flow-shell[data-mode=focus] input[type=number]::-webkit-inner-spin-button,.flow-shell[data-mode=focus] input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
-.flow-shell[data-mode=focus] .set-card label{font-size:18px}
-.flow-shell[data-mode=focus] .save-next{width:100%;min-height:52px;margin-top:12px}
-.flow-shell[data-mode=focus] .set-card form>.small{font-size:13px;line-height:1.6}
-.focus-more{margin-top:14px}.focus-more summary{width:fit-content;cursor:pointer;padding:12px 0;min-height:44px;color:var(--muted)}
+.flow-shell[data-mode=focus] .save-next{width:auto;min-height:48px;margin:0;padding:10px 20px;font-size:13px;font-weight:500;border-radius:7px}
+.flow-shell[data-mode=focus] #result-note{font-size:11px;line-height:1.5;color:var(--muted);margin:0}
+.flow-shell[data-mode=focus] #input-error{grid-column:1/-1;margin:10px 0 0}
+.cinema-complete{display:flex;justify-content:space-between;align-items:center;gap:16px}
+.flow-shell .cinema-complete h2{font-size:20px}.cinema-complete .small{margin-top:8px;color:var(--muted)}
+.cinema-complete>.primary{margin:0;min-height:48px;font-size:13px}
+.cinema-secondary{display:flex;align-items:flex-start;gap:28px;flex-wrap:wrap}
+.flow-shell .focus-plan{flex:1;padding:0;background:transparent;border:0}
+.focus-plan>summary{display:flex;justify-content:space-between;align-items:center;gap:16px;cursor:pointer;min-height:48px;font-size:12px;color:var(--muted);list-style:revert}
+.focus-plan>summary>span{font-size:11px;font-variant-numeric:tabular-nums}
+.focus-plan .exercise-row{padding-block:16px}.focus-plan .exercise-name strong{font-size:14px}.focus-plan .row-end>.pill{display:none}
+.focus-plan>p{margin-top:16px}
+.focus-more{margin:0;max-width:100%}.focus-more summary{width:fit-content;cursor:pointer;padding:15px 0;min-height:48px;font-size:12px;color:var(--muted)}
 .focus-more>div{display:flex;flex-wrap:wrap;gap:8px;padding:8px 0}
-.focus-more button{min-height:48px!important}
-.focus-plan>summary{display:flex;justify-content:space-between;align-items:center;gap:16px;cursor:pointer;min-height:44px;list-style:revert}
-.focus-plan>summary>span{color:var(--muted);font-size:13px}
-.focus-plan .exercise-row{padding-block:20px}.focus-plan .exercise-name strong{font-size:15px}.focus-plan .row-end>.pill{display:none}
-.focus-plan>p{margin-top:20px}
-.flow-shell .rest-chip{display:flex;align-items:center;gap:12px;width:100%;margin-bottom:16px;background:var(--soft);border-color:var(--green);color:var(--text);min-height:52px}
+.focus-more button{min-height:48px!important;font-size:12px}
+.flow-shell .rest-chip{display:flex;align-items:center;gap:12px;width:calc(100% - 48px);margin:16px 24px 0;background:var(--soft);border-color:var(--green);color:var(--text);min-height:48px;font-size:13px}
 .rest-chip strong{margin-left:12px;font-variant-numeric:tabular-nums;color:var(--green)}
-.flow-shell .rest-dialog,.flow-shell .pause-dialog{max-width:430px;max-height:calc(100dvh - 96px);padding:30px;text-align:center;border-radius:20px}
-.flow-shell .rest-dialog::backdrop,.flow-shell .pause-dialog::backdrop{background:rgb(0 0 0 / 38%)}
-.rest-dialog h2,.pause-dialog h2{font-size:26px;margin:0;font-weight:600;letter-spacing:-.03em}
-.rest-ring{position:relative;width:210px;height:210px;margin:22px auto}
+.flow-shell .rest-dialog{max-width:610px;max-height:calc(100dvh - 96px);padding:30px;text-align:left;border-radius:14px;box-shadow:0 28px 90px #0005}
+.flow-shell .rest-dialog[open]{display:grid;grid-template-columns:168px minmax(0,1fr);column-gap:30px;align-items:center}
+.flow-shell .rest-dialog::backdrop{background:rgb(0 0 0 / 38%);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.rest-ring{position:relative;width:168px;height:168px;margin:0;grid-row:1/3}
 .rest-ring svg{width:100%;height:100%;transform:rotate(-90deg);overflow:visible}
-.rest-ring circle{fill:none;stroke-width:7}
+.rest-ring circle{fill:none;stroke-width:4}
 .ring-track{stroke:var(--line)}.ring-value{stroke:var(--green);stroke-linecap:round;transition:stroke-dashoffset .2s linear}
-#rest-countdown{position:absolute;inset:0;display:grid;place-items:center;font-size:48px;letter-spacing:-.04em;font-variant-numeric:tabular-nums;font-weight:500}
-#rest-next{font-size:14px;line-height:1.5;color:var(--muted);margin:0 0 24px}
-.rest-buttons{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.rest-buttons button{min-height:52px;font-size:15px;padding:12px 10px;border-radius:10px;font-weight:600}
-.rest-hint{margin:20px 0 0;font-size:12px;line-height:1.5;color:var(--muted)}
+#rest-countdown{position:absolute;inset:0;display:grid;place-items:center;font-size:40px;letter-spacing:-.035em;font-variant-numeric:tabular-nums;font-weight:400}
+.rest-copy{padding-left:26px;border-left:1px solid var(--line)}
+.rest-dialog h2,.pause-dialog h2{font-size:26px;margin:0;font-weight:500;letter-spacing:-.03em}
+#rest-next{font-size:12px;line-height:1.6;color:var(--muted);margin:10px 0 0}
+#rest-next>span{display:block}#rest-next strong{display:block;font-size:13px;font-weight:400;margin-top:3px;color:var(--text)}
+#rest-next [aria-hidden=true]{display:inline-block;white-space:nowrap}
+.rest-buttons{display:flex;gap:10px;padding-left:26px;border-left:1px solid var(--line);align-self:stretch;align-items:end;padding-top:18px}
+.rest-buttons button{min-height:48px;min-width:0;white-space:nowrap;font-size:12px;padding:10px 15px;border-radius:7px;font-weight:400}
+.flow-shell[data-mode=focus] .rest-add{background:var(--rest-green-bg);color:var(--rest-green);border-color:var(--rest-green-line)}
+.flow-shell[data-mode=focus] .rest-skip{background:var(--rest-red-bg);color:var(--rest-red);border-color:var(--rest-red-line)}
+.flow-shell .pause-dialog{max-width:430px;max-height:calc(100dvh - 96px);padding:30px;text-align:center;border-radius:20px}
+.flow-shell .pause-dialog::backdrop{background:rgb(0 0 0 / 38%)}
 .pause-symbol{display:flex;justify-content:center;margin:4px 0 20px;color:var(--green)}
 .pause-symbol svg{width:32px;height:32px}
 .pause-dialog .body-copy{font-size:16px;margin-block:20px}
@@ -374,31 +404,45 @@ button:disabled { opacity:.45; cursor:not-allowed; }
 .focus-next-step{border-color:var(--green)!important}
 .flow-shell[data-mode=focus] .report-stack .focus-next-step{order:-1}
 @media(max-width:780px){
- .flow-shell[data-mode=focus].focus-mode .flow-main{padding:22px 18px}
- .flow-shell[data-mode=focus] .focus-head h1{font-size:28px}
- .flow-shell[data-mode=focus] .focus-head .eyebrow{font-size:10px;margin-bottom:12px}
- .flow-shell[data-mode=focus] .focus-head p:last-child{font-size:12px;line-height:1.6}
- .flow-shell[data-mode=focus] .focus-actions button{font-size:13px;padding:10px 12px}
- .flow-shell[data-mode=focus] .focus-actions svg{width:16px;height:16px}
- .flow-shell[data-mode=focus] .session-progress{margin:20px 0}
- .focus-workspace{grid-template-columns:minmax(0,1fr);gap:20px}
- .flow-shell .compact-demo{font-size:14px;padding:12px;gap:10px}
- .focus-cue{font-size:15px;margin:14px 0 18px}
- .flow-shell[data-mode=focus] .set-card{padding:20px}
- .flow-shell[data-mode=focus] .set-card .panel-top{margin-bottom:16px}
- .flow-shell[data-mode=focus] .result-field input{font-size:52px;max-width:180px}
- .flow-shell[data-mode=focus] .set-card label{font-size:16px}
- .flow-shell .rest-dialog,.flow-shell .pause-dialog{padding:24px;max-width:360px}
- .rest-ring{width:176px;height:176px;margin:20px auto}
- #rest-countdown{font-size:42px}.rest-buttons{grid-template-columns:1fr;gap:10px}
- .rest-dialog h2,.pause-dialog h2{font-size:24px}
+ .flow-shell[data-mode=focus].focus-mode .flow-main{padding:20px 18px}
+ .flow-shell[data-mode=focus] .focus-head h1{font-size:27px}
+ .flow-shell[data-mode=focus] .focus-actions button{font-size:12px;padding:10px 8px}
+ .flow-shell[data-mode=focus] .focus-actions svg{width:15px;height:15px}
+ .workout-metadata{gap:20px;margin-top:20px}.workout-metadata>div+div{padding-left:20px}
+ .flow-shell[data-mode=focus] .session-progress{margin:16px 0}
+ .cinema-media{height:260px}.cinema-media .pose-art{padding-bottom:54px}
+ .flow-shell .cinema-technique{left:10px;bottom:8px;padding:10px;font-size:11px}
+ .cinema-media .art-foot,.cinema-demo-label{right:10px;bottom:auto;top:10px;font-size:9px}
+ .exercise-description{padding:16px}.exercise-description p{font-size:13px;line-height:1.65}
+ .flow-shell[data-mode=focus] .set-card{padding:16px}
+ .flow-shell[data-mode=focus] #set-form{grid-template-columns:minmax(0,1fr) auto;gap:10px 12px}
+ .cinema-result{display:block}.flow-shell[data-mode=focus] .result-field{margin-top:5px}
+ .flow-shell[data-mode=focus] .result-field input{font-size:30px;max-width:78px}
+ .flow-shell[data-mode=focus] .save-next{grid-column:2;grid-row:1;font-size:12px;padding:10px 14px}
+ .flow-shell[data-mode=focus] #result-note{grid-row:2;grid-column:1/-1}
+ .flow-shell[data-mode=focus] #input-error{margin:0}
+ .cinema-complete{align-items:flex-start;flex-direction:column}
+ .cinema-secondary{gap:20px}.focus-more[open]{width:100%}
+ .flow-shell .rest-chip{width:calc(100% - 32px);margin:16px 16px 0}
+ .flow-shell .rest-dialog{max-width:380px;padding:24px}
+ .flow-shell .rest-dialog[open]{grid-template-columns:116px minmax(0,1fr);column-gap:18px}
+ .rest-ring{width:116px;height:116px;grid-row:1}
+ #rest-countdown{font-size:29px}.rest-copy{padding:0;border:0}
+ .rest-dialog h2{font-size:24px}#rest-next{font-size:11px}#rest-next strong{font-size:12px}
+ .rest-buttons{grid-column:1/-1;justify-content:center;border:0;padding:20px 0 0;gap:10px}
+ .rest-buttons button{font-size:12px;padding:10px 16px}
+ .flow-shell .pause-dialog{padding:24px;max-width:360px}
 }
 @media(max-width:350px){
  .flow-shell[data-mode=focus].focus-mode .flow-main{padding-inline:14px}
- .flow-shell[data-mode=focus] .focus-head h1{font-size:24px}
- .compact-demo>small{display:none}
- .flow-shell[data-mode=focus] .result-field input{max-width:145px}
- .flow-shell .rest-dialog,.flow-shell .pause-dialog{padding:20px}
- .rest-ring{width:150px;height:150px}
+ .flow-shell[data-mode=focus] .focus-head h1{font-size:23px}
+ .workout-metadata{gap:16px}.workout-metadata>div+div{padding-left:16px}
+ .cinema-media{height:230px}
+ .flow-shell[data-mode=focus] .save-next{padding-inline:10px}
+ .flow-shell .rest-dialog{padding:20px}
+ .flow-shell .rest-dialog[open]{grid-template-columns:94px minmax(0,1fr);column-gap:14px}
+ .rest-ring{width:94px;height:94px}#rest-countdown{font-size:25px}
+ .rest-dialog h2{font-size:22px}.rest-buttons button{padding-inline:13px}
+ .flow-shell .pause-dialog{padding:20px}
 }
 @media(prefers-reduced-motion:reduce){.ring-value{transition:none}}

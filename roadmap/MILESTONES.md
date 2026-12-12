@@ -9,7 +9,7 @@
 
 | Checkpoint | Картки | Доказ |
 |---|---|---|
-| P0 — один зрозумілий шлях | S00-10 → S02-06 | Synthetic Focus, круговий rest popup, pause/leave/resume, full/partial, домашка й next-step report; браузер і особистий visual review |
+| P0 — один зрозумілий шлях | S00-10 → S02-06 → S02-09 | Synthetic Focus, круговий rest popup, pause/leave/resume, full/partial, домашка й next-step report; браузер і особистий visual review |
 | P1 — перевірка з людьми | S02-07 → S02-08 | Спочатку протокол, потім реальні дозволені інтерв’ю/usability; підготовка не видається за досліджений попит |
 | P2 — ясна пропозиція й методика | S05-08, S06-08 | Нішевий public шлях, чесні self/AI/human пакети, повний маршрут із затвердженим власником контентом |
 | P3 — реальний навчальний цикл | Чинні S05–S10 + S11-01…05 → S11-13 | Реальні факти/review/відео, source version → preview/apply → пояснення клієнту; незмінність минулого |

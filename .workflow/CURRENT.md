@@ -1,3 +1,34 @@
+# S02-09: погоджений Cinema в інтерактивному Focus — 2026-12-12
+
+Після «Краще. Давай далі» перенесено Cinema description-v4 у чинний preview:
+http://127.0.0.1:8765/_previews/training-flow/index.html?mode=focus
+
+Одна центральна картка: медіа → окремий опис → результат. Компактні
+Вправа/Підхід/Ціль з доступними повними назвами; план/дії згорнуті.
+Прямокутний rest, circle mm:ss, blur/dim, тональні green +30 / red skip
+в один ряд, touch-зони 48 px. Видиму підказку згортання прибрано;
+Escape/backdrop, pause, draft/reload та чесні факти збережені.
+
+RED→GREEN: відсутня Cinema-композиція; окремо перенос 02 / 02 на 320 UA.
+GREEN: 14 state tests, Cinema matrix, Focus browser, історичний browser-check;
+roadmap valid 177 і 16 tooling tests, попередні states/gates збережені.
+Особистий visual review 120 станів (1440/390/320, UA/EN, dark/light),
+після фінальної CSS-правки повторно всі 12 rest-екранів. Без overflow/JS errors;
+незалежне review clean. Evidence: `.workflow/evidence/S02-09.json`;
+контракт: `docs/design/cinema-focus.md`.
+
+Фото — згенерований Figma-постер лише вільної стійки, видиме демопозначення;
+інші вправи — SVG. Це synthetic preview, без реальних AI/API/uploads,
+серверного збереження або затвердження тренером. Safari/фізичні пристрої
+не перевірені. Production/shared CSS/БД та старі сім варіантів збережені.
+Старі Todo Tree/tools/roadmap.py/analysis/S14-00 зміни не входять у картку.
+Commit/push pending під час запису checkpoint; фактичний SHA — після commit.
+
+Наступна картка: S02-07 — протокол usability для погодженої композиції.
+Не вважати попит чи зручність перевіреними на людях; запрошення не надсилати.
+
+## Попередній checkpoint
+
 # S02-06: Focus-прототип перевірено — 2026-12-11
 
 Після погодження напряму roadmap оновлено комітом `9791ab7` (S00-10):

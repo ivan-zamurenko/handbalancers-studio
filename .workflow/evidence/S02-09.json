@@ -1,0 +1,141 @@
+{
+  "task_id": "S02-09",
+  "status": "done",
+  "branch": "task/execution-v4",
+  "base_sha": "a0eab1acd4ee6436d1320666d8294c0607ac3310",
+  "changed_paths": [
+    "tools/previews/training-flow/app.js",
+    "tools/previews/training-flow/flow.css",
+    "tools/previews/training-flow/README.md",
+    "tools/previews/training-flow/cinema-browser-check.mjs",
+    "tools/previews/training-flow/assets/cinema-handstand.png",
+    "docs/design/cinema-focus.md",
+    "docs/design/focus-03.md",
+    "docs/decisions.md",
+    "roadmap/tasks.json",
+    "roadmap/tasks/S02-09_cinema_focus_refinement.md",
+    "roadmap/tasks/S02-07_user_validation_protocol.md",
+    "roadmap/ROADMAP.md",
+    "roadmap/stages/S02.md",
+    "roadmap/MILESTONES.md",
+    ".workflow/CURRENT.md",
+    ".workflow/state.json",
+    ".workflow/evidence/S02-09.json"
+  ],
+  "delivered": "Approved Cinema composition in existing synthetic Focus only: media/description/result, accessible compact metadata, wide rest with blur and two compact horizontal tonal actions. Historical variants and state/event lifecycle preserved.",
+  "red": {
+    "command": "PLAYWRIGHT_BROWSERS_PATH=.local-tools/playwright-browsers .local-tools/node-v24.21.0-darwin-arm64/bin/node tools/previews/training-flow/cinema-browser-check.mjs",
+    "exit_code": 1,
+    "result": "Missing .cinema-media: expected visible, element not found before implementation."
+  },
+  "additional_red": [
+    {
+      "command": "PLAYWRIGHT_BROWSERS_PATH=.local-tools/playwright-browsers .local-tools/node-v24.21.0-darwin-arm64/bin/node tools/previews/training-flow/cinema-browser-check.mjs",
+      "exit_code": 1,
+      "result": "320px UK next-set fraction wrapped into two text rects; expected one. Observed in screenshot, then reproduced by browser assertion before CSS fix."
+    }
+  ],
+  "test_corrections": [
+    {
+      "reason": "Generic resume selector targeted the background toolbar while a modal was open. Scope to #pause-dialog, matching the required user interaction; assertions unchanged."
+    }
+  ],
+  "green": {
+    "command": "PLAYWRIGHT_BROWSERS_PATH=.local-tools/playwright-browsers .local-tools/node-v24.21.0-darwin-arm64/bin/node tools/previews/training-flow/cinema-browser-check.mjs",
+    "exit_code": 0,
+    "result": "12 viewport/theme/language combinations; 120 screenshots. Eight-set flow, media correspondence, block order, actual action visibility from scrollY=0, compact 48px horizontal rest buttons, backdrop, next-set labels, fraction integrity, no overflow/JS errors."
+  },
+  "regressions": [
+    {
+      "command": ".local-tools/node-v24.21.0-darwin-arm64/bin/node --test tools/previews/training-flow/state.test.mjs",
+      "exit_code": 0,
+      "result": "14 passed, no skips; no state.js changes."
+    },
+    {
+      "command": "PLAYWRIGHT_BROWSERS_PATH=.local-tools/playwright-browsers .local-tools/node-v24.21.0-darwin-arm64/bin/node tools/previews/training-flow/focus-browser-check.mjs",
+      "exit_code": 0,
+      "result": "Timer/deadline/extensions, pause/leave/reload/draft, zero/blank/full/partial, keyboard trap/focus return, expiry without logs, report, theme/language/reduced motion."
+    },
+    {
+      "command": "PLAYWRIGHT_BROWSERS_PATH=.local-tools/playwright-browsers .local-tools/node-v24.21.0-darwin-arm64/bin/node tools/previews/training-flow/browser-check.mjs",
+      "exit_code": 0,
+      "result": "ALL INTERACTION CHECKS PASSED; historical seven variants and isolated gallery persistence."
+    },
+    {
+      "command": "python tools/roadmap.py validate",
+      "exit_code": 0,
+      "result": "Valid 177 cards. Preservation audit: all previous 176 states, gates and definitions unchanged except S02-07 adds S02-09 dependency."
+    },
+    {
+      "command": ".venv/bin/python -m pytest tools/tests/test_roadmap.py -q",
+      "exit_code": 0,
+      "result": "16 passed."
+    }
+  ],
+  "visual_review": {
+    "reviewer": "integrator",
+    "browser": "Chromium",
+    "widths": [
+      1440,
+      390,
+      320
+    ],
+    "viewport_heights": [
+      1000,
+      900
+    ],
+    "languages": [
+      "uk",
+      "en"
+    ],
+    "themes": [
+      "dark",
+      "light"
+    ],
+    "personally_reviewed_states": [
+      "exercise-0",
+      "exercise-1",
+      "exercise-2",
+      "exercise-3",
+      "error",
+      "expanded plan/actions",
+      "pause",
+      "demonstration",
+      "rest",
+      "complete"
+    ],
+    "method": "All 120 states in 12 contact sheets plus full-size spot checks. After final fraction-wrap CSS fix all 12 affected rest screenshots viewed again. Other states unchanged by that rule.",
+    "artifacts": "gitignored private-evidence/cinema-focus/; matrix.json and screenshots",
+    "fixes": [
+      "Natural photo aspect ratio and narrower central card removed side bands without cropping the body.",
+      "320px Ukrainian rest fraction stays together; observed screenshot defect then executable RED 2 rects instead of 1, CSS fix and GREEN."
+    ],
+    "text_contrast_rest_buttons": {
+      "dark_add": 8.3,
+      "dark_skip": 7.8,
+      "light_add": 6.91,
+      "light_skip": 6.14
+    },
+    "touch_height_px": 48
+  },
+  "review": {
+    "agent": "cinema_hooks",
+    "read_only": true,
+    "result": "No blocking findings. Independent top-of-page geometry of all eight sets and poster SHA verified. Suggested explicit scrollTo before geometry test implemented. Final incremental counter-wrap/test review clean.",
+    "open_findings": []
+  },
+  "external_gates": [],
+  "unverified": [
+    "Safari and physical phones/system keyboard",
+    "Real API persistence, AI, uploads, coach-approved technique/media",
+    "Observed usability or market demand"
+  ],
+  "scope": "Local synthetic sessionStorage prototype; production/shared CSS/API/DB untouched. Prior Todo Tree/tools/roadmap.py/analysis/S14-00 changes excluded. Figma design not updated.",
+  "git": {
+    "commit": "pending_at_evidence_write",
+    "push": "pending_at_commit",
+    "remote": "confirmed origin task/execution-v4",
+    "own_sha_policy": "Report actual resulting SHA after commit; do not embed it in itself."
+  },
+  "next_task": "S02-07"
+}

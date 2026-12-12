@@ -149,3 +149,35 @@ Safari, реальні телефони й системна екранна кл�
 Перенесення в продукт — S08-06/S09-07/S10-09 після відповідних API.
 Докази й screenshots: gitignored `private-evidence/training-focus/`;
 статус картки — `.workflow/evidence/S02-06.json`.
+
+## S02-09 — Cinema (2026-12-12)
+
+Погоджений «Кіно» замінює композицію практики в `?mode=focus`.
+Великий приклад → окремий «Опис вправи» → фактичний результат і одна
+головна дія. Вправа/Підхід/Ціль подані компактно, з повними доступними
+назвами; план/другорядні дії згорнуті. Rest ширший на desktop, має blur
+6 px і dim 38%, круговий countdown та дві тональні кнопки в один ряд на
+всіх трьох перевірених ширинах. Висота touch-зони 48 px, видимий hint
+згортання прибраний; Escape/backdrop/focus/expiry/pause/recovery збережені.
+
+`assets/cinema-handstand.png` — згенерований Figma generate_image постер
+із попередньої [Focus03-пропозиції](../../../docs/design/focus-03.md),
+копія gitignored `private-evidence/focus-design-v3/exercise-poster.png`.
+Це content-only asset, не screenshot UI; кадр користувача не використано.
+Видиме «Демоілюстрація» й alt пояснюють походження. Фото показується лише
+для free handstand, решта вправ — попередні відповідні SVG. Повна фігура
+збережена без crop. Production-демонстрації потребують затвердженого
+тренером матеріалу; цей placeholder техніку не підтверджує.
+
+```sh
+PLAYWRIGHT_BROWSERS_PATH=.local-tools/playwright-browsers .local-tools/node-v24.21.0-darwin-arm64/bin/node tools/previews/training-flow/cinema-browser-check.mjs
+```
+
+Harness перевіряє порядок блоків, реальний шлях 8 підходів, геометрію
+кнопок/rest, correspondence медіа та metadata, нуль/blank, завершення,
+UA/EN, 1440/390/320, dark/light. Screenshot-стани: 4 вправи, відкриті
+plan/actions, помилка, pause, demonstration, rest, complete.
+Скріншоти й contact sheets — gitignored `private-evidence/cinema-focus/`.
+Деталі RED/GREEN, review й фактично переглянутих станів —
+`.workflow/evidence/S02-09.json`. Обмеження S02-06 щодо synthetic state,
+відсутності API/AI/uploads, Safari/реальних пристроїв зберігаються.
