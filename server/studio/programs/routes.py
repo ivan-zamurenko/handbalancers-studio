@@ -13,7 +13,7 @@ from studio.auth.db_work import run_db
 from studio.auth.dependencies import authenticated_actor
 from studio.auth.oauth_routes import HEADERS
 from studio.db import UnsafeWebRole
-from studio.programs import service, workouts
+from studio.programs import blocks, service, workouts
 from studio.shared.context import Actor
 
 router = APIRouter(prefix="/api/programs")
@@ -67,3 +67,16 @@ async def add_workout(request: Request, id: UUID, body: workouts.CreateWorkout) 
 @version_router.put("/{id}/workout-order")
 async def reorder(request: Request, id: UUID, body: workouts.Reorder) -> JSONResponse:
     return await _call(request, workouts.reorder, id, body)
+
+
+tree_router = APIRouter(prefix="/api")
+
+
+@tree_router.post("/program-workouts/{id}/blocks", status_code=201)
+async def add_block(request: Request, id: UUID, body: blocks.CreateBlock) -> JSONResponse:
+    return await _call(request, blocks.append, id, body)
+
+
+@tree_router.patch("/workout-blocks/{id}")
+async def edit_block(request: Request, id: UUID, body: blocks.PatchBlock) -> JSONResponse:
+    return await _call(request, blocks.patch, id, body)

@@ -1,0 +1,37 @@
+{
+  "task_id": "S07-03",
+  "status": "done",
+  "changed_paths": [
+    "server/studio/programs/blocks.py",
+    "server/studio/programs/routes.py",
+    "server/studio/main.py",
+    "server/alembic/versions/0027_workout_blocks.py",
+    "server/alembic/env.py",
+    "server/tests/integration/programs/test_block_structure.py",
+    "server/tests/integration/database/test_migration_baseline.py",
+    "server/tests/integration/onboarding/test_entitlement_projection.py",
+    "tools/check_migrations.py"
+  ],
+  "scope": "Додавання та редагування блоків заняття. Порядок задається в межах заняття, складений ключ звіряє точну версію програми. Для будь-якого запису діє захист опублікованого дерева. Міграція 0027, реєстрація в маршрутах, ORM та перевірках ізоляції, обидва тести head.",
+  "red": {
+    "command": "DOCKER_HOST=unix://$HOME/.colima/studio-s01/docker.sock DOCKER_CONTEXT=default .venv/bin/python -m tools.local_stack test .venv/bin/python -m pytest --import-mode=importlib -q --tb=short server/tests/integration/programs/test_block_structure.py -x",
+    "exit_code": 1,
+    "result": "test_block_belongs_to_workout — 404 замість 201."
+  },
+  "green": {
+    "command": "DOCKER_HOST=unix://$HOME/.colima/studio-s01/docker.sock DOCKER_CONTEXT=default .venv/bin/python -m tools.local_stack test .venv/bin/python -m pytest --import-mode=importlib -q --tb=short server/tests/integration/programs/test_block_structure.py server/tests/integration/database/test_auth_storage.py::test_model_matches_head",
+    "exit_code": 0,
+    "result": "6 passed, включно з конфліктом паралельних записів, складеним ключем і захистом від INSERT, UPDATE, DELETE після публікації."
+  },
+  "regressions": [
+    "DOCKER_HOST=unix://$HOME/.colima/studio-s01/docker.sock DOCKER_CONTEXT=default .venv/bin/python -m tools.local_stack test .venv/bin/python -m pytest --import-mode=importlib -q --tb=short server/tests/integration/programs/ server/tests/integration/database/test_auth_storage.py::test_model_matches_head server/tests/integration/database/test_migration_baseline.py server/tests/integration/onboarding/test_entitlement_projection.py server/tests/security/database server/tests/contracts — 220 passed, 1 Starlette warning. Голову перевірено на 0027.",
+    "8 migration CI orchestration checks passed, Ruff і mypy server/studio/programs passed."
+  ],
+  "review": "Незалежна перевірка S07-03, зауважень до ізоляції, збереження пропущених полів і версій не виявлено.",
+  "unverified": [
+    "Інтерфейс конструктора, вправи та цілі підходів у наступних картках. Реальна публікація програми ще недоступна."
+  ],
+  "next_action": "S07-04 — прив’язка опублікованої версії вправи до блоку.",
+  "push_status": "pending_at_commit",
+  "base_sha": "32dafba4a6f4fd36dbcfe4b0f430f5154e2bc128"
+}
