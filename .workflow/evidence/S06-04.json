@@ -1,0 +1,36 @@
+{
+  "task_id": "S06-04",
+  "status": "done",
+  "changed_paths": [
+    "server/studio/catalog/queries.py",
+    "server/studio/catalog/routes.py",
+    "server/studio/main.py",
+    "server/alembic/versions/0022_catalog_read.py",
+    "server/tests/contracts/catalog/test_exercise_browse.py",
+    "server/tests/integration/catalog/test_browse_access.py",
+    "server/tests/integration/database/test_migration_baseline.py",
+    "server/tests/integration/onboarding/test_entitlement_projection.py"
+  ],
+  "scope": "Пошук опублікованих вправ за назвою й категорією, стабільна навігація сторінками та читання конкретної версії українською й англійською. Роль вебсервера не має доступу до чужих чернеток. Для цього додано лише захищене представлення 0022, без нових таблиць чи колонок. Підключено API й інтеграційні тести, оновлено дві перевірки актуальної версії схеми.",
+  "red": {
+    "command": ".venv/bin/python -m pytest -q --tb=short -x server/tests/contracts/catalog/test_exercise_browse.py",
+    "exit_code": 1,
+    "result": "Missing route returned 404 instead of 401. Additional reset-empty-filters case returned 422 instead of reaching the guard."
+  },
+  "green": {
+    "command": ".venv/bin/python -m pytest -q --tb=short server/tests/contracts/catalog/test_exercise_browse.py",
+    "exit_code": 0,
+    "result": "5 passed. Real database integration tests run separately under DB CI."
+  },
+  "regressions": [
+    "DOCKER_HOST=unix://$HOME/.colima/studio-s01/docker.sock DOCKER_CONTEXT=default .venv/bin/python -m tools.local_stack test .venv/bin/python -m pytest --import-mode=importlib -q --tb=short server/tests/contracts server/tests/integration/catalog server/tests/integration/database server/tests/security/database server/tests/integration/onboarding server/tests/security/onboarding server/tests/unit/catalog — 273 passed on isolated PostgreSQL with 4 paid plans, expiration, cancellation, no draft/archived exposure, category and literal text filters, cursor, uk/en and prior version. Existing Starlette warning.",
+    "Ruff, mypy, migration head 0022, fresh upgrades passed."
+  ],
+  "review": "Read-only reviewer flagged empty query parameters on reset and inconsistencies across two clocks. Support empty filters and evaluate paid periods using the same transaction timestamp in policy and view.",
+  "unverified": [
+    "Only the contracted GET APIs. No real data, real charges or public release. Synthetic test subscriptions do not authorize any commercial capability."
+  ],
+  "next_action": "S06-05 редактор вправ для тренера.",
+  "push_status": "pending_at_commit",
+  "base_sha": "e98e965cd865efd3a2303167e34cd744b45622b1"
+}

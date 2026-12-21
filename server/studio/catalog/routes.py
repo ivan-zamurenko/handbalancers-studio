@@ -1,10 +1,10 @@
 """Private bilingual exercise editor API."""
 
 from collections.abc import Callable
-from typing import Annotated, Concatenate
+from typing import Annotated, Concatenate, Literal
 from uuid import UUID
 
-from fastapi import APIRouter, Header, HTTPException, Request
+from fastapi import APIRouter, Header, HTTPException, Path, Query, Request
 from fastapi.encoders import jsonable_encoder
 from sqlalchemy.exc import SQLAlchemyError
 from starlette.responses import JSONResponse
@@ -12,7 +12,7 @@ from studio.accounts.service import WebTransaction
 from studio.auth.db_work import run_db
 from studio.auth.dependencies import authenticated_actor
 from studio.auth.oauth_routes import HEADERS
-from studio.catalog import publishing, service
+from studio.catalog import publishing, queries, service
 from studio.db import UnsafeWebRole
 from studio.shared.context import Actor
 
@@ -66,3 +66,36 @@ async def publish(
     if len(request.headers.getlist("Idempotency-Key")) != 1:
         raise HTTPException(422)
     return await _call(request, publishing.publish, id, body, key)
+
+
+published_router = APIRouter(prefix="/api/catalog/exercises")
+
+
+@published_router.get("")
+async def list_exercises(
+    request: Request,
+    query: Annotated[str, Query(max_length=120, pattern=r"^[^\x00]*$")] = "",
+    category: Annotated[str | None, Query(pattern=r"^(?:[a-z][a-z0-9_-]{0,63})?$")] = None,
+    locale: Literal["uk", "en"] = "uk",
+    cursor: UUID | Literal[""] | None = None,
+    limit: Annotated[int, Query(ge=1, le=50)] = 20,
+) -> JSONResponse:
+    return await _call(
+        request,
+        queries.browse,
+        query=query,
+        category=category or None,
+        locale=locale,
+        cursor=cursor or None,
+        limit=limit,
+    )
+
+
+@published_router.get("/{id}/versions/{version}")
+async def view_version(
+    request: Request,
+    id: UUID,
+    version: Annotated[int, Path(ge=1, le=2147483647)],
+    locale: Literal["uk", "en"] = "uk",
+) -> JSONResponse:
+    return await _call(request, queries.detail, id, version, locale)
