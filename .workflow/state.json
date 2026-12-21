@@ -866,8 +866,9 @@
       "evidence": null
     },
     "S05-08": {
-      "status": "todo",
-      "evidence": null
+      "status": "done",
+      "evidence": ".workflow/evidence/S05-08.json",
+      "push_status": "pending_at_commit"
     },
     "S06-08": {
       "status": "todo",

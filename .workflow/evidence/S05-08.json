@@ -1,0 +1,37 @@
+{
+  "task_id": "S05-08",
+  "status": "done",
+  "changed_paths": [
+    "server/studio/public/routes.py",
+    "server/templates/public/index.html",
+    "server/templates/public/plan_cards.html",
+    "server/templates/public/plans.html",
+    "server/static/css/school.css",
+    "server/static/images/studio-balance.jpg",
+    "tests/e2e/s05-08-focused-public-journey.spec.js"
+  ],
+  "scope": "Головна, приклад розбору тренера, порівняння чотирьох тарифів українською й англійською. Додано локальний стиль тільки для двох сторінок та згенеровану ілюстрацію. Ілюстрація не є уроком або відгуком.",
+  "red": {
+    "command": "playwright test tests/e2e/s05-08-focused-public-journey.spec.js --max-failures=1 --timeout=9000",
+    "exit_code": 1,
+    "result": "Hero lacks handstand school focus at 1440 uk dark"
+  },
+  "green": {
+    "command": "playwright test tests/e2e/s05-08-focused-public-journey.spec.js",
+    "exit_code": 0,
+    "result": "13 passed. Single default Chromium project. Added bilingual trial and unavailable AI assertions in broader run."
+  },
+  "regressions": [
+    "playwright test s05-08-focused-public-journey.spec.js s05-03-public-pages.spec.js s05-02-guest-onboarding.spec.js landing-refinement.spec.js onboarding-entry.spec.js — 49 passed",
+    "pytest server/tests/contracts — 73 passed",
+    "ruff check/format server/studio/public passed",
+    "Chromium screenshots private-evidence/s05/. Reviewed desktop 1440 and 390/320 uk/en dark/light landing, expanded sample, plans, unavailable dialog, questionnaire step 2. Keyboard, no overflow, trial, draft restoration and errors tested. Offline synthetic Studio.html compiled for local review only from training-flow preview, verified all 3 concepts and rest dialog."
+  ],
+  "review": "Read-only review found test gap in bilingual availability terms, covered and rerun.",
+  "unverified": [
+    "Sales, physical technique, usability with real participants and hosted delivery unverified. No new billing or training functionality."
+  ],
+  "next_action": "Підготовка структурованих чернеток програм і переліку зйомок, потім S05-06.",
+  "push_status": "pending_at_commit",
+  "base_sha": "cabc968af553f1ab2b6f8ebd4795ecd1c0af4fdd"
+}

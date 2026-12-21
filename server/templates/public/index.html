@@ -1,29 +1,40 @@
 {% extends "public/base.html" %}
-{% block title %}Handbalancer’s Studio — {{ copy('Рухатися вільніше.', 'Move more freely.') }}{% endblock %}
+{% block title %}{{ copy('Школа стійки на руках', 'Handstand school') }} · Handbalancer’s Studio{% endblock %}
+{% block head %}{{ super() }}<link rel="stylesheet" href="/static/css/school.css">{% endblock %}
 {% block public_content %}
-<section class="hero wrap" aria-labelledby="hero-title">
-  <p class="eyebrow"><span class="status-dot" aria-hidden="true"></span>{{ copy('Ваше тіло. Нові можливості.', 'Your body. New possibilities.') }}</p>
-  <h1 id="hero-title">{{ copy('Рухатися вільніше.', 'Move more freely.') }}<br><span>{{ copy('Почуватися краще.', 'Feel better.') }}</span></h1>
-  <div class="hero-bottom"><p class="hero-description">{{ copy('Опанувати стійку, стати гнучкішими чи перемкнутися після роботи. Почніть із того, що потрібно саме вам.', 'Learn to handstand, become more flexible or reset after work. Start with what you need most.') }}</p>
-    <a class="btn primary" href="/onboarding?lang={{ language }}">{{ copy('Знайти свій напрям', 'Find your direction') }} <span aria-hidden="true">↗</span></a>
+<section class="hero school wrap" aria-labelledby="hero-title">
+  <div class="school-copy">
+    <p class="eyebrow"><span class="status-dot" aria-hidden="true"></span>{{ copy('Школа стійки на руках', 'Handstand school') }}</p>
+    <h1 id="hero-title">{{ copy('Рухатися вільніше.', 'Move more freely.') }}<br><span>{{ copy('Тримати баланс.', 'Find your balance.') }}</span></h1>
+    <p class="hero-description">{{ copy('Вже практикуєте біля стіни або ловите перші секунди без опори? Дізнайтеся, що вдається, над чим працювати і з чого почати наступне заняття.', 'Practising at the wall or finding your first seconds of balance without support? See what went well, what to work on and where to start your next session.') }}</p>
+    <div class="school-actions">
+      <a class="btn primary" href="/onboarding?lang={{ language }}">{{ copy('Знайти свій напрям', 'Find your direction') }} <span aria-hidden="true">↗</span></a>
+      <a href="#practice-example">{{ copy('Приклад розбору', 'See a review') }} <span aria-hidden="true">↓</span></a>
+    </div>
+    <p class="public-status" data-public-status>{% if email_auth_enabled or 'google' in oauth_providers %}{{ copy('Студія в розробці. Уже можна створити акаунт і заповнити анкету. Тренування й оплата ще недоступні.', 'The studio is in development. You can create an account and fill in your profile. Training and payments are not available yet.') }}{% else %}{{ copy('Студія в розробці. Поки можна ознайомитися з напрямами й обрати пакет. Тренування й оплата ще недоступні.', 'The studio is in development. For now, explore the directions and choose a plan. Training and payments are not available yet.') }}{% endif %}</p>
   </div>
-  <p class="public-status" data-public-status>{% if email_auth_enabled or 'google' in oauth_providers %}{{ copy('Студія в розробці. Уже можна створити акаунт і заповнити анкету. Тренування й оплата ще недоступні.', 'The studio is in development. You can create an account and fill in your profile. Training and payments are not available yet.') }}{% else %}{{ copy('Студія в розробці. Поки можна ознайомитися з напрямами й обрати пакет. Тренування й оплата ще недоступні.', 'The studio is in development. For now, explore the directions and choose a plan. Training and payments are not available yet.') }}{% endif %}</p>
-  <div class="hero-caption"><span>HANDBALANCER’S STUDIO</span><span>{{ copy('Баланс · Сила · Рухливість', 'Balance · Strength · Mobility') }}</span></div>
+  <img src="/static/images/studio-balance.jpg" width="1122" height="1402" fetchpriority="high" alt="">
 </section>
-<section class="journey-section wrap" aria-labelledby="journey-title">
-  <div class="section-heading"><p class="eyebrow">{{ copy('Крок за кроком', 'Step by step') }}</p>
-    <h2 id="journey-title">{{ copy('Від', 'From') }} <span class="tired">{{ copy('«немає сил»', '“no energy”') }}</span><br>{{ copy('до', 'to') }} <span class="accent">{{ copy('«я це зробив!»', '“I did it!”') }}</span></h2></div>
-  <div class="journey-grid">
-    <article class="journey-card"><p class="eyebrow">{{ copy('Зараз', 'Right now') }}</p><h3>{{ copy('Знайома ситуація?', 'Sound familiar?') }}</h3><p>{{ copy('Важко прокидатися. Мало енергії. Немає сил на тренування. Прогрес стоїть, а тіло ниє після роботи.', 'Waking up feels hard. Energy is low. Training feels out of reach. Progress stalls and your body aches after work.') }}</p></article>
-    <span class="journey-arrow" aria-hidden="true">→</span>
-    <article class="journey-card"><p class="eyebrow">{{ copy('Зі студією', 'With the studio') }}</p><h3>{{ copy('Є зрозумілий шлях.', 'A clear way forward.') }}</h3><p>{{ copy('Зрозумілий старт, посильний план, відстеження прогресу та підтримка. У темпі, який підходить вам.', 'A clear starting point, a manageable plan, progress tracking and support. At a pace that works for you.') }}</p></article>
-    <span class="journey-arrow" aria-hidden="true">→</span>
-    <article class="journey-card"><p class="eyebrow">{{ copy('До чого рухаємося', 'What we work towards') }}</p><h3>{{ copy('Більше свободи руху.', 'More freedom to move.') }}</h3><p>{{ copy('Впевненість у рухах і уважніша практика. Власний поступ, крок за кроком.', 'More confidence in movement and a more mindful practice. Your own progress, step by step.') }}</p><ol class="practice-path" aria-label="{{ copy('Шлях практики', 'Practice journey') }}">
+<section class="sample wrap" id="practice-example" aria-labelledby="example-title">
+  <div class="section-heading">
+    <p class="eyebrow">{{ copy('Приклад розбору · Pro', 'Sample review · Pro') }}</p>
+    <h2 id="example-title">{{ copy('Що змінилося за один підхід?', 'What changed during one hold?') }}</h2>
+    <p>{{ copy('Автор програм і розборів Pro — тренер та засновник Handbalancer’s Studio. Нижче — навчальний приклад із вигаданими даними.', 'The founder and coach of Handbalancer’s Studio writes the programmes and Pro reviews. This example uses fictional data.') }}</p>
+    <ol class="practice-path" aria-label="{{ copy('Шлях практики', 'Practice journey') }}">
       <li><span class="path-marker" aria-hidden="true">1</span><span>{{ copy('Початок', 'Start') }}</span></li>
       <li><span class="path-marker" aria-hidden="true">2</span><span>{{ copy('Практика', 'Practice') }}</span></li>
       <li><span class="path-marker" aria-hidden="true">3</span><span>{{ copy('Впевненість', 'Confidence') }}</span></li>
-    </ol></article>
+    </ol>
   </div>
+  <article>
+    <div class="sample-head"><h3>{{ copy('Стійка біля стіни', 'Wall handstand') }}</h3><span>{{ copy('Підхід 02', 'Set 02') }}</span></div>
+    <dl>
+      <div><dt>{{ copy('Ваш запис', 'Your log') }}</dt><dd>{{ copy('18 секунд із запланованих 20', '18 seconds of a planned 20') }}</dd></div>
+      <div><dt>{{ copy('На відео', 'In the video') }}</dt><dd>{{ copy('Спочатку лінія тіла рівна. В останні секунди плечі зміщуються вперед.', 'Your body starts in a straight line. In the last few seconds your shoulders move forward.') }}</dd></div>
+      <div><dt>{{ copy('Наступне заняття', 'Next session') }}</dt><dd>{{ copy('Залишаємо ту саму вправу. Порівняйте положення плечей на початку й наприкінці підходу.', 'Keep the same exercise. Compare your shoulder position at the start and end of the hold.') }}</dd></div>
+    </dl>
+    <details><summary>{{ copy('А якщо немає відео?', 'What if I have no video?') }}</summary><p>{{ copy('Час залишається в журналі. Без відео техніка залишається без оцінки. Запис можна додати пізніше.', 'Your time stays in the log. Technique stays unassessed until there is a video to review. You can add a clip later.') }}</p></details>
+  </article>
 </section>
 <section class="directions-section wrap" id="directions" aria-labelledby="directions-title">
   <div class="section-heading"><p class="eyebrow">{{ copy('Напрями', 'Directions') }}</p><h2 id="directions-title">{{ copy('Почніть із того,', 'Start with what') }}<br>{{ copy('що потрібно вам.', 'you need.') }}</h2></div>

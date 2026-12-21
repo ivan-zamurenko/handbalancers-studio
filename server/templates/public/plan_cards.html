@@ -1,18 +1,19 @@
 {% set registration_open = email_auth_enabled or 'google' in oauth_providers %}
 <section class="plans-section wrap" id="plans" aria-labelledby="plans-title">
   <div class="section-heading centered">
-    <p class="eyebrow">{{ copy('Увага, яку можна відчути.', 'Attention you can feel.') }}</p>
+    <p class="eyebrow">{{ copy('Тарифи студії', 'Studio plans') }}</p>
     {% set heading = 'h1' if page_path == '/plans' else 'h2' %}
     <{{ heading }} id="plans-title">{{ copy('Ваші цілі. Моя увага.', 'Your goals. My attention.') }}</{{ heading }}>
   </div>
   <p class="availability-note" data-availability>{{ copy('Студія готується до відкриття. Оплата ще недоступна. AI-аналіз ще недоступний; опис пакетів показує запланований формат супроводу. Вибір пакета не активує підписку.', 'The studio is getting ready to open. Payments and AI analysis are not available; the plans describe the intended support. Choosing a plan does not activate a subscription.') }}</p>
-  <p class="small"><a href="/onboarding?lang={{ language }}">{{ copy('Почати з моїх цілей', 'Start with my goals') }}</a></p>
+  <p class="catalogue-note">{{ copy('Спільний каталог опублікованих програм входить у кожен тариф. Відрізняється рівень супроводу.', 'Shared catalogue access includes all published studio programmes on every plan. Choose the support you need.') }}</p>
+  <p class="goals-link"><a href="/onboarding?lang={{ language }}">{{ copy('Почати з моїх цілей', 'Start with my goals') }}</a></p>
   <fieldset class="plans-grid">
     <legend class="sr-only">{{ copy('Оберіть пакет', 'Choose a plan') }}</legend>
     {% for id, name, amount, uk_description, en_description, uk_features, en_features in plans %}
     <label class="plan-card" data-plan="{{ id }}" data-price-minor="{{ amount }}">
       <input type="radio" name="plan" value="{{ id }}" aria-label="{{ name }}" {% if id == 'plus' %}checked{% endif %}>
-      <span class="plan-top"><span class="plan-name">{{ name }}</span>{% if id == 'plus' %}<span class="badge">{{ copy('Рекомендовано', 'Recommended') }}</span>{% endif %}</span>
+      <span class="plan-top"><span class="plan-name">{{ name }}</span>{% if id == 'plus' %}<span class="badge">{{ copy('AI-супровід', 'AI guidance') }}</span>{% endif %}</span>
       <span class="plan-description">{{ copy(uk_description, en_description) }}</span>
       <span class="price">{{ copy(('%.2f' % (amount / 100)).replace('.', ','), '%.2f' % (amount / 100)) }}<span class="currency"> €</span></span>
       <span class="billing-period">{{ copy('/ місяць', '/ month') }}</span>
