@@ -1,0 +1,37 @@
+{
+  "task_id": "S07-04",
+  "status": "done",
+  "changed_paths": [
+    "server/studio/programs/prescriptions.py",
+    "server/studio/programs/routes.py",
+    "server/alembic/versions/0028_program_exercises.py",
+    "server/alembic/env.py",
+    "server/tests/integration/programs/test_prescriptions.py",
+    "server/tests/integration/database/test_migration_baseline.py",
+    "server/tests/integration/onboarding/test_entitlement_projection.py",
+    "tools/check_migrations.py",
+    "server/studio/programs/service.py"
+  ],
+  "scope": "Вправа у блоці зберігає конкретну опубліковану версію. Нові призначення беруться з чинного каталогу. Архівація не підміняє старий запис, копії URL не створюються. Міграція 0028, складені ключі, реєстрація ORM та HTTP, актуальні тести head. У service.py повторно перевіряємо права після очікування на блокування.",
+  "red": {
+    "command": "DOCKER_HOST=unix://$HOME/.colima/studio-s01/docker.sock DOCKER_CONTEXT=default .venv/bin/python -m tools.local_stack test .venv/bin/python -m pytest --import-mode=importlib -q --tb=short server/tests/integration/programs/test_prescriptions.py -x",
+    "exit_code": 1,
+    "result": "test_published_exercise_only — 404 замість 422. Після review окремо -k change_before_insert показав два збої під час паралельної архівації й скасування підписки."
+  },
+  "green": {
+    "command": "DOCKER_HOST=unix://$HOME/.colima/studio-s01/docker.sock DOCKER_CONTEXT=default .venv/bin/python -m tools.local_stack test .venv/bin/python -m pytest --import-mode=importlib -q --tb=short server/tests/integration/programs/test_prescriptions.py",
+    "exit_code": 0,
+    "result": "7 passed. Нове видання не змінює призначення. Призначення неопублікованої, архівної або невідповідної версії відхиляється. Помилка зберігає попередню редакцію."
+  },
+  "regressions": [
+    "DOCKER_HOST=unix://$HOME/.colima/studio-s01/docker.sock DOCKER_CONTEXT=default .venv/bin/python -m tools.local_stack test .venv/bin/python -m pytest --import-mode=importlib -q --tb=short server/tests/integration/programs/ server/tests/integration/database/test_auth_storage.py::test_model_matches_head server/tests/integration/database/test_migration_baseline.py server/tests/integration/onboarding/test_entitlement_projection.py server/tests/security/database server/tests/contracts server/tests/integration/catalog — 259 passed, 1 Starlette warning. Включає програми, каталог, права, міграції, відповідність ORM і контракти.",
+    "8 CI checks, mypy server/studio, Ruff passed."
+  ],
+  "review": "Незалежна перевірка виявила ризик неправильної відповіді між читанням і записом. Два реальні з’єднання відтворили проблему. Один INSERT SELECT бере актуальну версію з каталогу в тому самому запиті. Архівація дає 422, скасована підписка 402, повторна правка 409.",
+  "unverified": [
+    "Поки без цільових підходів, справжнього відео або публікації програм. Сценарії виконано лише на синтетичних даних."
+  ],
+  "next_action": "S07-05 — цільові підходи та відпочинок.",
+  "push_status": "pending_at_commit",
+  "base_sha": "f8bd3be7e7136a14d65746ec1d0eba9a313c12dd"
+}

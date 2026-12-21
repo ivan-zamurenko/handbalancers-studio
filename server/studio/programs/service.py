@@ -120,8 +120,7 @@ class InvalidStructure(Exception):
     pass
 
 
-def edit_version(session: Session, actor: Actor, version_id: UUID, expected_revision: int) -> int:
-    """Acquire the draft lock and reserve its next revision until the command commits."""
+def authorize_version(session: Session, actor: Actor, version_id: UUID) -> None:
     author = session.execute(
         select(Program.owner_user_id, Program.visibility, Program.kind)
         .join(ProgramVersion, ProgramVersion.program_id == Program.id)
@@ -134,6 +133,11 @@ def edit_version(session: Session, actor: Actor, version_id: UUID, expected_revi
     if author is None:
         raise ResourceHidden
     _authorize(session, actor, author.owner_user_id, author.visibility, author.kind)
+
+
+def edit_version(session: Session, actor: Actor, version_id: UUID, expected_revision: int) -> int:
+    """Acquire the draft lock and reserve its next revision until the command commits."""
+    authorize_version(session, actor, version_id)
     revision = session.scalar(
         update(ProgramVersion)
         .where(
@@ -147,7 +151,7 @@ def edit_version(session: Session, actor: Actor, version_id: UUID, expected_revi
     if revision is None:
         raise StaleProgram
     # The lock may have waited while access was revoked.
-    _authorize(session, actor, author.owner_user_id, author.visibility, author.kind)
+    authorize_version(session, actor, version_id)
     return revision
 
 
