@@ -1,0 +1,36 @@
+{
+  "task_id": "S07-06",
+  "status": "done",
+  "changed_paths": [
+    "server/studio/programs/publishing.py",
+    "server/studio/programs/routes.py",
+    "server/alembic/versions/0030_program_immutability.py",
+    "server/tests/integration/programs/test_publish_tree.py",
+    "server/tests/integration/onboarding/test_entitlement_projection.py",
+    "server/tests/integration/database/test_migration_baseline.py",
+    "server/studio/programs/prescriptions.py"
+  ],
+  "scope": "Атомарна публікація з перевіркою власника, підписки, версії та структури, збереженням назви і захистом від повторних змін. Міграція 0030 після 0029, актуальні перевірки head, відповідний індекс джерел у prescriptions.py, реєстрація маршруту. Після локального переходу 0025 → 0029 → 0030 для test і порожня схема → 0029 → 0030 для dev обидві бази звірено із моделями та правами.",
+  "red": {
+    "command": "DOCKER_HOST=unix://$HOME/.colima/studio-s01/docker.sock DOCKER_CONTEXT=default .venv/bin/python -m tools.local_stack test .venv/bin/python -m pytest --import-mode=importlib -q --tb=short server/tests/integration/programs/test_publish_tree.py -x",
+    "exit_code": 1,
+    "result": "test_empty_program_rejected: absent endpoint 404 instead of 422"
+  },
+  "green": {
+    "command": "DOCKER_HOST=unix://$HOME/.colima/studio-s01/docker.sock DOCKER_CONTEXT=default .venv/bin/python -m tools.local_stack test .venv/bin/python -m pytest --import-mode=importlib -q --tb=short server/tests/integration/programs/test_publish_tree.py --show-capture=no",
+    "exit_code": 0,
+    "result": "6 passed including independent review addition."
+  },
+  "regressions": [
+    "DOCKER_HOST=unix://$HOME/.colima/studio-s01/docker.sock DOCKER_CONTEXT=default .venv/bin/python -m tools.local_stack test .venv/bin/python -m pytest --import-mode=importlib -q --tb=short server/tests/integration/programs/ server/tests/integration/database/test_auth_storage.py::test_model_matches_head server/tests/integration/database/test_migration_baseline.py server/tests/integration/onboarding/test_entitlement_projection.py server/tests/security/database server/tests/contracts server/tests/integration/catalog --show-capture=no: 275 passed",
+    "ruff check changed files, mypy server/studio: pass",
+    "Local stack migration and read-only compare_metadata, verify_isolation on dev and test head 0030: pass, no separate runtime logins found."
+  ],
+  "review": "Read-only review identified coverage for blank UK/EN instruction. Added source rejection for each language and repeated the narrow suite.",
+  "unverified": [
+    "Hosted, live payments, separate local runtime logins, UI"
+  ],
+  "next_action": "S14-01 — окремі дозволи на обробку, S13-07 — зміна прав на ведення плану. S07-07 доступна незалежно.",
+  "push_status": "pending_at_commit",
+  "base_sha": "d9ff07ba634c9ed84ad920ad17178d82ca7984c5"
+}

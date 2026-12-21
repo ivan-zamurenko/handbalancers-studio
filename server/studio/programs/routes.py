@@ -1,10 +1,10 @@
 """Private draft endpoints for authenticated program authors."""
 
 from collections.abc import Callable
-from typing import Concatenate
+from typing import Annotated, Concatenate
 from uuid import UUID
 
-from fastapi import APIRouter, HTTPException, Request
+from fastapi import APIRouter, Header, HTTPException, Request
 from fastapi.encoders import jsonable_encoder
 from sqlalchemy.exc import SQLAlchemyError
 from starlette.responses import JSONResponse
@@ -13,7 +13,7 @@ from studio.auth.db_work import run_db
 from studio.auth.dependencies import authenticated_actor
 from studio.auth.oauth_routes import HEADERS
 from studio.db import UnsafeWebRole
-from studio.programs import blocks, prescriptions, service, targets, workouts
+from studio.programs import blocks, prescriptions, publishing, service, targets, workouts
 from studio.shared.context import Actor
 
 router = APIRouter(prefix="/api/programs")
@@ -57,6 +57,18 @@ async def rename(request: Request, id: UUID, body: service.RenameProgram) -> JSO
 
 
 version_router = APIRouter(prefix="/api/program-versions")
+
+
+@version_router.post("/{id}/publish", status_code=201)
+async def publish(
+    request: Request,
+    id: UUID,
+    body: publishing.PublishDraft,
+    key: Annotated[str, Header(alias="Idempotency-Key", pattern=r"^[!-~]{1,128}$")],
+) -> JSONResponse:
+    if len(request.headers.getlist("Idempotency-Key")) != 1:
+        raise HTTPException(422)
+    return await _call(request, publishing.publish, id, body, key)
 
 
 @version_router.post("/{id}/workouts", status_code=201)

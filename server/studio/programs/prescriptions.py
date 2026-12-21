@@ -42,6 +42,7 @@ class ProgramExercise(Base):
             [ExerciseVersion.id, ExerciseVersion.exercise_id],
             name="fk_prescription_exercise",
         ),
+        Index("ix_program_exercises_version", "program_version_id"),
         Index("ix_prescription_source", "exercise_version_id", "exercise_id"),
         UniqueConstraint("workout_block_id", "position", name="uq_prescription_order"),
         UniqueConstraint("id", "program_version_id", name="uq_prescription_anchor"),
