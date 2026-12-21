@@ -65,6 +65,8 @@ def test_member_cannot_promote(flow):
     } == {
         "/api/coach/clients": {"get"},
         "/api/coach/clients/{id}": {"get"},
+        "/api/coach/exercises": {"post"},
+        "/api/coach/exercises/{id}": {"get", "patch"},
     }
 
 

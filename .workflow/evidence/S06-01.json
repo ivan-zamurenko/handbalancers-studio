@@ -1,0 +1,39 @@
+{
+  "task_id": "S06-01",
+  "status": "done",
+  "changed_paths": [
+    "server/studio/catalog/models.py",
+    "server/studio/catalog/service.py",
+    "server/studio/catalog/routes.py",
+    "server/alembic/versions/0020_exercise_drafts.py",
+    "server/tests/integration/catalog/test_exercise_drafts.py",
+    "server/studio/main.py",
+    "server/alembic/env.py",
+    "tools/check_migrations.py",
+    "server/tests/integration/database/test_migration_baseline.py",
+    "server/tests/integration/onboarding/test_entitlement_projection.py",
+    "server/tests/security/accounts/test_coach_bootstrap.py"
+  ],
+  "scope": "Тренер може створити, прочитати й оновити власну двомовну чернетку вправи. Чужі дані закриті на рівні сервісу й БД. Міграція 0020 йде за 0019. Оновлено реєстрацію маршрутів, ORM, CI, очікувану версію схеми й точний перелік дозволених методів тренера.",
+  "red": {
+    "command": "DOCKER_HOST=unix://$HOME/.colima/studio-s01/docker.sock DOCKER_CONTEXT=default .venv/bin/python -m tools.local_stack test .venv/bin/python -m pytest --import-mode=importlib -q --tb=short server/tests/integration/catalog/test_exercise_drafts.py -x",
+    "exit_code": 1,
+    "result": "test_coach_create_draft expected 201, got 404. Subsequent ::test_patch_preserves_omitted_cues_and_clears_explicit_null failed on lost Ukrainian cue."
+  },
+  "green": {
+    "command": "DOCKER_HOST=unix://$HOME/.colima/studio-s01/docker.sock DOCKER_CONTEXT=default .venv/bin/python -m tools.local_stack test .venv/bin/python -m pytest --import-mode=importlib -q --tb=short server/tests/integration/catalog/test_exercise_drafts.py",
+    "exit_code": 0,
+    "result": "8 passed. Real PostgreSQL with synthetic coach and local-only category, two racing writes, access revocation, negative RLS, optimistic conflict, both languages, categories, independent omission/clearing of optional fields. Saved and reread 23 drafts from docs/content in disposable DB."
+  },
+  "regressions": [
+    "DOCKER_HOST=unix://$HOME/.colima/studio-s01/docker.sock DOCKER_CONTEXT=default .venv/bin/python -m tools.local_stack test .venv/bin/python -m pytest --import-mode=importlib -q --tb=short server/tests/integration/onboarding server/tests/security/onboarding server/tests/integration/database server/tests/security/accounts server/tests/security/database server/tests/contracts server/tests/integration/catalog server/tests/integration/planning — 311 passed before follow-up for cue omission, then all 8 affected draft tests passed.",
+    "New head 0020, model comparison, 8 migration CI checks, mypy, Ruff passed. Asserted exact two new paths and verbs in coach permission test. Wire revision maps to row_version. Only reps, duration and reps_load per S06-02."
+  ],
+  "review": "Read-only reviewer identified loss of omitted per-locale coaching cues. Separate update sets now preserve omitted values and clear explicit nulls.",
+  "unverified": [
+    "No UI, live data, demonstration links, publishing or hosted setup in this card. Test creates no persistent content."
+  ],
+  "next_action": "S06-02 спосіб запису результатів вправ.",
+  "push_status": "pending_at_commit",
+  "base_sha": "3ae6d212cb3e3f6e93520b4dffe6dc84807f42d4"
+}
