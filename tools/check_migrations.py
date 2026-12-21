@@ -18,6 +18,7 @@ from studio.accounts.models import User  # noqa: F401
 from studio.auth.models import AuthAttempt, WebSession  # noqa: F401
 from studio.catalog.models import Exercise  # noqa: F401
 from studio.db import Base, include_migration_name
+from studio.programs.models import Program  # noqa: F401
 from studio.shared.idempotency import IdempotencyRecord  # noqa: F401
 
 from server.tests.support.database_guard import require_test_database
@@ -27,6 +28,7 @@ ROOT = Path(__file__).resolve().parents[1]
 DB_SUITES = (
     "server/tests/integration/database",
     "server/tests/integration/catalog",
+    "server/tests/integration/programs",
     "server/tests/integration/planning",
     "server/tests/integration/onboarding",
     "server/tests/integration/billing",
@@ -110,6 +112,8 @@ def verify_isolation(connection: Connection, *, owner: str = "migration_owner") 
         "studio_private.exercise_demo_approvals",
         "studio.exercise_translations",
         "studio.exercise_categories",
+        "studio.programs",
+        "studio.program_versions",
         "studio_private.idempotency_records",
         "studio.billing_customers",
         "studio.subscriptions",

@@ -28,6 +28,7 @@ from studio.catalog.routes import editor_router, published_router
 from studio.catalog.routes import router as catalog_router
 from studio.db import web_transaction_factory
 from studio.health import liveness
+from studio.programs.routes import router as program_router
 from studio.public.routes import router as public_router
 from studio.settings import Settings, load_settings
 from studio.shared.authorization import AccessDenied
@@ -107,6 +108,7 @@ def create_app(settings: Settings | Mapping[str, object] | None = None) -> FastA
     app.include_router(coach_router)
     app.include_router(catalog_router)
     app.include_router(published_router)
+    app.include_router(program_router)
     app.include_router(editor_router)
     app.include_router(onboarding_router)
     app.include_router(public_router)

@@ -1,0 +1,40 @@
+{
+  "task_id": "S07-01",
+  "status": "done",
+  "changed_paths": [
+    "server/studio/programs/models.py",
+    "server/studio/programs/routes.py",
+    "server/studio/programs/service.py",
+    "server/alembic/versions/0025_program_roots.py",
+    "server/tests/integration/programs/test_program_identity.py",
+    "server/studio/main.py",
+    "server/alembic/env.py",
+    "server/tests/integration/database/test_migration_baseline.py",
+    "server/tests/integration/onboarding/test_entitlement_projection.py",
+    "tools/check_migrations.py",
+    "tools/tests/test_s01_07_migration_ci.py"
+  ],
+  "scope": "Приватна програма і перша чернетка створюються атомарно. Учасники чотирьох тарифів редагують власні звичайні програми, каталог і оцінювання створює тільки тренер. За S07-01 обрано regular замість історичного training. Після 0024 наступна міграція 0025, зі змінами в реєстрації, Alembic, обох тестах head і CI перевірці ізоляції.",
+  "red": {
+    "command": "DOCKER_HOST=unix://$HOME/.colima/studio-s01/docker.sock DOCKER_CONTEXT=default .venv/bin/python -m tools.local_stack test .venv/bin/python -m pytest --import-mode=importlib -q --tb=short server/tests/integration/programs/test_program_identity.py -x",
+    "exit_code": 1,
+    "result": "test_member_private_only[essential] 404 замість 403. Під час review відтворені ще два RED. test_same_reference_time_as_rls не відхиляв майбутню підписку, а test_role_isolation_survives не знайшов пакет programs у списку CI."
+  },
+  "green": {
+    "command": "DOCKER_HOST=unix://$HOME/.colima/studio-s01/docker.sock DOCKER_CONTEXT=default .venv/bin/python -m tools.local_stack test .venv/bin/python -m pytest --import-mode=importlib -q --tb=short server/tests/integration/programs/test_program_identity.py server/tests/integration/database/test_auth_storage.py::test_model_matches_head server/tests/integration/database/test_migration_baseline.py server/tests/integration/onboarding/test_entitlement_projection.py",
+    "exit_code": 0,
+    "result": "96 passed, 1 Starlette warning. Включає 11 тестів S07-01 із двома реальними з’єднаннями, rollback, RLS і перевірку відповідності ORM."
+  },
+  "regressions": [
+    "8 migration CI orchestration checks passed",
+    "ruff check changed files, mypy server/studio/programs passed",
+    "230 Playwright tests passed at end of catalog stage, no UI changes for S07-01"
+  ],
+  "review": "Після незалежного review сервіс і RLS використовують transaction_timestamp, CI включає обидві таблиці, тест вставки в чужу програму перевіряє коректний номер версії 1 на порожньому корені.",
+  "unverified": [
+    "Серверне створення, читання й перейменування. Доступ до чернетки вимагає чинних прав конструктора. Інтерфейс конструктора, публікація і реальні користувачі поза цією карткою."
+  ],
+  "next_action": "S07-02 — структура та порядок занять у чернетці.",
+  "push_status": "pending_at_commit",
+  "base_sha": "885d724422ceaa71c1b9465b2864a2456169931f"
+}
