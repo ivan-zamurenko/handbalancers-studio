@@ -7,7 +7,7 @@ from fastapi.templating import Jinja2Templates
 from starlette.responses import HTMLResponse, RedirectResponse
 
 from studio.accounts.entry import entry_destination
-from studio.auth.oauth_routes import session_name
+from studio.auth.dependencies import verified_profile
 from studio.shared.i18n import get_locale
 
 router = APIRouter()
@@ -73,7 +73,7 @@ PLANS = (
 )
 
 
-def render(request: Request, template: str) -> HTMLResponse:
+def render(request: Request, template: str, *, signed_in: bool = False) -> HTMLResponse:
     language = get_locale(request.query_params.get("lang"))
 
     translations: list[tuple[str, str]] = [
@@ -102,8 +102,7 @@ def render(request: Request, template: str) -> HTMLResponse:
             "oauth_providers": providers,
             "email_auth_enabled": request.app.state.settings.auth_email_enabled,
             "oauth_feedback": request.query_params.get("oauth", ""),
-            # Cookie presence only; the browser still confirms the session via /api/session.
-            "signed_in": bool(request.cookies.get(session_name(request))),
+            "signed_in": signed_in,
         },
         headers={
             "Cache-Control": "no-store",
@@ -146,19 +145,31 @@ async def onboarding_page(request: Request):
     return render(request, "public/onboarding.html")
 
 
+async def auth_page(request: Request, template: str) -> HTMLResponse:
+    # Keep recovery available during an outage. Only a verified session can
+    # produce a signed-in header. Public entry routes redirect signed-in users.
+    try:
+        await verified_profile(request)
+    except HTTPException as error:
+        if error.status_code not in (401, 503):
+            raise
+        return render(request, template)
+    return render(request, template, signed_in=True)
+
+
 @router.get("/login", response_class=HTMLResponse, include_in_schema=False)
 async def login_page(request: Request) -> HTMLResponse:
-    return render(request, "auth/login.html")
+    return await auth_page(request, "auth/login.html")
 
 
 @router.get("/recovery", response_class=HTMLResponse, include_in_schema=False)
 async def recovery_page(request: Request) -> HTMLResponse:
-    return render(request, "auth/recovery.html")
+    return await auth_page(request, "auth/recovery.html")
 
 
 @router.get("/register", response_class=HTMLResponse, include_in_schema=False)
 async def register_page(request: Request) -> HTMLResponse:
-    return render(request, "auth/register.html")
+    return await auth_page(request, "auth/register.html")
 
 
 @router.get("/profile", response_class=HTMLResponse, include_in_schema=False)
@@ -168,7 +179,7 @@ async def profile_page(request: Request) -> HTMLResponse:
 
 @router.get("/verify-email", response_class=HTMLResponse, include_in_schema=False)
 async def verify_page(request: Request) -> HTMLResponse:
-    return render(request, "auth/verify.html")
+    return await auth_page(request, "auth/verify.html")
 
 
 def member_redirect(request: Request, destination: str) -> RedirectResponse:

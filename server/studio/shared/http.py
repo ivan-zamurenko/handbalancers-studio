@@ -8,6 +8,7 @@ from starlette.requests import Request
 from starlette.responses import JSONResponse
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
+from studio.shared.authorization import AccessDenied, ResourceHidden, SubscriptionRequired
 from studio.shared.errors import error_response
 from studio.shared.logging import record_access
 from studio.shared.security import SECURITY_HEADERS
@@ -28,6 +29,12 @@ async def validation_error(request: Request, exc: Exception) -> JSONResponse:
         {"field": section, "message_key": "errors.invalid_input"} for section in sorted(sections)
     ]
     return error_response(422, request.state.request_id, fields)
+
+
+async def access_denied(request: Request, exc: Exception) -> JSONResponse:
+    assert isinstance(exc, AccessDenied)
+    status = {ResourceHidden: 404, SubscriptionRequired: 402}.get(type(exc), 403)
+    return error_response(status, request.state.request_id)
 
 
 async def http_error(request: Request, exc: Exception) -> JSONResponse:

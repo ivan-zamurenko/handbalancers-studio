@@ -9,8 +9,8 @@ from pydantic import BaseModel, ConfigDict
 from sqlalchemy.exc import SQLAlchemyError
 from starlette.responses import JSONResponse
 
-from studio.accounts.routes import _actor
 from studio.auth.db_work import run_db
+from studio.auth.dependencies import authenticated_actor
 from studio.auth.oauth_routes import HEADERS
 from studio.billing.checkout import (
     BillingRateLimited,
@@ -40,7 +40,7 @@ def service_for(request: Request) -> CheckoutService:
 
 @router.post("/api/checkout")
 async def checkout(request: Request, data: CheckoutInput) -> JSONResponse:
-    actor, _ = await _actor(request, mutating=True)
+    actor, _ = await authenticated_actor(request, mutating=True)
     keys = request.headers.getlist("idempotency-key")
     if len(keys) != 1 or not 1 <= len(keys[0]) <= 128:
         raise HTTPException(422)
@@ -65,7 +65,7 @@ async def checkout(request: Request, data: CheckoutInput) -> JSONResponse:
 
 @router.get("/api/me/checkout-attempts/{attempt_id}")
 async def checkout_status(request: Request, attempt_id: UUID) -> JSONResponse:
-    actor, _ = await _actor(request, mutating=False)
+    actor, _ = await authenticated_actor(request, mutating=False)
     try:
         result = await run_db(service_for(request).get, actor, attempt_id)
     except CheckoutNotFound:
@@ -83,7 +83,7 @@ class PortalInput(BaseModel):
 async def billing_portal(request: Request, data: PortalInput) -> JSONResponse:
     from studio.billing.portal import create_portal
 
-    actor, _ = await _actor(request, mutating=True)
+    actor, _ = await authenticated_actor(request, mutating=True)
     try:
         result = await run_db(create_portal, service_for(request), actor)
     except CheckoutNotFound:
@@ -110,7 +110,7 @@ async def billing_portal(request: Request, data: PortalInput) -> JSONResponse:
 async def subscription_status(request: Request) -> JSONResponse:
     from studio.billing.summary import subscription_summary
 
-    actor, _ = await _actor(request, mutating=False)
+    actor, _ = await authenticated_actor(request, mutating=False)
     try:
         result = await run_db(subscription_summary, service_for(request), actor)
     except (SQLAlchemyError, UnsafeWebRole):
@@ -137,7 +137,7 @@ async def payment_page(request: Request, attempt_id: UUID):
     destination = await entry_destination(request)
     if destination != "/dashboard":
         return member_redirect(request, destination)
-    actor, _ = await _actor(request, mutating=False)
+    actor, _ = await authenticated_actor(request, mutating=False)
     try:
         await run_db(service_for(request).get, actor, attempt_id)
     except CheckoutNotFound:
@@ -153,7 +153,7 @@ async def payment_records(
 ) -> JSONResponse:
     from studio.billing.payments import payment_history
 
-    actor, _ = await _actor(request, mutating=False)
+    actor, _ = await authenticated_actor(request, mutating=False)
     transaction = getattr(request.app.state, "web_transaction", None)
     if transaction is None:
         raise HTTPException(503)

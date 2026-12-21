@@ -1,0 +1,38 @@
+{
+  "task_id": "S05-05",
+  "status": "done",
+  "changed_paths": [
+    "server/studio/shared/authorization.py",
+    "server/studio/auth/dependencies.py",
+    "server/studio/accounts/routes.py",
+    "server/studio/billing/routes.py",
+    "server/studio/public/routes.py",
+    "server/studio/shared/errors.py",
+    "server/studio/shared/http.py",
+    "server/studio/main.py",
+    "server/tests/security/onboarding/test_server_guards.py"
+  ],
+  "scope": "Уніфіковано перевірку сесії для accounts/billing, право тренера, власника і тарифу. Публічне меню більше не вважає наявність cookie доказом входу. Для цього підключено чинні routes і обробку помилок. Нових публічних API немає.",
+  "red": {
+    "command": "DOCKER_HOST=unix://$HOME/.colima/studio-s01/docker.sock DOCKER_CONTEXT=default .venv/bin/python -m tools.local_stack test .venv/bin/python -m pytest --import-mode=importlib -q --tb=short server/tests/security/onboarding/test_server_guards.py",
+    "exit_code": 1,
+    "result": "5 failures. Guest 503 vs 401, missing authorization, forged signed-in header."
+  },
+  "green": {
+    "command": "DOCKER_HOST=unix://$HOME/.colima/studio-s01/docker.sock DOCKER_CONTEXT=default .venv/bin/python -m tools.local_stack test .venv/bin/python -m pytest --import-mode=importlib -q --tb=short server/tests/security/onboarding/test_server_guards.py",
+    "exit_code": 0,
+    "result": "5 passed including expanded two-owner negative cases"
+  },
+  "regressions": [
+    "DOCKER_HOST=unix://$HOME/.colima/studio-s01/docker.sock DOCKER_CONTEXT=default .venv/bin/python -m tools.local_stack test .venv/bin/python -m pytest --import-mode=importlib -q --tb=short server/tests/security/onboarding server/tests/security/accounts server/tests/integration/onboarding server/tests/integration/billing server/tests/contracts — 298 passed, existing Starlette warning",
+    "ruff check/format, mypy server/studio passed",
+    "Chromium logout + mobile-navigation — 26 passed. Visually inspected header screenshots on home, plans, onboarding, login, register, verify-email, recovery at 1440/390/320 uk dark and en light and phone menus. private-evidence/s05/"
+  ],
+  "review": "Read-only reviewer flagged owner from URL in test probe. Now maps resource IDs to two distinct stored profile IDs on server, compares unknown/foreign and rejects owner spoofing with active plan.",
+  "unverified": [
+    "Test-only routes exercise coach and paid guard, future commands not mounted. No live OAuth or payments."
+  ],
+  "next_action": "S05-08 публічна сторінка і тарифи.",
+  "push_status": "pending_at_commit",
+  "base_sha": "d1f16c6899dcaaef53cdb6114122394d75ef8fec"
+}

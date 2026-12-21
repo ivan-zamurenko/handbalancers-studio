@@ -5,7 +5,7 @@ from starlette.responses import JSONResponse
 HTTP_CODES = {
     400: "bad_request",
     401: "unauthorized",
-    402: "payment_required",
+    402: "subscription_required",
     403: "forbidden",
     404: "not_found",
     405: "method_not_allowed",
