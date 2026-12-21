@@ -17,6 +17,7 @@ from sqlalchemy.pool import NullPool
 from studio.accounts.models import User  # noqa: F401
 from studio.auth.models import AuthAttempt, WebSession  # noqa: F401
 from studio.db import Base, include_migration_name
+from studio.shared.idempotency import IdempotencyRecord  # noqa: F401
 
 from server.tests.support.database_guard import require_test_database
 from tools import local_stack
@@ -24,6 +25,7 @@ from tools import local_stack
 ROOT = Path(__file__).resolve().parents[1]
 DB_SUITES = (
     "server/tests/integration/database",
+    "server/tests/integration/planning",
     "server/tests/integration/onboarding",
     "server/tests/integration/billing",
     "server/tests/security/database",
@@ -100,6 +102,7 @@ def verify_isolation(connection: Connection, *, owner: str = "migration_owner") 
         "studio.user_preferences",
         "studio.onboarding_profiles",
         "studio.coach_member_access",
+        "studio_private.idempotency_records",
         "studio.billing_customers",
         "studio.subscriptions",
         "studio.checkout_attempts",

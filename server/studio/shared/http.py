@@ -37,6 +37,10 @@ async def access_denied(request: Request, exc: Exception) -> JSONResponse:
     return error_response(status, request.state.request_id)
 
 
+async def idempotency_mismatch(request: Request, exc: Exception) -> JSONResponse:
+    return error_response(409, request.state.request_id, code="idempotency_mismatch")
+
+
 async def http_error(request: Request, exc: Exception) -> JSONResponse:
     assert isinstance(exc, HTTPException)
     headers = {

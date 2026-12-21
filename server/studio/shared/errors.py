@@ -19,8 +19,10 @@ HTTP_CODES = {
 }
 
 
-def error_response(status: int, request_id: str, field_errors=None, headers=None) -> JSONResponse:
-    code = HTTP_CODES.get(status, "http_error")
+def error_response(
+    status: int, request_id: str, field_errors=None, headers=None, *, code: str | None = None
+) -> JSONResponse:
+    code = code or HTTP_CODES.get(status, "http_error")
     key = {422: "errors.validation", 500: "errors.internal"}.get(status, f"errors.{code}")
     return JSONResponse(
         {

@@ -1,0 +1,39 @@
+{
+  "task_id": "S05-07",
+  "status": "done",
+  "changed_paths": [
+    "server/studio/shared/idempotency.py",
+    "server/alembic/versions/0019_command_receipts.py",
+    "server/tests/integration/planning/test_command_receipts.py",
+    "server/studio/main.py",
+    "server/studio/shared/http.py",
+    "server/studio/shared/errors.py",
+    "server/alembic/env.py",
+    "tools/check_migrations.py",
+    "server/tests/integration/database/test_migration_baseline.py",
+    "server/tests/integration/onboarding/test_entitlement_projection.py"
+  ],
+  "scope": "Повторні локальні команди зв’язано з користувачем, операцією, ключем та хешем даних. Перед повтором перевіряються поточні права. Результат зберігається разом зі зміною. Для підключення додано обробку HTTP 409, реєстрацію ORM, CI та оновлення двох перевірок версії схеми. Міграція 0019 йде після 0018 замість зайнятої 0011.",
+  "red": {
+    "command": "DOCKER_HOST=unix://$HOME/.colima/studio-s01/docker.sock DOCKER_CONTEXT=default .venv/bin/python -m tools.local_stack test .venv/bin/python -m pytest --import-mode=importlib -q --tb=short server/tests/integration/planning/test_command_receipts.py -x",
+    "exit_code": 1,
+    "result": "test_same_key_same_result: missing command receipt module"
+  },
+  "green": {
+    "command": "DOCKER_HOST=unix://$HOME/.colima/studio-s01/docker.sock DOCKER_CONTEXT=default .venv/bin/python -m tools.local_stack test .venv/bin/python -m pytest --import-mode=importlib -q --tb=short server/tests/integration/planning/test_command_receipts.py -x",
+    "exit_code": 0,
+    "result": "11 passed. Real RLS, concurrent writers, one effect, rollback, conflict, actor/command isolation and revoked replay."
+  },
+  "regressions": [
+    "PATH=\"$PWD/.local-tools/node/bin:$PWD/.local-tools/supabase-cli/node_modules/.bin:$PATH\" DOCKER_HOST=unix://$HOME/.colima/studio-s01/docker.sock DOCKER_CONTEXT=default .venv/bin/python -m tools.local_stack test .venv/bin/python -m pytest --import-mode=importlib -q --tb=short server/tests — 742 passed with existing Starlette warning. Added local Supabase CLI to PATH, then addressed a 402 fixture failure in 802576a before rerunning.",
+    "tools/tests — 80 passed and 25 subtests with project uv, Node and local browser. Migration checks, ruff, mypy passed and single head is 0019. Tests asserting the current head now expect 0019.",
+    "JavaScript suite 61 passed. npm audit, pip-audit as pinned in CI report no known vulnerabilities. Browser stage discovered independent 499 ms clock test issue, tracked under owner-selective-loading."
+  ],
+  "review": "Read-only reviewer confirmed READ COMMITTED and identified direct foreign INSERT and wrong-actor test gaps. Added both and verified SQLSTATE 44000 on the real view.",
+  "unverified": [
+    "No new public API or hosted migration. Future local commands must pass all target IDs in validated payload, supply expiry and retain a business uniqueness constraint. Cleanup not implemented."
+  ],
+  "next_action": "S06-01 чернетки вправ. Окремо виправити тест індикатора завантаження.",
+  "push_status": "pending_at_commit",
+  "base_sha": "802576ad6690bbe04ee46b43e5d188c808859f13"
+}

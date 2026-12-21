@@ -29,7 +29,14 @@ from studio.health import liveness
 from studio.public.routes import router as public_router
 from studio.settings import Settings, load_settings
 from studio.shared.authorization import AccessDenied
-from studio.shared.http import RequestContextMiddleware, access_denied, http_error, validation_error
+from studio.shared.http import (
+    RequestContextMiddleware,
+    access_denied,
+    http_error,
+    idempotency_mismatch,
+    validation_error,
+)
+from studio.shared.idempotency import IdempotencyMismatch
 from studio.shared.logging import configure_access_logging
 from studio.shared.security import RequestAdmissionMiddleware, RequestBodyLimitMiddleware
 
@@ -85,6 +92,7 @@ def create_app(settings: Settings | Mapping[str, object] | None = None) -> FastA
     )
     app.add_exception_handler(RequestValidationError, validation_error)
     app.add_exception_handler(AccessDenied, access_denied)
+    app.add_exception_handler(IdempotencyMismatch, idempotency_mismatch)
     app.add_exception_handler(HTTPException, http_error)
     app.add_api_route("/health/live", liveness, methods=["GET"])
     app.include_router(auth_router)
