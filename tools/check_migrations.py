@@ -19,6 +19,7 @@ from studio.auth.models import AuthAttempt, WebSession  # noqa: F401
 from studio.catalog.models import Exercise  # noqa: F401
 from studio.db import Base, include_migration_name
 from studio.programs.models import Program  # noqa: F401
+from studio.programs.workouts import ProgramWorkout  # noqa: F401
 from studio.shared.idempotency import IdempotencyRecord  # noqa: F401
 
 from server.tests.support.database_guard import require_test_database
@@ -114,6 +115,7 @@ def verify_isolation(connection: Connection, *, owner: str = "migration_owner") 
         "studio.exercise_categories",
         "studio.programs",
         "studio.program_versions",
+        "studio.program_workouts",
         "studio_private.idempotency_records",
         "studio.billing_customers",
         "studio.subscriptions",

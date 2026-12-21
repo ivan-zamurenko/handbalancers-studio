@@ -116,6 +116,41 @@ def get(transaction: WebTransaction, actor: Actor, program_id: UUID) -> dict:
         return _draft(session, actor, program_id)
 
 
+class InvalidStructure(Exception):
+    pass
+
+
+def edit_version(session: Session, actor: Actor, version_id: UUID, expected_revision: int) -> int:
+    """Acquire the draft lock and reserve its next revision until the command commits."""
+    author = session.execute(
+        select(Program.owner_user_id, Program.visibility, Program.kind)
+        .join(ProgramVersion, ProgramVersion.program_id == Program.id)
+        .where(
+            ProgramVersion.id == version_id,
+            Program.owner_user_id == actor.user_id,
+            Program.archived_at.is_(None),
+        )
+    ).one_or_none()
+    if author is None:
+        raise ResourceHidden
+    _authorize(session, actor, author.owner_user_id, author.visibility, author.kind)
+    revision = session.scalar(
+        update(ProgramVersion)
+        .where(
+            ProgramVersion.id == version_id,
+            ProgramVersion.publication_state == "draft",
+            ProgramVersion.row_version == expected_revision,
+        )
+        .values(row_version=ProgramVersion.row_version + 1)
+        .returning(ProgramVersion.row_version)
+    )
+    if revision is None:
+        raise StaleProgram
+    # The lock may have waited while access was revoked.
+    _authorize(session, actor, author.owner_user_id, author.visibility, author.kind)
+    return revision
+
+
 def rename(
     transaction: WebTransaction, actor: Actor, program_id: UUID, data: RenameProgram
 ) -> dict:
@@ -123,21 +158,7 @@ def rename(
         draft = _draft(session, actor, program_id)
         if data.expected_revision != draft["revision"]:
             raise StaleProgram
-        # Compare-and-increment takes the version row lock first. A concurrent
-        # edit or publish must still meet the predicate after waiting for it.
-        changed = session.scalar(
-            update(ProgramVersion)
-            .where(
-                ProgramVersion.id == draft["version_id"],
-                ProgramVersion.program_id == program_id,
-                ProgramVersion.publication_state == "draft",
-                ProgramVersion.row_version == data.expected_revision,
-            )
-            .values(row_version=ProgramVersion.row_version + 1)
-            .returning(ProgramVersion.id)
-        )
-        if changed is None:
-            raise StaleProgram
+        edit_version(session, actor, draft["version_id"], data.expected_revision)
         result = session.scalar(
             update(Program)
             .where(

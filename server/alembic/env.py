@@ -12,6 +12,7 @@ from studio.catalog.models import Exercise  # noqa: F401
 from studio.db import Base, include_migration_name
 from studio.migration_connection import migration_owner_username_matches
 from studio.programs.models import Program  # noqa: F401
+from studio.programs.workouts import ProgramWorkout  # noqa: F401
 from studio.shared.idempotency import IdempotencyRecord  # noqa: F401
 
 

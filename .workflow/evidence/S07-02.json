@@ -1,0 +1,39 @@
+{
+  "task_id": "S07-02",
+  "status": "done",
+  "changed_paths": [
+    "server/studio/programs/workouts.py",
+    "server/studio/programs/routes.py",
+    "server/studio/programs/service.py",
+    "server/studio/main.py",
+    "server/alembic/versions/0026_program_workouts.py",
+    "server/alembic/env.py",
+    "server/tests/integration/programs/test_workout_structure.py",
+    "server/tests/integration/database/test_migration_baseline.py",
+    "server/tests/integration/onboarding/test_entitlement_projection.py",
+    "tools/check_migrations.py"
+  ],
+  "scope": "У чернетці автор додає двомовне заняття в кінець вибраного тижня, явно вказує тривалість і дозвіл на окреме виконання. Зміна порядку приймає повний список одного тижня. Версія програми блокується до завершення всієї зміни. Міграція 0026, спільний захист у service.py, реєстрація маршрутів, ORM, CI та оновлення двох тестів head.",
+  "red": {
+    "command": "DOCKER_HOST=unix://$HOME/.colima/studio-s01/docker.sock DOCKER_CONTEXT=default .venv/bin/python -m tools.local_stack test .venv/bin/python -m pytest --import-mode=importlib -q --tb=short server/tests/integration/programs/test_workout_structure.py -x",
+    "exit_code": 1,
+    "result": "test_create_ordered_workout — POST повертав 404 замість 201."
+  },
+  "green": {
+    "command": "DOCKER_HOST=unix://$HOME/.colima/studio-s01/docker.sock DOCKER_CONTEXT=default .venv/bin/python -m tools.local_stack test .venv/bin/python -m pytest --import-mode=importlib -q --tb=short server/tests/integration/programs/test_workout_structure.py server/tests/integration/database/test_auth_storage.py::test_model_matches_head",
+    "exit_code": 0,
+    "result": "7 passed, включно з конфліктом двох синхронних записів, відкатом за неповного списку та забороною зміни опублікованого заняття."
+  },
+  "regressions": [
+    "DOCKER_HOST=unix://$HOME/.colima/studio-s01/docker.sock DOCKER_CONTEXT=default .venv/bin/python -m tools.local_stack test .venv/bin/python -m pytest --import-mode=importlib -q --tb=short server/tests/integration/programs/ server/tests/integration/database/test_auth_storage.py::test_model_matches_head server/tests/integration/database/test_migration_baseline.py server/tests/integration/onboarding/test_entitlement_projection.py server/tests/security/database server/tests/contracts — 215 passed, 1 Starlette warning. Включено прямий SQL із скасованою підпискою після перевірки.",
+    "ruff check changed files, mypy server/studio passed.",
+    "Попередній повний серверний прогін до 0026 — 813 passed, 1 warning. Після змін S07-01 повторно перевірено цілий модуль programs у вибірці 215."
+  ],
+  "review": "Незалежна перевірка авторизації і зміни порядку. Додано явне очікування SQLSTATE 42501 на прямий запис у власну чернетку після скасування підписки.",
+  "unverified": [
+    "Перестановки між тижнями і календарні призначення не входять у цей API. Всі перевірки на тестовому контурі."
+  ],
+  "next_action": "S07-03 — розминка, основна частина та інші блоки заняття.",
+  "push_status": "pending_at_commit",
+  "base_sha": "f0db381baf0c5ab1e8a4475fd0e6a9247a7c17ac"
+}

@@ -13,7 +13,7 @@ from studio.auth.db_work import run_db
 from studio.auth.dependencies import authenticated_actor
 from studio.auth.oauth_routes import HEADERS
 from studio.db import UnsafeWebRole
-from studio.programs import service
+from studio.programs import service, workouts
 from studio.shared.context import Actor
 
 router = APIRouter(prefix="/api/programs")
@@ -28,6 +28,8 @@ async def _call[**P](
     actor, transaction = await authenticated_actor(request, mutating=request.method != "GET")
     try:
         draft = await run_db(operation, transaction, actor, *args, **kwargs)
+    except service.InvalidStructure:
+        raise HTTPException(422) from None
     except service.StaleProgram:
         raise HTTPException(409) from None
     except (SQLAlchemyError, UnsafeWebRole):
@@ -52,3 +54,16 @@ async def get(request: Request, id: UUID) -> JSONResponse:
 @router.patch("/{id}")
 async def rename(request: Request, id: UUID, body: service.RenameProgram) -> JSONResponse:
     return await _call(request, service.rename, id, body)
+
+
+version_router = APIRouter(prefix="/api/program-versions")
+
+
+@version_router.post("/{id}/workouts", status_code=201)
+async def add_workout(request: Request, id: UUID, body: workouts.CreateWorkout) -> JSONResponse:
+    return await _call(request, workouts.append, id, body)
+
+
+@version_router.put("/{id}/workout-order")
+async def reorder(request: Request, id: UUID, body: workouts.Reorder) -> JSONResponse:
+    return await _call(request, workouts.reorder, id, body)
