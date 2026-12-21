@@ -1,0 +1,37 @@
+{
+  "task_id": "S07-05",
+  "status": "done",
+  "changed_paths": [
+    "server/studio/programs/targets.py",
+    "server/studio/programs/routes.py",
+    "server/alembic/versions/0029_program_targets.py",
+    "server/alembic/env.py",
+    "server/tests/integration/programs/test_set_targets.py",
+    "server/tests/integration/database/test_migration_baseline.py",
+    "server/tests/integration/onboarding/test_entitlement_projection.py",
+    "tools/check_migrations.py",
+    "server/studio/programs/prescriptions.py"
+  ],
+  "scope": "Заміна цільових підходів у чернетці однією транзакцією. Сторони none, both, left, right відповідають S06-02. Повтори та мілісекунди цілі, вага у десяткових кілограмах. Редагування сторони потребує очищення попередніх цілей. Окремий захист у prescriptions.py, міграція 0029, актуальні тести head, реєстрація в маршрутах, ORM та перевірках ізоляції.",
+  "red": {
+    "command": "DOCKER_HOST=unix://$HOME/.colima/studio-s01/docker.sock DOCKER_CONTEXT=default .venv/bin/python -m tools.local_stack test .venv/bin/python -m pytest --import-mode=importlib -q --tb=short server/tests/integration/programs/test_set_targets.py -x",
+    "exit_code": 1,
+    "result": "test_valid_target_range[reps-goal0] — 404 замість 422. Пізніше -k archiv дав два RED. Очищення заборонялося після архівації, архівація під час заміни давала 503."
+  },
+  "green": {
+    "command": "DOCKER_HOST=unix://$HOME/.colima/studio-s01/docker.sock DOCKER_CONTEXT=default .venv/bin/python -m tools.local_stack test .venv/bin/python -m pytest --import-mode=importlib -q --tb=short server/tests/integration/programs/ server/tests/integration/database/test_auth_storage.py::test_model_matches_head server/tests/integration/database/test_migration_baseline.py server/tests/integration/onboarding/test_entitlement_projection.py --show-capture=no",
+    "exit_code": 0,
+    "result": "124 passed, 1 Starlette warning у фінальному прогоні. Включено всі 10 перевірок цілей, видалення архівних цілей і відкат попередніх даних на двох з’єднаннях."
+  },
+  "regressions": [
+    "DOCKER_HOST=unix://$HOME/.colima/studio-s01/docker.sock DOCKER_CONTEXT=default .venv/bin/python -m tools.local_stack test .venv/bin/python -m pytest --import-mode=importlib -q --tb=short server/tests/integration/programs/ server/tests/integration/database/test_auth_storage.py::test_model_matches_head server/tests/integration/database/test_migration_baseline.py server/tests/integration/onboarding/test_entitlement_projection.py server/tests/security/database server/tests/contracts server/tests/integration/catalog — 267 passed до останньої правки, нові перевірки додано до фінального прогону. 8 migration CI checks, mypy server/studio, Ruff passed.",
+    "Перший запуск реалізації не зібрався через імпорт Base. Виправлено окремо від RED. У двох перевірках оператора не було контексту автора для published_catalog, тому перевірка видимості зупиняла тест раніше за обмеження. Додано контекст, збережено обидва точні очікування 23503 та 23505."
+  ],
+  "review": "Незалежна перевірка виявила дві проблеми з архівуванням. Дозволено очищення власної чернетки без додавання нових цілей. Лише іменовану помилку джерела переведено в 422. Перевірено відкат і незмінність редакції.",
+  "unverified": [
+    "Всі цілі синтетичні й існують тільки в тестах. Приватних відео, реальних нормативів і результатів клієнтів не додано."
+  ],
+  "next_action": "S07-06 — публікація та захист повної програми.",
+  "push_status": "pending_at_commit",
+  "base_sha": "eb1d2099a31a7015ec5da071c7f7ffcfe77e9175"
+}

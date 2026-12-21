@@ -21,6 +21,7 @@ from studio.db import Base, include_migration_name
 from studio.programs.blocks import WorkoutBlock  # noqa: F401
 from studio.programs.models import Program  # noqa: F401
 from studio.programs.prescriptions import ProgramExercise  # noqa: F401
+from studio.programs.targets import SetTarget  # noqa: F401
 from studio.programs.workouts import ProgramWorkout  # noqa: F401
 from studio.shared.idempotency import IdempotencyRecord  # noqa: F401
 
@@ -118,6 +119,7 @@ def verify_isolation(connection: Connection, *, owner: str = "migration_owner") 
         "studio.programs",
         "studio.program_versions",
         "studio.program_workouts",
+        "studio.program_set_targets",
         "studio.program_exercises",
         "studio.workout_blocks",
         "studio_private.idempotency_records",

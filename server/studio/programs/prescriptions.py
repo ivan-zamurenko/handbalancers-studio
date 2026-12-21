@@ -24,7 +24,7 @@ from studio.catalog.models import ExerciseVersion
 from studio.catalog.schemas import SideMode
 from studio.db import Base
 from studio.programs.blocks import WorkoutBlock
-from studio.programs.service import InvalidStructure, authorize_version, edit_version
+from studio.programs.service import InvalidStructure, StaleProgram, authorize_version, edit_version
 from studio.shared.authorization import ResourceHidden
 from studio.shared.context import Actor
 
@@ -155,6 +155,14 @@ def patch(
         if version is None:
             raise ResourceHidden
         revision = edit_version(session, actor, version, data.expected_revision)
+        if data.side_mode is not None and session.scalar(
+            text("""
+SELECT 1 FROM studio.program_exercises p WHERE p.id=:id AND p.side_mode<>:side
+AND EXISTS (SELECT 1 FROM studio.program_set_targets t WHERE t.program_exercise_id=p.id)
+"""),
+            {"id": item_id, "side": data.side_mode},
+        ):
+            raise StaleProgram
         item = (
             session.execute(
                 update(ProgramExercise)
