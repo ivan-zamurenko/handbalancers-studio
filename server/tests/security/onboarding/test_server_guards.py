@@ -1,6 +1,7 @@
 """Guard integration on test-only commands. No new application API in S05-05."""
 
 import re
+from datetime import UTC, datetime, timedelta
 from importlib.util import find_spec
 from uuid import UUID, uuid4
 
@@ -92,6 +93,10 @@ def test_paid_mutation_402(device):
     response = client.post(path, json={"plan": "pro"})
     assert response.status_code == 402
     assert response.json()["error"]["code"] == "subscription_required"
+    # Provider periods are UTC timestamps. A DB VM's now() may be ahead of
+    # the application clock, making an immediate active period look future.
+    start = datetime.now(UTC).replace(microsecond=0)
+    day = timedelta(days=1)
     with db.begin() as conn:
         conn.execute(
             text(
@@ -104,16 +109,29 @@ def test_paid_mutation_402(device):
             text(
                 "INSERT INTO studio.subscriptions (user_id,provider_subscription_id,"
                 "plan_code,status,current_period_start,current_period_end) "
-                "VALUES (:id,'guard-sub','essential','active',now(),now()+interval '1 day')"
+                "VALUES (:id,'guard-sub','essential','active',:start,:end)"
             ),
-            {"id": owner},
+            {"id": owner, "start": start, "end": start + day},
         )
     assert client.post(path).status_code == 200
     assert client.post(f"/api/probe/{foreign}", json={"owner": owner}).status_code == 404
+    for period_start in (start + day, start - day):
+        with db.begin() as conn:
+            conn.execute(
+                text(
+                    "UPDATE studio.subscriptions SET current_period_start=:start,"
+                    "current_period_end=:end WHERE user_id=:id"
+                ),
+                {"id": owner, "start": period_start, "end": period_start + day},
+            )
+        assert client.post(path).status_code == 402
     with db.begin() as conn:
         conn.execute(
-            text("UPDATE studio.subscriptions SET status='canceled' WHERE user_id=:id"),
-            {"id": owner},
+            text(
+                "UPDATE studio.subscriptions SET status='canceled',"
+                "current_period_start=:start,current_period_end=:end WHERE user_id=:id"
+            ),
+            {"id": owner, "start": start, "end": start + day},
         )
     assert client.post(path).status_code == 402
 

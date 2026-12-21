@@ -34,5 +34,13 @@
   ],
   "next_action": "S05-08 публічна сторінка і тарифи.",
   "push_status": "pending_at_commit",
-  "base_sha": "d1f16c6899dcaaef53cdb6114122394d75ef8fec"
+  "base_sha": "d1f16c6899dcaaef53cdb6114122394d75ef8fec",
+  "follow_up_clock": {
+    "base": "a87adc6",
+    "red": "DOCKER_HOST=unix://$HOME/.colima/studio-s01/docker.sock DOCKER_CONTEXT=default .venv/bin/python -m tools.local_stack test .venv/bin/python -m pytest --import-mode=importlib -q --tb=short server/tests -x (project Supabase CLI in PATH) failed test_paid_mutation_402 with 402 instead of 200 after 627 passed. Isolated retry passed. Measured PostgreSQL clock_timestamp ahead of app UTC by 55–62 ms.",
+    "change": "Only test setup changed. Provider periods use fixed UTC timestamps with second precision. The previous database now() could fall after the application clock. No production policy or grace interval change.",
+    "green": "DOCKER_HOST=unix://$HOME/.colima/studio-s01/docker.sock DOCKER_CONTEXT=default .venv/bin/python -m tools.local_stack test .venv/bin/python -m pytest --import-mode=importlib -q --tb=short server/tests/security/onboarding/test_server_guards.py server/tests/integration/onboarding/test_entitlement_projection.py — 58 passed, including explicit future and expired denials, existing active, foreign, unpaid and canceled cases. Ruff check and format passed.",
+    "review": "Read-only review matched UTC precision to provider reconciliation. No findings.",
+    "unverified": "No live provider call. Full stage rerun tracked by S05-07."
+  }
 }
