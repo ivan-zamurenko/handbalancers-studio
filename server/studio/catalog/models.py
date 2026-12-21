@@ -7,6 +7,7 @@ from sqlalchemy import DateTime, ForeignKey, Index, Integer, Text, UniqueConstra
 from sqlalchemy.dialects.postgresql import ARRAY, JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 from studio.accounts.models import User
+from studio.catalog.demonstrations import DemoApproval
 from studio.db import Base
 
 
@@ -72,6 +73,7 @@ class ExerciseVersion(Base):
     tracking_kind: Mapped[str] = mapped_column(Text)
     translations_snapshot: Mapped[list[dict[str, str | None]]] = mapped_column(JSONB)
     category_codes: Mapped[list[str]] = mapped_column(ARRAY(Text))
+    demo_approval_id: Mapped[UUID | None] = mapped_column(ForeignKey(DemoApproval.id))
     demo_url: Mapped[str | None] = mapped_column(Text)
     metadata_schema_version: Mapped[int] = mapped_column(Integer)
     planning_metadata: Mapped[dict[str, object]] = mapped_column(JSONB)

@@ -107,6 +107,7 @@ def verify_isolation(connection: Connection, *, owner: str = "migration_owner") 
         "studio.categories",
         "studio.exercises",
         "studio.exercise_versions",
+        "studio_private.exercise_demo_approvals",
         "studio.exercise_translations",
         "studio.exercise_categories",
         "studio_private.idempotency_records",

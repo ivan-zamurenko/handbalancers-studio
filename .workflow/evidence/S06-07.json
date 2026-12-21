@@ -1,0 +1,38 @@
+{
+  "task_id": "S06-07",
+  "status": "done",
+  "changed_paths": [
+    "server/studio/catalog/demonstrations.py",
+    "server/alembic/versions/0024_exercise_demonstration.py",
+    "server/tests/integration/catalog/test_exercise_demonstration.py",
+    "server/studio/catalog/models.py",
+    "server/studio/catalog/queries.py",
+    "server/templates/coach/exercise_editor.html",
+    "tools/check_migrations.py",
+    "server/tests/integration/database/test_migration_baseline.py",
+    "server/tests/integration/onboarding/test_entitlement_projection.py",
+    "docs/content/README.md"
+  ],
+  "scope": "У версії вправи фіксується окремо дозволений студійний приклад. Без схвалення або після його відкликання клієнт бачить інструкцію без посилання. Міграція 0024 додає приватні дозволи і незмінну прив’язку, оновлено ORM, CI, контракт читання, пояснення в редакторі та довідник зйомок.",
+  "red": {
+    "command": "DOCKER_HOST=unix://$HOME/.colima/studio-s01/docker.sock DOCKER_CONTEXT=default .venv/bin/python -m tools.local_stack test .venv/bin/python -m pytest --import-mode=importlib -q --tb=short server/tests/integration/catalog/test_exercise_demonstration.py -x",
+    "exit_code": 1,
+    "result": "test_unavailable_example: missing demonstration. Follow-ups failed for exposure of future approval and missing rejection of a mismatched URL."
+  },
+  "green": {
+    "command": "DOCKER_HOST=unix://$HOME/.colima/studio-s01/docker.sock DOCKER_CONTEXT=default .venv/bin/python -m tools.local_stack test .venv/bin/python -m pytest --import-mode=importlib -q --tb=short server/tests/integration/catalog/test_exercise_demonstration.py",
+    "exit_code": 0,
+    "result": "5 passed on disposable PostgreSQL. Exact draft/URL match, time of approval, paid visibility, immutability, no retroactive addition, explicit unavailable and immediate revocation."
+  },
+  "regressions": [
+    "DOCKER_HOST=unix://$HOME/.colima/studio-s01/docker.sock DOCKER_CONTEXT=default .venv/bin/python -m tools.local_stack test .venv/bin/python -m pytest --import-mode=importlib -q --tb=short server/tests/integration/catalog server/tests/integration/database server/tests/security/database server/tests/security/accounts/test_coach_bootstrap.py server/tests/integration/onboarding server/tests/contracts — 272 passed. After additional safeguards reran integration/catalog, integration/database, security/database — 132 passed on fresh local schemas. Head tests advanced to 0024. Ruff and mypy passed.",
+    "17 Playwright editor tests passed after final wording. Visually inspected actual editor at 1440/390/320 uk/en in both themes and sheets for empty, loaded, validation, saved, conflict, publish dialog and result in ignored private-evidence/s05. Program draft validation passed."
+  ],
+  "review": "Read-only reviewer identified premature and mismatched approval. Strengthened test_approval_scope to expect rejection at insert instead of accepting an unused approval. Added time-bound test and made absence of video explicit in editor.",
+  "unverified": [
+    "URL approval is operator-only. No uploads, hosting, remote checks or client recordings. Revocation hides the link on future reads but cannot recall copies of external URLs. G_VIDEO and G_PRIVACY remain pending."
+  ],
+  "next_action": "S06-06 версійні відомості про навантаження.",
+  "push_status": "pending_at_commit",
+  "base_sha": "073f0a44d88cb4ede4c3abddce012391d81c482b"
+}

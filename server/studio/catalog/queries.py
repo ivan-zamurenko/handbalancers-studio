@@ -8,6 +8,7 @@ from sqlalchemy.sql.elements import TextClause
 from studio.accounts.models import User
 from studio.accounts.service import WebTransaction
 from studio.billing.entitlements import evaluate_entitlements, load_subscription
+from studio.catalog.demonstrations import example
 from studio.shared.authorization import AccessDenied, ResourceHidden, SubscriptionRequired
 from studio.shared.context import Actor
 
@@ -90,7 +91,7 @@ def detail(
             session.execute(
                 text("""
 SELECT v.exercise_id AS id, v.version_id, v.version_number, v.tracking_kind, v.category_codes,
-       t->>'title' AS title, t->>'instructions' AS instructions, t->>'coaching_cues' AS coaching_cues
+       v.approved_demo, t->>'title' AS title, t->>'instructions' AS instructions, t->>'coaching_cues' AS coaching_cues
 FROM studio.published_catalog AS v
 CROSS JOIN LATERAL jsonb_array_elements(v.translations_snapshot) AS t
 WHERE v.exercise_id=:exercise AND v.version_number=:version AND t->>'locale'=:locale
@@ -102,4 +103,6 @@ WHERE v.exercise_id=:exercise AND v.version_number=:version AND t->>'locale'=:lo
         )
         if item is None:
             raise ResourceHidden
-        return dict(item)
+        result = dict(item)
+        result["demonstration"] = example(result.pop("approved_demo"))
+        return result
