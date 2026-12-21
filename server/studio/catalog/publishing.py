@@ -7,7 +7,7 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError
 from sqlalchemy import insert, select
 from sqlalchemy.orm import Session
 from studio.accounts.service import WebTransaction
-from studio.catalog import service
+from studio.catalog import planning_metadata, service
 from studio.catalog.models import Exercise, ExerciseVersion
 from studio.shared.authorization import ResourceHidden, require_coach
 from studio.shared.context import Actor
@@ -51,8 +51,10 @@ def _snapshot(session: Session, actor: Actor, exercise_id: UUID, revision: int) 
             tracking_kind=draft["tracking_kind"],
             translations_snapshot=draft["translations"],
             category_codes=draft["category_codes"],
-            metadata_schema_version=1,
-            planning_metadata={"completeness": "unknown"},
+            metadata_schema_version=planning_metadata.SCHEMA_VERSION,
+            planning_metadata=planning_metadata.snapshot(draft["tracking_kind"]).model_dump(
+                mode="json", exclude_defaults=True
+            ),
             published_by_user_id=actor.user_id,
         )
         .returning(ExerciseVersion.id)

@@ -252,9 +252,9 @@
       "push_status": "pending_at_commit"
     },
     "S06-06": {
-      "status": "todo",
-      "evidence": null,
-      "push_status": "not_started"
+      "status": "done",
+      "evidence": ".workflow/evidence/S06-06.json",
+      "push_status": "pending_at_commit"
     },
     "S07-01": {
       "status": "todo",

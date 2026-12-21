@@ -1,0 +1,31 @@
+{
+  "task_id": "S06-06",
+  "status": "done",
+  "changed_paths": [
+    "server/studio/catalog/planning_metadata.py",
+    "server/studio/catalog/publishing.py",
+    "server/tests/unit/catalog/test_planning_metadata.py"
+  ],
+  "scope": "Валідація версійованих позначок і посилань на обмеження за одиницями вправи. Публікація зберігає явне unknown, без вигаданих значень чи дозволу автоматично поєднувати навантаження. Підключення в publishing.py не змінює API, інтерфейс або БД.",
+  "red": {
+    "command": ".venv/bin/python -m pytest -q server/tests/unit/catalog/test_planning_metadata.py -x",
+    "exit_code": 1,
+    "result": "test_unknown_metadata_explicit. У publishing немає planning_metadata для перевірки й формування знімка."
+  },
+  "green": {
+    "command": ".venv/bin/python -m pytest -q server/tests/unit/catalog/test_planning_metadata.py",
+    "exit_code": 0,
+    "result": "17 passed"
+  },
+  "regressions": [
+    "DOCKER_HOST=unix://$HOME/.colima/studio-s01/docker.sock DOCKER_CONTEXT=default .venv/bin/python -m tools.local_stack test .venv/bin/python -m pytest --import-mode=importlib -q --tb=short server/tests/unit/catalog server/tests/integration/catalog — 56 passed, 1 Starlette warning",
+    "ruff check, mypy server/studio/catalog — passed"
+  ],
+  "review": "Незалежна перевірка S06-06 без блокуючих зауважень.",
+  "unverified": [
+    "Справжніх обмежень і дозволу на автоматичне поєднання немає. Введення тренером не додано, поки немає затвердженого словника й джерела."
+  ],
+  "next_action": "S07-01 — власник програми та перша чернетка.",
+  "push_status": "pending_at_commit",
+  "base_sha": "1b10ddddff88ef6c930dbfdff60d53e675c23e80"
+}
