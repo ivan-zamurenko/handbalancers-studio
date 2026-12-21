@@ -1,0 +1,18 @@
+{
+  "task_id": "S14-00",
+  "status": "blocked",
+  "changed_paths": [],
+  "scope": "env_blocked. Відсутній погоджений manifest для оцінювання стійки, критерії, цільове середовище й бюджет LLM. Користувацькі зміни у картці не включено. Приватні відео не оброблялися.",
+  "red": null,
+  "green": null,
+  "regressions": [
+    "Reviewed docs/ai-coaching.md and S14-00. No matching approved dataset manifest in tracked files."
+  ],
+  "review": "Prerequisite check only",
+  "unverified": [
+    "CV, holdout, LLM, latency, cost and accuracy all unverified"
+  ],
+  "next_action": "S05-05. Для S14-00 відновити роботу після появи дозволених вхідних даних.",
+  "push_status": "pending_at_commit",
+  "base_sha": "c80f9bd693f2ba47a5d73b34c578e1775cb8cb27"
+}
