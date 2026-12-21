@@ -1,0 +1,34 @@
+{
+  "task_id": "S06-09",
+  "status": "done",
+  "changed_paths": [
+    "docs/content/README.md",
+    "docs/content/exercises.csv",
+    "docs/content/programmes.csv",
+    "tools/check_program_drafts.py",
+    "roadmap/tasks.json",
+    "roadmap/tasks/S06-09_program_drafts.md"
+  ],
+  "scope": "Створено редакційний пакет для 12 програм і 36 занять, 23 двомовні вправи зі сценаріями зйомок. Окремий PDF у private-evidence/s05/Guide.pdf. Немає призначень чи публікації.",
+  "red": {
+    "command": "python tools/check_program_drafts.py",
+    "exit_code": 1,
+    "result": "exercises.csv then programmes.csv missing"
+  },
+  "green": {
+    "command": "python tools/check_program_drafts.py && python tools/roadmap.py validate",
+    "exit_code": 0,
+    "result": "12 programmes, 36 distinct sessions, 23 planned clips. 183 cards valid."
+  },
+  "regressions": [
+    "6 mutation cases (filename, live status, level, unknown ID, duplicate session, missing translation) rejected",
+    "ruff and 22 roadmap tests passed"
+  ],
+  "review": "Read-only review identified prerequisites for wall holds, exits and equipment. Corrected both languages, eliminated table dependency, revalidated.",
+  "unverified": [
+    "Methodology, safety review, loading, rest, filming, version binding, publication and runtime delivery pending."
+  ],
+  "next_action": "Застосувати уточнення до головного зображення S05-08 і перейти до S05-06.",
+  "push_status": "pending_at_commit",
+  "base_sha": "15fb326b2d4b8ae66412ab40f09eca931a3954d1"
+}

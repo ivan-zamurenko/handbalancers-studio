@@ -9242,6 +9242,55 @@
         "docs/contracts.md",
         "docs/owner-gates.md"
       ]
+    },
+    {
+      "id": "S06-09",
+      "stage": "06",
+      "order": 41.2,
+      "slug": "program_drafts",
+      "title": "Підготувати двомовні чернетки програм і план зйомок",
+      "goal": "Підготовка контенту й зйомок для подальшої публікації",
+      "module": "catalog",
+      "kind": "tooling",
+      "owner": "Integrator",
+      "complexity": "M",
+      "depends_on": [
+        "S05-08"
+      ],
+      "gates": [],
+      "files": [
+        "docs/content/",
+        "tools/check_program_drafts.py"
+      ],
+      "inputs": "Пряме доручення 2026-12-21",
+      "outputs": "Чернетки uk/en і перелік відео",
+      "test_file": "tools/check_program_drafts.py",
+      "test_cases": [
+        {
+          "name": "routes",
+          "expected": "12 distinct drafts, four levels, three sessions each."
+        },
+        {
+          "name": "film",
+          "expected": "Bilingual cues and filename per exercise."
+        },
+        {
+          "name": "closed",
+          "expected": "No unapproved load, level bypass or publication."
+        }
+      ],
+      "api": "None",
+      "db": "None",
+      "notes": "Editorial only. G_METHOD and G_RULES retained.",
+      "command": "python tools/check_program_drafts.py && python tools/roadmap.py validate",
+      "commit": "docs(content): [S06-09] prepare programme and filming drafts",
+      "status": "todo",
+      "card": "roadmap/tasks/S06-09_program_drafts.md",
+      "read": [
+        "docs/decisions.md",
+        "docs/contracts.md",
+        "docs/owner-gates.md"
+      ]
     }
   ]
 }
