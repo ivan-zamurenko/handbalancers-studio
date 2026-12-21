@@ -245,7 +245,9 @@ test('background API work is silent and does not keep a screen indicator alive',
 
 test('whole-screen delay is 500ms and a finished task does not play out the cycle',async({page})=>{
   await ready(page);
-  await page.clock.install();
+  // Freeze wall time before scheduling. Only runFor should cross 499 → 500 ms.
+  await page.clock.install({time: new Date('2026-01-01T10:00:00Z')});
+  await page.clock.pauseAt(new Date('2026-01-01T10:01:00Z'));
   await page.evaluate(async()=>{window.finish=(await import('/static/js/components/loading.js')).beginLoading({mode:'screen'});});
   await page.clock.runFor(499);
   await expect(page.locator('[data-loading-indicator]')).toBeHidden();

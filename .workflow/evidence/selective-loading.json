@@ -54,5 +54,12 @@
     "No new calendar/skeleton/upload product feature",
     "Existing unrelated deleted docs/untracked skills untouched"
   ],
-  "next": "S03-09 remains next roadmap card; cloud/security gates unchanged"
+  "next": "S03-09 remains next roadmap card; cloud/security gates unchanged",
+  "clock_follow_up": {
+    "base": "1f677e1",
+    "red": "Playwright full run: 212 passed, whole-screen delay assertion failed at 499 ms as installed clock continued advancing between commands.",
+    "change": "Only the test now pauses the installed clock before starting the timer. Production JS, CSS and original hidden at 499, visible at 500, hidden at finish assertions unchanged.",
+    "green": "playwright test tests/e2e/loading.spec.js -g 'whole-screen delay' --repeat-each=5 passed 5/5, full loading.spec.js passed 17/17.",
+    "review": "Read-only review confirmed timer is installed after pause and both boundaries remain asserted."
+  }
 }
