@@ -33,5 +33,10 @@
   ],
   "next_action": "Підготовка структурованих чернеток програм і переліку зйомок, потім S05-06.",
   "push_status": "pending_at_commit",
-  "base_sha": "cabc968af553f1ab2b6f8ebd4795ecd1c0af4fdd"
+  "base_sha": "cabc968af553f1ab2b6f8ebd4795ecd1c0af4fdd",
+  "image_revision": {
+    "base_sha": "e494591",
+    "reason": "Owner corrections for lumbar/rib alignment, shoulders, head between arms and hand orientation. Earlier illustration had both hands turned to the right.",
+    "verification": "13 Chromium journey tests passed. Reviewed 4x hand detail and corrected landing 1440/390/320 uk/en light/dark. No other visual changes requested. Generated illustration, not biomechanical validation."
+  }
 }
