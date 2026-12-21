@@ -1,0 +1,32 @@
+{
+  "task_id": "S06-02",
+  "status": "done",
+  "changed_paths": [
+    "server/studio/catalog/measurements.py",
+    "server/studio/catalog/schemas.py",
+    "server/studio/catalog/service.py",
+    "server/tests/unit/catalog/test_measurement_types.py"
+  ],
+  "scope": "Додано перевірку результатів для повторів, тривалості й повторів з вагою. Час у цілих мілісекундах, маса в десяткових кілограмах. Режими сторін none, bilateral та per_side відповідають none, both та left/right. У чернетках використовується спільний тип TrackingKind.",
+  "red": {
+    "command": ".venv/bin/python -m pytest -q --tb=short server/tests/unit/catalog/test_measurement_types.py -x",
+    "exit_code": 1,
+    "result": "test_duration_integer_ms: measurement validation missing. Follow-up -k load_nonnegative failed to reject malformed 1__8."
+  },
+  "green": {
+    "command": ".venv/bin/python -m pytest -q --tb=short server/tests/unit/catalog/test_measurement_types.py",
+    "exit_code": 0,
+    "result": "7 passed including zero, absence, skipped, forbidden fields, range and unit checks."
+  },
+  "regressions": [
+    "DOCKER_HOST=unix://$HOME/.colima/studio-s01/docker.sock DOCKER_CONTEXT=default .venv/bin/python -m tools.local_stack test .venv/bin/python -m pytest --import-mode=importlib -q --tb=short server/tests/unit server/tests/integration/catalog server/tests/contracts — 200 passed. After additional decimal validation reran all 119 unit tests successfully. Ruff and mypy passed.",
+    "Full Chromium stage with corrected controlled clock and draft API mounted — 213 passed."
+  ],
+  "review": "Read-only reviewer reproduced malformed 1__8 being parsed as 18. Covered with red test and added lexical validation before decimal conversion.",
+  "unverified": [
+    "No new public API or database. UI conversion helper available for future C3. No extra measurements beyond approved three."
+  ],
+  "next_action": "S06-03 незмінні версії вправ.",
+  "push_status": "pending_at_commit",
+  "base_sha": "f98a7bc96e720690a5d46ab8bf5924f9f0b368e8"
+}

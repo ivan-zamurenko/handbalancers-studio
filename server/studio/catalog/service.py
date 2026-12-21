@@ -9,10 +9,10 @@ from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.orm import Session
 from studio.accounts.service import WebTransaction
 from studio.catalog.models import Category, Exercise, ExerciseCategory, ExerciseTranslation
+from studio.catalog.schemas import TrackingKind
 from studio.shared.authorization import ResourceHidden, require_coach
 from studio.shared.context import Actor
 
-TrackingKind = Literal["reps", "duration", "reps_load"]
 Code = Annotated[str, Field(pattern=r"^[a-z][a-z0-9_-]{0,63}$")]
 
 
