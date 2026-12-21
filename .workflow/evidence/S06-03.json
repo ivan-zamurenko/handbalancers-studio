@@ -1,0 +1,38 @@
+{
+  "task_id": "S06-03",
+  "status": "done",
+  "changed_paths": [
+    "server/studio/catalog/publishing.py",
+    "server/alembic/versions/0021_exercise_versions.py",
+    "server/tests/integration/catalog/test_exercise_publish.py",
+    "server/studio/catalog/models.py",
+    "server/studio/catalog/routes.py",
+    "tools/check_migrations.py",
+    "server/tests/integration/database/test_migration_baseline.py",
+    "server/tests/integration/onboarding/test_entitlement_projection.py",
+    "server/tests/security/accounts/test_coach_bootstrap.py"
+  ],
+  "scope": "Тренер може опублікувати окрему незмінну версію вправи зі знімком інструкцій, підказок і категорій. Кожну редакцію можна опублікувати лише раз. Міграція 0021 після 0020, реєстрація ORM, HTTP, тестів поточної версії та CI. Невідоме навантаження позначено явно.",
+  "red": {
+    "command": "DOCKER_HOST=unix://$HOME/.colima/studio-s01/docker.sock DOCKER_CONTEXT=default .venv/bin/python -m tools.local_stack test .venv/bin/python -m pytest --import-mode=importlib -q --tb=short server/tests/integration/catalog/test_exercise_publish.py -x",
+    "exit_code": 1,
+    "result": "test_publish_complete_draft expected 201 got 404. Subsequent duplicate-key-header and incomplete INSERT checks both failed before hardening."
+  },
+  "green": {
+    "command": "DOCKER_HOST=unix://$HOME/.colima/studio-s01/docker.sock DOCKER_CONTEXT=default .venv/bin/python -m tools.local_stack test .venv/bin/python -m pytest --import-mode=importlib -q --tb=short server/tests/integration/catalog/test_exercise_publish.py -x",
+    "exit_code": 0,
+    "result": "9 passed on disposable PostgreSQL. Same-key retries, different keys in parallel, immutable history, owner checks on replay, mismatches and invalid inputs."
+  },
+  "regressions": [
+    "DOCKER_HOST=unix://$HOME/.colima/studio-s01/docker.sock DOCKER_CONTEXT=default .venv/bin/python -m tools.local_stack test .venv/bin/python -m pytest --import-mode=importlib -q --tb=short server/tests/integration/onboarding server/tests/security/onboarding server/tests/integration/database server/tests/security/accounts server/tests/security/database server/tests/contracts server/tests/integration/catalog server/tests/integration/planning server/tests/unit/catalog — 326 passed before reviewer follow-up.",
+    "DOCKER_HOST=unix://$HOME/.colima/studio-s01/docker.sock DOCKER_CONTEXT=default .venv/bin/python -m tools.local_stack test .venv/bin/python -m pytest --import-mode=importlib -q --tb=short server/tests/integration/catalog server/tests/integration/database server/tests/security/database server/tests/security/accounts/test_coach_bootstrap.py — 121 passed after both fixes, including fresh upgrade and model comparison.",
+    "Head 0021 asserted, only exact publish POST added to role-route list, 8 migration CI tests, ruff and mypy passed."
+  ],
+  "review": "Read-only reviewer reproduced duplicate key headers and direct insert of fabricated immutable snapshot. Both now rejected. Schema uses an invoker trigger checking locked source, categories, complete text, next number and known metadata fields.",
+  "unverified": [
+    "No real content published. No hosted migrations. One day chosen as local minimum receipt lifetime, no automatic cleanup. Metadata and demo still unknown until S06-06 and S06-07."
+  ],
+  "next_action": "S06-04 доступ до опублікованого каталогу.",
+  "push_status": "pending_at_commit",
+  "base_sha": "ea31541703f2fb8acfedd6597ee90b00cdeb8240"
+}
