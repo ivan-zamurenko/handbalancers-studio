@@ -1,0 +1,40 @@
+{
+  "task_id": "S05-06",
+  "status": "done",
+  "changed_paths": [
+    "server/alembic/versions/0018_coach_access.py",
+    "server/studio/accounts/coach_access.py",
+    "server/studio/accounts/coach_routes.py",
+    "server/studio/accounts/models.py",
+    "server/studio/main.py",
+    "server/tests/integration/onboarding/test_coach_access.py",
+    "server/tests/integration/database/test_migration_baseline.py",
+    "server/tests/integration/onboarding/test_entitlement_projection.py",
+    "server/tests/security/accounts/test_coach_bootstrap.py",
+    "tools/check_migrations.py"
+  ],
+  "scope": "Додано GET /api/coach/clients і /api/coach/clients/{id}, лише ID та ім’я і прізвище за чинним зв’язком. Міграція 0018 з окремим представленням зберігає ізоляцію профілю. Право надає лише оператор. Реєстрація шляхів, ORM, тестів у CI та перевірки актуальної версії БД включені в обсяг.",
+  "red": {
+    "command": "DOCKER_HOST=unix://$HOME/.colima/studio-s01/docker.sock DOCKER_CONTEXT=default .venv/bin/python -m tools.local_stack test .venv/bin/python -m pytest --import-mode=importlib -q --tb=short server/tests/integration/onboarding/test_coach_access.py",
+    "exit_code": 1,
+    "result": "5 failures: missing table and routes (404). Followup ::test_cancel_before_access_starts failed ck_access_period."
+  },
+  "green": {
+    "command": "DOCKER_HOST=unix://$HOME/.colima/studio-s01/docker.sock DOCKER_CONTEXT=default .venv/bin/python -m tools.local_stack test .venv/bin/python -m pytest --import-mode=importlib -q --tb=short server/tests/integration/onboarding/test_coach_access.py",
+    "exit_code": 0,
+    "result": "6 passed on isolated PostgreSQL with synthetic OAuth exchange"
+  },
+  "regressions": [
+    "DOCKER_HOST=unix://$HOME/.colima/studio-s01/docker.sock DOCKER_CONTEXT=default .venv/bin/python -m tools.local_stack test .venv/bin/python -m pytest --import-mode=importlib -q --tb=short server/tests/integration/onboarding server/tests/security/onboarding server/tests/integration/database server/tests/security/accounts server/tests/security/database server/tests/contracts — 293 passed. Original Starlette warning.",
+    "pytest tools/tests/test_s01_07_migration_ci.py — 8 passed",
+    "ruff check/format and mypy passed",
+    "0017 head assertions advanced to 0018 after additive migration. S04-05 previously prohibited all coach paths. Updated for S05-06 to require precisely the two read-only GET paths while still rejecting any role administration. Added missing security/onboarding suite to DB CI list."
+  ],
+  "review": "Read-only reviewer identified inability to revoke future grant before start. Added failing DB test then allowed early cancellation while keeping finite and required revocation time.",
+  "unverified": [
+    "No hosted changes. Future commands must recheck access in their transaction. No admin UI or live records."
+  ],
+  "next_action": "S05-07 захист від повторних команд.",
+  "push_status": "pending_at_commit",
+  "base_sha": "e1f601559e72d73b7332ca54a255c64c36c0a019"
+}

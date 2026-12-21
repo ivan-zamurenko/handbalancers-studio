@@ -28,6 +28,7 @@ DB_SUITES = (
     "server/tests/integration/billing",
     "server/tests/security/database",
     "server/tests/security/accounts",
+    "server/tests/security/onboarding",
     "server/tests/integration/auth",
 )
 
@@ -98,6 +99,7 @@ def verify_isolation(connection: Connection, *, owner: str = "migration_owner") 
         "studio_private.audit_events",
         "studio.user_preferences",
         "studio.onboarding_profiles",
+        "studio.coach_member_access",
         "studio.billing_customers",
         "studio.subscriptions",
         "studio.checkout_attempts",

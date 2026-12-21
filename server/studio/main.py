@@ -11,6 +11,7 @@ from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
+from studio.accounts.coach_routes import router as coach_router
 from studio.accounts.onboarding_routes import router as onboarding_router
 from studio.accounts.routes import router as accounts_router
 from studio.auth.oauth_routes import router as oauth_router
@@ -93,6 +94,7 @@ def create_app(settings: Settings | Mapping[str, object] | None = None) -> FastA
     app.include_router(webhook_router)
     app.include_router(billing_router)
     app.include_router(accounts_router)
+    app.include_router(coach_router)
     app.include_router(onboarding_router)
     app.include_router(public_router)
     app.mount(

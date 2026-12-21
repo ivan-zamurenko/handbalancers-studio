@@ -56,9 +56,16 @@ def test_member_cannot_promote(flow):
                 ),
                 {"r": role},
             )
-    paths = list(create_app({"app_env": "test"}).openapi()["paths"])
-    assert paths
-    assert not [p for p in paths if "role" in p or "coach" in p or "admin" in p]
+    paths = create_app({"app_env": "test"}).openapi()["paths"]
+    # S05-06 adds exactly two read-only roster routes, never role administration.
+    assert {
+        p: set(methods)
+        for p, methods in paths.items()
+        if "role" in p or "coach" in p or "admin" in p
+    } == {
+        "/api/coach/clients": {"get"},
+        "/api/coach/clients/{id}": {"get"},
+    }
 
 
 def test_verified_owner_only(flow):

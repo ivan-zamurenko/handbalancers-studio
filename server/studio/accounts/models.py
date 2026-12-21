@@ -10,6 +10,7 @@ from sqlalchemy import (
     Column,
     DateTime,
     ForeignKey,
+    Index,
     Integer,
     MetaData,
     Numeric,
@@ -124,3 +125,36 @@ class OnboardingProfile(Base):
         DateTime(timezone=True), nullable=False, server_default=text("now()")
     )
     row_version: Mapped[int] = mapped_column(Integer, nullable=False, server_default=text("1"))
+
+
+class CoachMemberAccess(Base):
+    __tablename__ = "coach_member_access"
+    __table_args__ = (
+        CheckConstraint("coach_user_id <> user_id", name="ck_access_distinct"),
+        CheckConstraint("source = 'operator'", name="ck_access_source"),
+        CheckConstraint(
+            "isfinite(granted_at) AND ((status = 'active' AND revoked_at IS NULL) OR "
+            "(status = 'revoked' AND revoked_at IS NOT NULL AND "
+            "isfinite(revoked_at)))",
+            name="ck_access_period",
+        ),
+        Index(
+            "uq_current_coach_member",
+            "coach_user_id",
+            "user_id",
+            unique=True,
+            postgresql_where=text("status = 'active'"),
+        ),
+    )
+
+    id: Mapped[UUID] = mapped_column(
+        Uuid, primary_key=True, server_default=text("gen_random_uuid()")
+    )
+    coach_user_id: Mapped[UUID] = mapped_column(ForeignKey(User.id))
+    user_id: Mapped[UUID] = mapped_column(ForeignKey(User.id))
+    status: Mapped[str] = mapped_column(Text, server_default=text("'active'"))
+    source: Mapped[str] = mapped_column(Text)
+    granted_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=text("now()")
+    )
+    revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
