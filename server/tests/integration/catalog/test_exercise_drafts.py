@@ -232,3 +232,64 @@ def test_patch_preserves_omitted_cues_and_clears_explicit_null(coach):
         "uk": "Зберігайте опору.",
         "en": None,
     }
+
+
+def test_coach_editor_pages_require_role_and_ownership(coach):
+    client, db, _, auth_id = coach
+    draft = create(client)
+    paths = ["/coach/exercises", f"/coach/exercises/{draft['id']}/edit"]
+    for path in paths:
+        page = client.get(path)
+        assert page.status_code == 200 and page.headers["cache-control"] == "no-store"
+        assert "data-exercise-editor" in page.text
+    assert client.get(f"/coach/exercises/{uuid4()}/edit").status_code == 404
+    with db.begin() as conn:
+        roles.revoke_coach(conn, auth_id, actor="operator")
+    for path in paths:
+        assert client.get(path).status_code == 403
+
+
+def test_editor_lost_create_reply_and_demo_roundtrip(coach):
+    client, db, actor, _ = coach
+    key = uuid4().hex
+    headers = {"Idempotency-Key": key}
+    data = {**DRAFT, "demo_url": "https://youtu.be/ABCDEFGHIJK"}
+    first = client.post(URL, json=data, headers=headers)
+    assert first.status_code == 201
+    again = client.post(URL, json=data, headers=headers)
+    assert first.json() == again.json()
+    draft = first.json()
+    assert draft["demo_url"] == data["demo_url"] and draft["published_version"] is None
+    with db.connect() as conn:
+        assert (
+            conn.scalar(
+                text("SELECT count(*) FROM studio.exercises WHERE created_by_user_id=:id"),
+                {"id": actor},
+            )
+            == 1
+        )
+    assert client.post(URL, json=DRAFT, headers=headers).status_code == 409
+    path = f"{URL}/{draft['id']}"
+    assert client.get(path).json() == draft
+    for bad in (
+        "javascript:alert(1)",
+        "https://youtube.com.evil.invalid/watch?v=ABCDEFGHIJK",
+        "https://youtu.be/ABCDEFGHIJK?token=test",
+    ):
+        assert client.patch(path, json={"expected_revision": 1, "demo_url": bad}).status_code == 422
+    cleared = client.patch(path, json={"expected_revision": 1, "demo_url": None})
+    assert cleared.status_code == 200 and cleared.json()["demo_url"] is None
+    published = client.post(
+        path + "/publish", json={"expected_revision": 2}, headers={"Idempotency-Key": uuid4().hex}
+    )
+    assert published.status_code == 201
+    assert client.get(path).json()["published_version"] == 1
+
+
+def test_repeated_create_uses_original_resource(coach):
+    client, _, _, _ = coach
+    headers = {"Idempotency-Key": uuid4().hex}
+    first = client.post(URL, json=DRAFT, headers=headers)
+    second = client.post(URL, json=DRAFT, headers=headers)
+    assert first.status_code == second.status_code == 201
+    assert first.json()["id"] == second.json()["id"]

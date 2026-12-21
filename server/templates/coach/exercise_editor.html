@@ -1,0 +1,85 @@
+{% extends "shared/base.html" %}
+{% block title %}{{ copy('Редактор вправи','Exercise editor') }} · Handbalancer’s Studio{% endblock %}
+{% block head %}<link rel="stylesheet" href="/static/css/exercise-editor.css">{% endblock %}
+{% block content %}
+<header class="editor-bar">
+  <div class="editor-width">
+    <a class="editor-mark" href="/dashboard?lang={{ language }}" aria-label="Handbalancer’s Studio">h<span>.</span></a>
+    <a class="studio-link" href="/dashboard?lang={{ language }}">{{ copy('Кабінет','Dashboard') }}</a>
+    <span class="editor-crumb">{{ copy('Тренер','Coach') }}</span>
+    <nav class="locale-nav" aria-label="{{ copy('Мова','Language') }}">
+      {% for code,label in [('uk','UA'),('en','EN')] %}
+      <a href="{{ page_path }}?lang={{ code }}" lang="{{ code }}"{% if code == language %} aria-current="page"{% endif %}>{{ label }}</a>
+      {% endfor %}
+    </nav>
+    <button class="editor-theme" type="button" aria-label="{{ copy('Змінити тему','Change theme') }}" data-theme-control disabled>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 0 0 17z" fill="currentColor"/></svg>
+    </button>
+  </div>
+</header>
+<main class="editor-width editor" data-exercise-editor data-id="{{ request.path_params.get('id','') }}">
+  <div class="editor-top">
+    <div>
+      <div class="editor-label">{{ copy('Бібліотека вправ','Exercise library') }}</div>
+      <h1 data-heading>{{ copy('Нова вправа','New exercise') }}</h1>
+    </div>
+    <span class="version" data-version>{{ copy('Чернетка','Draft') }}</span>
+  </div>
+  <form id="exercise" novalidate autocomplete="off">
+    <fieldset class="editor-fields" disabled>
+      <legend class="editor-sr">{{ copy('Дані вправи','Exercise details') }}</legend>
+      <section class="tracking panel" aria-labelledby="tracking-title">
+        <h2 id="tracking-title">{{ copy('Що записуємо','What to track') }}</h2>
+        <div class="track-options" role="radiogroup" aria-labelledby="tracking-title">
+        {% for value,label in [('reps',copy('Повтори','Reps')),('duration',copy('Час','Time')),('reps_load',copy('Повтори й вага','Reps and weight'))] %}
+          <label><input type="radio" name="tracking_kind" value="{{ value }}"{% if loop.first %} checked{% endif %}><span>{{ label }}</span></label>
+        {% endfor %}
+        </div>
+      </section>
+      <div class="editor-grid">
+      {% for code,label in [('uk','Українська'),('en','English')] %}
+        <section class="translation panel" aria-labelledby="{{ code }}-heading">
+          <h2 id="{{ code }}-heading" lang="{{ code }}"><span aria-hidden="true">{{ 'UA' if code == 'uk' else 'EN' }}</span>{{ label }}</h2>
+          {% for field,title,maxlen,rows in [('title',copy('Назва','Title'),240,0),('instructions',copy('Як виконувати','Instructions'),8000,4),('coaching_cues',copy('Підказки тренера','Coaching cues'),2000,2)] %}
+          {% set key=code+'-'+field %}
+          <div class="form-field">
+            <label class="form-field__label" for="{{ key }}">{{ title }}{% if field=='coaching_cues' %} <span>{{ copy('необов’язково','optional') }}</span>{% endif %}</label>
+            {% if rows %}<textarea class="form-field__control" rows="{{ rows }}" id="{{ key }}" lang="{{ code }}" maxlength="{{ maxlen }}" aria-describedby="{{ key }}-error"{% if rows==4 %} required{% endif %}></textarea>
+            {% else %}<input class="form-field__control" id="{{ key }}" lang="{{ code }}" maxlength="{{ maxlen }}" aria-describedby="{{ key }}-error" required>{% endif %}
+            <span class="editor-error" id="{{ key }}-error" hidden></span>
+          </div>
+          {% endfor %}
+        </section>
+      {% endfor %}
+      </div>
+      <section class="demo-link panel">
+        <div>
+          <label for="demo_url">{{ copy('Відео з прикладом','Demo video') }}</label>
+          <p class="small" id="demo-help">{{ copy('Необов’язкове посилання на YouTube. Видно лише у чернетці.', 'Optional YouTube link. Visible only in the draft.') }}</p>
+        </div>
+        <div>
+          <input type="url" id="demo_url" maxlength="160" class="form-field__control" placeholder="https://youtu.be/…" aria-describedby="demo-help demo_url-error">
+          <span class="editor-error" id="demo_url-error" hidden></span>
+        </div>
+      </section>
+    </fieldset>
+    <div class="editor-actions">
+      <p data-status role="status" class="small">{{ copy('Завантажуємо…','Loading…') }}</p>
+      <button data-save type="submit" disabled>{{ copy('Зберегти чернетку','Save draft') }}</button>
+      <button class="primary" data-publish type="button" disabled>{{ copy('Опублікувати','Publish') }}</button>
+    </div>
+    <noscript>{{ copy('Увімкніть JavaScript для редагування.','Enable JavaScript to edit.') }}</noscript>
+  </form>
+  <dialog class="dialog" aria-labelledby="confirm-label">
+    <div class="dialog__surface">
+      <h2 id="confirm-label">{{ copy('Опублікувати вправу?', 'Publish this exercise?') }}</h2>
+      <p>{{ copy('Обидві мовні версії стануть доступні учасникам у каталозі. Попередні версії збережуться.', 'Both languages will be available to members in the catalog. Earlier versions will stay unchanged.') }}</p>
+      <div class="confirm-buttons">
+        <button type="button" data-cancel autofocus>{{ copy('Скасувати', 'Cancel') }}</button>
+        <button class="primary" type="button" data-confirm>{{ copy('Опублікувати', 'Publish') }}</button>
+      </div>
+    </div>
+  </dialog>
+</main>
+{% endblock %}
+{% block scripts %}<script type="module" src="/static/js/features/coach/exercise-editor.js"></script>{% endblock %}

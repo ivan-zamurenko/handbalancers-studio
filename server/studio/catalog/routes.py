@@ -7,13 +7,14 @@ from uuid import UUID
 from fastapi import APIRouter, Header, HTTPException, Path, Query, Request
 from fastapi.encoders import jsonable_encoder
 from sqlalchemy.exc import SQLAlchemyError
-from starlette.responses import JSONResponse
+from starlette.responses import HTMLResponse, JSONResponse
 from studio.accounts.service import WebTransaction
 from studio.auth.db_work import run_db
 from studio.auth.dependencies import authenticated_actor
 from studio.auth.oauth_routes import HEADERS
 from studio.catalog import publishing, queries, service
 from studio.db import UnsafeWebRole
+from studio.public.routes import render
 from studio.shared.context import Actor
 
 router = APIRouter(prefix="/api/coach/exercises")
@@ -42,8 +43,14 @@ async def _call[**P](
 
 
 @router.post("", status_code=201)
-async def create(request: Request, body: service.CreateDraft) -> JSONResponse:
-    return await _call(request, service.create_draft, body)
+async def create(
+    request: Request,
+    body: service.CreateDraft,
+    key: Annotated[str | None, Header(alias="Idempotency-Key", pattern=r"^[!-~]{1,128}$")] = None,
+) -> JSONResponse:
+    if len(request.headers.getlist("Idempotency-Key")) > 1:
+        raise HTTPException(422)
+    return await _call(request, service.create_draft, body, key)
 
 
 @router.get("/{id}")
@@ -99,3 +106,25 @@ async def view_version(
     locale: Literal["uk", "en"] = "uk",
 ) -> JSONResponse:
     return await _call(request, queries.detail, id, version, locale)
+
+
+editor_router = APIRouter(prefix="/coach/exercises", include_in_schema=False)
+
+
+async def _editor(request: Request, exercise_id: UUID | None) -> HTMLResponse:
+    actor, transaction = await authenticated_actor(request, mutating=False)
+    try:
+        await run_db(service.authorize_editor, transaction, actor, exercise_id)
+    except (SQLAlchemyError, UnsafeWebRole):
+        raise HTTPException(503) from None
+    return render(request, "coach/exercise_editor.html", signed_in=True)
+
+
+@editor_router.get("")
+async def new_editor(request: Request) -> HTMLResponse:
+    return await _editor(request, None)
+
+
+@editor_router.get("/{id}/edit")
+async def edit_page(request: Request, id: UUID) -> HTMLResponse:
+    return await _editor(request, id)

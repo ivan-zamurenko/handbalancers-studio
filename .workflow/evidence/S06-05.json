@@ -1,0 +1,40 @@
+{
+  "task_id": "S06-05",
+  "status": "done",
+  "changed_paths": [
+    "server/templates/coach/exercise_editor.html",
+    "server/static/js/features/coach/exercise-editor.js",
+    "server/static/css/exercise-editor.css",
+    "tests/e2e/s06-05-exercise-editor-ui.spec.js",
+    "tests/fixtures/render_exercise_editor.py",
+    "server/studio/catalog/routes.py",
+    "server/studio/catalog/service.py",
+    "server/studio/main.py",
+    "server/tests/integration/catalog/test_exercise_drafts.py",
+    "server/alembic/versions/0023_draft_demo.py",
+    "server/tests/integration/database/test_migration_baseline.py",
+    "server/tests/integration/onboarding/test_entitlement_projection.py"
+  ],
+  "scope": "Двомовний редактор тренера на /coach/exercises і /coach/exercises/{id}/edit. Збереження чернетки, окреме підтвердження публікації, повторне відкриття, збереження тексту після помилки. Додано перевірку доступу до сторінок, локальну Jinja-фікстуру, стилі й підтримку повторного створення. Міграція 0023 дозволяє запис лише наявного поля draft_demo_url з чинною RLS.",
+  "red": {
+    "command": "playwright test tests/e2e/s06-05-exercise-editor-ui.spec.js -g save_not_publish",
+    "exit_code": 1,
+    "result": "Missing editor template. PG ::test_coach_editor_pages_require_role_and_ownership got 404. Subsequent -k 'lost_create or repeated_create' failed for unsupported link and duplicate create, desktop button geometry failed at 933.4 px in a 900 px viewport."
+  },
+  "green": {
+    "command": "playwright test tests/e2e/s06-05-exercise-editor-ui.spec.js tests/e2e/loading.spec.js",
+    "exit_code": 0,
+    "result": "34 passed (17 editor, 17 loading) in the sole Chromium project. Browser uses synthetic session and API responses. Real server tests run separately."
+  },
+  "regressions": [
+    "DOCKER_HOST=unix://$HOME/.colima/studio-s01/docker.sock DOCKER_CONTEXT=default .venv/bin/python -m tools.local_stack test .venv/bin/python -m pytest --import-mode=importlib -q --tb=short server/tests/integration/catalog server/tests/integration/database server/tests/security/database server/tests/security/accounts/test_coach_bootstrap.py server/tests/integration/onboarding server/tests/contracts — 268 passed. Covers page access, role revocation, archiving, no duplicate create on retry, confirmed revision and draft demo allowlist. Latest migration assertions advanced to 0023.",
+    "Ruff, mypy and workflow validation passed. Inspected Chromium editor screenshots private-evidence/s05/editor-* at 1440/390/320 in uk/en light/dark, empty, loaded, validation, save success, revision conflict, confirm/cancel, published. Checked focus, keyboard, locale, resizing, themes, no overflow. Reduced desktop spacing and reinspected after viewport regression fix."
+  ],
+  "review": "Read-only reviewer flagged missing draft demonstration, publication state on reopen, duplicate creation after lost response and URL-encoded UUID. Addressed all four. Server now supplies parsed path ID, current published version and repeated-create protection for editor requests.",
+  "unverified": [
+    "No actual video or external provider calls. Draft link limited to YouTube and private to coach until separate S06-07 approved example workflow. No hosted deployment. No unified live browser plus database test."
+  ],
+  "next_action": "S06-07 демонстрація, прив’язана до версії вправи.",
+  "push_status": "pending_at_commit",
+  "base_sha": "8c231c08be75427bc1dae0567ad08e4250e08796"
+}
