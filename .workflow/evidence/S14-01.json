@@ -1,0 +1,37 @@
+{
+  "task_id": "S14-01",
+  "status": "done",
+  "changed_paths": [
+    "server/studio/media/__init__.py",
+    "server/studio/media/permissions.py",
+    "server/alembic/versions/0031_processing_permissions.py",
+    "server/tests/integration/analysis/test_processing_permissions.py",
+    "server/alembic/env.py",
+    "tools/check_migrations.py",
+    "server/tests/integration/onboarding/test_entitlement_projection.py",
+    "server/tests/integration/database/test_migration_baseline.py"
+  ],
+  "scope": "Внутрішні перевірки згоди на персоналізацію й навчання моделі окремі. Приватні нотатки потребують додаткового opt-in і окремого дозволу тренера. Відкликання зберігає історію, старе рішення неможливо повторно активувати. У 0031 додано прапорець private_notes і стабільний decision_id, моделі зареєстровано для Alembic та звірки схем. Персональний аналіз відповідає personalization у schema_v4. Сервіс не надсилає матеріали провайдерам.",
+  "red": {
+    "command": "DOCKER_HOST=unix://$HOME/.colima/studio-s01/docker.sock DOCKER_CONTEXT=default .venv/bin/python -m tools.local_stack test .venv/bin/python -m pytest --import-mode=importlib -q --tb=short server/tests/integration/analysis/test_processing_permissions.py --show-capture=no -k permission_storage",
+    "exit_code": 1,
+    "result": "test_permission_storage_is_private failed: relrowsecurity None instead of true. Earlier module setup error excluded as TDD evidence."
+  },
+  "green": {
+    "command": "DOCKER_HOST=unix://$HOME/.colima/studio-s01/docker.sock DOCKER_CONTEXT=default .venv/bin/python -m tools.local_stack test .venv/bin/python -m pytest --import-mode=importlib -q --tb=short server/tests/integration/analysis/test_processing_permissions.py --show-capture=no",
+    "exit_code": 0,
+    "result": "8 passed."
+  },
+  "regressions": [
+    "DOCKER_HOST=unix://$HOME/.colima/studio-s01/docker.sock DOCKER_CONTEXT=default .venv/bin/python -m tools.local_stack test .venv/bin/python -m pytest --import-mode=importlib -q --tb=short server/tests/integration/analysis server/tests/integration/database server/tests/integration/onboarding/test_entitlement_projection.py server/tests/security/database server/tests/contracts --show-capture=no -x: 239 passed after replay guard",
+    "ruff, mypy server/studio: pass",
+    "Local dev and test head 0031, read-only ORM and verify_isolation passed."
+  ],
+  "review": "Read-only review identified a stale grant retry after revoke. -k replaying_old failed (DID NOT RAISE AccessDenied). Stable decision_id per affirmation plus permanent user/decision uniqueness, tests now distinguish a new opt-in from retries.",
+  "unverified": [
+    "No legal approval, processing UI, provider, end-to-end job execution or publication. G_PRIVACY and G_AI_QUALITY remain pending."
+  ],
+  "next_action": "S13-07 — зміна прав ведення плану. S01-08 — локальні облікові записи служб. S14-02 — перевірка доступу до медіа.",
+  "push_status": "pending_at_commit",
+  "base_sha": "d6d3511496be905826e63c848d761aa4f3045770"
+}

@@ -18,6 +18,7 @@ from studio.accounts.models import User  # noqa: F401
 from studio.auth.models import AuthAttempt, WebSession  # noqa: F401
 from studio.catalog.models import Exercise  # noqa: F401
 from studio.db import Base, include_migration_name
+from studio.media.permissions import ProcessingPermission  # noqa: F401
 from studio.programs.blocks import WorkoutBlock  # noqa: F401
 from studio.programs.models import Program  # noqa: F401
 from studio.programs.prescriptions import ProgramExercise  # noqa: F401
@@ -119,6 +120,7 @@ def verify_isolation(connection: Connection, *, owner: str = "migration_owner") 
         "studio.programs",
         "studio.program_versions",
         "studio.program_workouts",
+        "studio.processing_permissions",
         "studio.program_set_targets",
         "studio.program_exercises",
         "studio.workout_blocks",
