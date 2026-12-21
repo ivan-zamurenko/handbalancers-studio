@@ -8870,7 +8870,8 @@
         "S16-09",
         "S17-01",
         "S17-02",
-        "S16-07"
+        "S16-07",
+        "S16-14"
       ],
       "gates": [
         "G_PRIVACY",
@@ -9184,6 +9185,62 @@
       "card": "roadmap/tasks/S16-13_billing_provider_budgets.md",
       "read": [
         "docs/security-capacity-2026-12-12.md"
+      ]
+    },
+    {
+      "id": "S16-14",
+      "stage": "16",
+      "slug": "pilot_access",
+      "title": "Перевірити джерело прав учасника закритого дослідження",
+      "goal": "До допуску когорти підтвердити джерело, межі й відкликання доступу на обраному середовищі.",
+      "module": "operations",
+      "kind": "gate",
+      "owner": "Integrator",
+      "complexity": "M",
+      "depends_on": [
+        "S16-09",
+        "S16-13",
+        "S16-08",
+        "S13-07",
+        "S05-06"
+      ],
+      "gates": [
+        "G_PRIVACY",
+        "G_INFRA_TEST"
+      ],
+      "files": [
+        "docs/verification/pilot-access.md",
+        "tools/check_pilot_readiness.py"
+      ],
+      "inputs": "Рішення про доставку і джерело прав.",
+      "outputs": "Перевірка допуску на ізольованому стенді.",
+      "test_file": "tools/check_pilot_readiness.py",
+      "test_cases": [
+        {
+          "name": "admission",
+          "expected": "Підтверджений спосіб доставки, серверна авторизація кожної дії, відмова без підстави. Заборонено fake tier, Stripe test як оплату і підміну Pro."
+        },
+        {
+          "name": "revocation",
+          "expected": "Перевірити чужий акаунт, згоду, строк, відкликання, повтор, історію та ізоляцію приватних нотаток."
+        },
+        {
+          "name": "operations",
+          "expected": "На стенді довести відключення, rollback, ротацію R7 auth і webhook та контроль навантаження без втрати фактів."
+        }
+      ],
+      "api": "Чинні API; нові контракти не вводити без явного опису всередині задачі.",
+      "db": "Немає DDL у документаційних/preview задачах. Для runtime revision визначається від actual head.",
+      "notes": "Відсутнє джерело прав блокує допуск.",
+      "command": "python tools/check_pilot_readiness.py --access",
+      "commit": "test(operations): [S16-14] verify pilot access",
+      "status": "todo",
+      "order": 129.1,
+      "card": "roadmap/tasks/S16-14_pilot_access.md",
+      "read": [
+        "docs/verification/pilot-delivery-scope.md",
+        "docs/contracts.md",
+        "docs/owner-gates.md"
       ]
     }
   ]

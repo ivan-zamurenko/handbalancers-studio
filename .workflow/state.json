@@ -878,8 +878,9 @@
       "evidence": null
     },
     "S16-09": {
-      "status": "todo",
-      "evidence": null
+      "status": "done",
+      "evidence": ".workflow/evidence/S16-09.json",
+      "push_status": "pending_at_commit"
     },
     "S17-06": {
       "status": "todo",
@@ -909,6 +910,10 @@
       "status": "done",
       "evidence": ".workflow/evidence/S16-13.json",
       "push_status": "pending_at_commit"
+    },
+    "S16-14": {
+      "status": "todo",
+      "evidence": null
     }
   },
   "gates": {
