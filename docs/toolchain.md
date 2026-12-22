@@ -73,3 +73,33 @@ SQLite не замінює PostgreSQL RLS/locks. Не запускати нав�
 Local unit/browser/integration GREEN не підтверджує hosted OAuth, email,
 Stripe або production readiness. Невиконані зовнішні перевірки зберігаються
 в state/evidence. Наявність CLI чи ключа не є дозволом на deploy або витрати.
+
+## Локальний запуск із базою та поштою
+
+Для вже запущених локальних контейнерів Supabase із застосованими міграціями
+використовуйте окремі облікові записи служб. CLI Supabase має бути в PATH.
+Профілі dev і test мають різні порти, томи, паролі та ключі шифрування.
+Команди не завантажують файл середовища й не приймають URL підключення.
+
+```sh
+uv run --locked python -m tools.local_runtime provision dev
+uv run --locked python -m tools.local_runtime provision test
+uv run --locked python -m tools.local_runtime verify dev
+uv run --locked python -m tools.local_runtime verify test
+uv run --locked python -m tools.local_runtime smoke test
+uv run --locked python -m tools.local_runtime serve dev
+```
+
+Команда `provision` створює три локальні логіни з членством в окремих групах
+web, auth і worker. При повторі вона перевіряє наявні підключення й не змінює
+паролі. Зберігайте приватний файл `runtime.json` відповідного профілю лише в
+ігнорованій директорії `.local-tools/supabase/` із правами 0600. Якщо бракує
+частини ролей або файл втрачено, повторний запуск зупиниться без скидання
+паролів. Відновіть вихідні локальні дані доступу з приватної копії.
+
+`verify` порівнює ревізію і моделі та перевіряє права через з’єднання лише для
+читання. `smoke test` створює синтетичний акаунт у тестовій базі, підтверджує
+код через локальну пошту, звіряє профіль і перевіряє відмову після виходу.
+Обліковий запис і тестовий лист залишаються у тестовому середовищі.
+`serve dev` запускає застосунок на `http://127.0.0.1:8000`. Пошта доступна в
+локальному Mailpit на `http://127.0.0.1:54324`. Платежі та Google вимкнені.

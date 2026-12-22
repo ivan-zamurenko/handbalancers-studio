@@ -1,0 +1,34 @@
+{
+  "task_id": "S01-08",
+  "status": "done",
+  "changed_paths": [
+    "roadmap/tasks.json",
+    "roadmap/tasks/S01-08_local_runtime.md",
+    "tools/local_runtime.py",
+    "tools/tests/test_local_runtime.py",
+    "docs/toolchain.md"
+  ],
+  "scope": "Локальні dev/test входять через три окремі облікові записи служб у кожному профілі. Звірено ревізію 0031, моделі й права. Запуск із Supabase та поштою описаний у docs/toolchain.md. У тестовому середовищі пройшли реєстрація, код з пошти, сесія, звірка профілю та відмова після виходу. Конфігурація залишається в ігнорованих приватних файлах.",
+  "red": {
+    "command": "Local verified dev container read-only check for exactly three scoped login roles in pg_roles before provisioning",
+    "exit_code": 1,
+    "result": "Missing three service logins, also confirmed zero non-admin runtime logins by group on dev/test."
+  },
+  "green": {
+    "command": "python -m tools.local_runtime verify test && python -m tools.local_runtime verify dev && python -m tools.local_runtime smoke test",
+    "exit_code": 0,
+    "result": "Local 0031 ORM and isolation verified on both. Test HTTP 202/200/200/200/204/401 with local Auth and local email."
+  },
+  "regressions": [
+    "32 passed and 16 subtests passed (tools/tests/test_local_runtime.py and test_s01_01_local_supabase.py).",
+    "provision test, provision dev, provision test repeated, private files ignored. Local dev process health/login/register 200, profile 401, local mailbox 200. Process stopped.",
+    "ruff, MYPYPATH=server mypy tools/local_runtime.py and roadmap validate passed."
+  ],
+  "review": "Read-only review identified argument echo (reproduced with synthetic marker), symlink risk on the migration credentials, and checking inherited role membership too late. Redact parser errors, validate both private files and check group membership before COMMIT.",
+  "unverified": [
+    "No hosted reads or migrations, external mail, real billing or deployment. Test accounts and mail from the two synthetic runs are local-only."
+  ],
+  "next_action": "S14-02 — перевірка доступу до матеріалів. S07-07 — похідна чернетка з опублікованої програми.",
+  "push_status": "pending_at_commit",
+  "base_sha": "95cc1d59d8ec55d747bb8a9a52be70043625acd4"
+}

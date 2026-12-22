@@ -9291,6 +9291,61 @@
         "docs/contracts.md",
         "docs/owner-gates.md"
       ]
+    },
+    {
+      "id": "S01-08",
+      "stage": "01",
+      "order": 14.08,
+      "slug": "local_runtime",
+      "title": "Перевірити локальний запуск з ізольованими логінами",
+      "goal": "Підключити локальні dev і test під ролями сервісів застосунку",
+      "module": "database",
+      "kind": "tooling",
+      "owner": "Integrator",
+      "complexity": "M",
+      "depends_on": [
+        "S01-07",
+        "S16-12",
+        "S03-11"
+      ],
+      "gates": [],
+      "files": [
+        "tools/local_runtime.py",
+        "tools/tests/test_local_runtime.py",
+        "docs/toolchain.md"
+      ],
+      "inputs": "Доручення перевірити готовність БД, виявлена відсутність login у локальних dev/test",
+      "outputs": "Захищене локальне підключення сервісів, перевірка збереженої схеми, перевірка входу",
+      "test_file": "tools/tests/test_local_runtime.py",
+      "test_cases": [
+        {
+          "name": "narrow_logins",
+          "expected": "Реальні підключення напряму, рівно одна групова роль на логін, перевірка web/auth/worker без SET ROLE."
+        },
+        {
+          "name": "local_only",
+          "expected": "Перевірені контейнери та loopback, секрети у 0600 поза Git, без виводу, відмова стороннім параметрам і неперевіреним файлам."
+        },
+        {
+          "name": "verify_existing",
+          "expected": "Повтор без зміни паролів. Звірка head, ORM та ізоляції read-only на обох профілях."
+        },
+        {
+          "name": "email_session",
+          "expected": "Лише local test, реєстрація, код з локальної пошти, читання профілю, вихід."
+        }
+      ],
+      "api": "Немає",
+      "db": "Лише локальні LOGIN з правами наявних груп, без змін схеми та хмари.",
+      "notes": "Виклик provision окремий від перевірки. Тести не створюють ролі автоматично.",
+      "command": "python -m pytest tools/tests/test_local_runtime.py -q && python -m tools.local_runtime verify test && python -m tools.local_runtime verify dev && python -m tools.local_runtime smoke test",
+      "commit": "feat(database): [S01-08] verify isolated local service logins",
+      "status": "todo",
+      "card": "roadmap/tasks/S01-08_local_runtime.md",
+      "read": [
+        "docs/toolchain.md",
+        "docs/database-invariants.md"
+      ]
     }
   ]
 }
