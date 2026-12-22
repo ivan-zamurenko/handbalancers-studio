@@ -4,16 +4,26 @@ from collections.abc import Callable
 from typing import Annotated, Concatenate
 from uuid import UUID
 
-from fastapi import APIRouter, Header, HTTPException, Request
+from fastapi import APIRouter, Header, HTTPException, Query, Request
 from fastapi.encoders import jsonable_encoder
 from sqlalchemy.exc import SQLAlchemyError
-from starlette.responses import JSONResponse
+from starlette.responses import HTMLResponse, JSONResponse
 from studio.accounts.service import WebTransaction
 from studio.auth.db_work import run_db
 from studio.auth.dependencies import authenticated_actor
 from studio.auth.oauth_routes import HEADERS
 from studio.db import UnsafeWebRole
-from studio.programs import blocks, cloning, prescriptions, publishing, service, targets, workouts
+from studio.programs import (
+    blocks,
+    cloning,
+    prescriptions,
+    publishing,
+    queries,
+    service,
+    targets,
+    workouts,
+)
+from studio.public.routes import render
 from studio.shared.context import Actor
 
 router = APIRouter(prefix="/api/programs")
@@ -116,3 +126,37 @@ async def edit_exercise(
 @tree_router.put("/program-exercises/{id}/targets")
 async def replace_targets(request: Request, id: UUID, body: targets.SetTargets) -> JSONResponse:
     return await _call(request, targets.replace, id, body)
+
+
+@tree_router.get("/catalog/programs")
+async def catalog(
+    request: Request,
+    query: Annotated[str, Query(max_length=240, pattern=r"^[^\x00]*$")] = "",
+    cursor: UUID | None = None,
+    limit: Annotated[int, Query(ge=1, le=100)] = 24,
+) -> JSONResponse:
+    return await _call(request, queries.browse, mine=False, query=query, cursor=cursor, limit=limit)
+
+
+@tree_router.get("/me/programs")
+async def mine(
+    request: Request,
+    query: Annotated[str, Query(max_length=240, pattern=r"^[^\x00]*$")] = "",
+    cursor: UUID | None = None,
+    limit: Annotated[int, Query(ge=1, le=100)] = 24,
+) -> JSONResponse:
+    return await _call(request, queries.browse, mine=True, query=query, cursor=cursor, limit=limit)
+
+
+@version_router.get("/{id}/tree")
+async def tree(request: Request, id: UUID) -> JSONResponse:
+    return await _call(request, queries.tree, id)
+
+
+page_router = APIRouter(include_in_schema=False)
+
+
+@page_router.get("/programs")
+async def programs_page(request: Request) -> HTMLResponse:
+    await authenticated_actor(request, mutating=False)
+    return render(request, "member/programs.html", signed_in=True)

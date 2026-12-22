@@ -28,6 +28,7 @@ from studio.catalog.routes import editor_router, published_router
 from studio.catalog.routes import router as catalog_router
 from studio.db import web_transaction_factory
 from studio.health import liveness
+from studio.programs.routes import page_router as program_pages
 from studio.programs.routes import router as program_router
 from studio.programs.routes import tree_router, version_router
 from studio.public.routes import router as public_router
@@ -110,6 +111,7 @@ def create_app(settings: Settings | Mapping[str, object] | None = None) -> FastA
     app.include_router(catalog_router)
     app.include_router(published_router)
     app.include_router(program_router)
+    app.include_router(program_pages)
     app.include_router(version_router)
     app.include_router(tree_router)
     app.include_router(editor_router)

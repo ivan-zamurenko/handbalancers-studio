@@ -1,0 +1,56 @@
+{% extends "shared/base.html" %}
+{% block title %}{{ copy('Програми','Programmes') }} · Handbalancer’s Studio{% endblock %}
+{% block head %}
+<link rel="stylesheet" href="/static/css/exercise-editor.css">
+<link rel="stylesheet" href="/static/css/programs.css">
+{% endblock %}
+{% block content %}
+<header class="editor-bar">
+  <div class="editor-width">
+    <a class="editor-mark" href="/dashboard?lang={{ language }}" aria-label="Handbalancer’s Studio">h<span>.</span></a>
+    <a class="studio-link" href="/dashboard?lang={{ language }}">{{ copy('Кабінет','Dashboard') }}</a>
+    <span class="editor-crumb">{{ copy('Програми','Programmes') }}</span>
+    <nav class="locale-nav" aria-label="{{ copy('Мова','Language') }}">
+      {% for code,label in [('uk','UA'),('en','EN')] %}
+      <a href="{{ page_path }}?lang={{ code }}" lang="{{ code }}"{% if code == language %} aria-current="page"{% endif %}>{{ label }}</a>
+      {% endfor %}
+    </nav>
+    <button class="editor-theme" type="button" aria-label="{{ copy('Змінити тему','Change theme') }}" data-theme-control disabled>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 0 0 17z" fill="currentColor"/></svg>
+    </button>
+  </div>
+</header>
+<main class="editor-width library">
+  <div class="library-intro">
+    <div>
+      <p class="library-kicker">Handbalancer’s Studio</p>
+      <h1>{{ copy('Програми','Programmes') }}</h1>
+      <p>{{ copy('Виберіть програму, щоб переглянути заняття, вправи й підходи.', 'Choose a programme to explore the sessions, exercises and sets.') }}</p>
+    </div>
+    <div class="library-photo"><img src="/static/images/studio-balance.jpg" width="240" height="300" alt=""></div>
+  </div>
+  <div class="library-tools">
+    <div class="library-switch" role="group" aria-label="{{ copy('Джерело програм','Programme source') }}">
+      <button type="button" aria-pressed="true" data-shared>{{ copy('Каталог','Catalogue') }}</button>
+      <button type="button" aria-pressed="false" data-mine>{{ copy('Мої програми','My programmes') }}</button>
+    </div>
+    <form role="search">
+      <input type="search" maxlength="240" placeholder="{{ copy('Пошук за назвою','Search by title') }}" aria-label="{{ copy('Пошук за назвою','Search by title') }}">
+      <button type="submit" aria-label="{{ copy('Шукати','Search') }}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.8"/><path d="m16 16 5 5"/></svg>
+      </button>
+    </form>
+  </div>
+  <div class="library-notice" hidden>
+    <p role="status" data-message></p>
+    <button type="button" data-retry hidden>{{ copy('Спробувати ще раз','Try again') }}</button>
+    <a class="btn" href="/subscription?lang={{ language }}" data-plans hidden>{{ copy('Переглянути тарифи','Explore plans') }}</a>
+  </div>
+  <div class="library-grid">
+    <div><div class="program-list" data-list></div><button type="button" data-more hidden>{{ copy('Показати ще','Show more') }}</button></div>
+    <section class="program-tree panel" aria-live="polite" tabindex="-1" data-tree hidden></section>
+  </div>
+  <noscript>{{ copy('Увімкніть JavaScript для перегляду програм.', 'Enable JavaScript to view programmes.') }}</noscript>
+</main>
+{% endblock %}
+{% block scripts %}<script type="module" src="/static/js/features/programs/catalog.js"></script>{% endblock %}

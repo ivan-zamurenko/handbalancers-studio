@@ -1,0 +1,41 @@
+{
+  "task_id": "S07-08",
+  "status": "done",
+  "changed_paths": [
+    "server/studio/programs/routes.py",
+    "server/studio/programs/queries.py",
+    "server/alembic/versions/0033_program_catalog.py",
+    "server/studio/main.py",
+    "server/tests/integration/onboarding/test_entitlement_projection.py",
+    "server/tests/integration/database/test_migration_baseline.py",
+    "server/tests/integration/programs/test_program_catalog_access.py",
+    "server/tests/contracts/programs/test_program_catalog.py",
+    "server/templates/member/programs.html",
+    "server/static/css/programs.css",
+    "server/static/js/features/programs/catalog.js",
+    "tests/e2e/s07-08-catalog.spec.js",
+    "tests/fixtures/render_programs.py"
+  ],
+  "scope": "Захищений каталог і власні програми на /programs. У 0033 лише представлення даних з фільтром доступу, RLS і прямі права не розширені. Маршрути, дві перевірки актуальної міграції, ізольовані стилі та скрипт, тести PostgreSQL і Playwright. Вправи з поясненнями працюють без відео. Вихід на сторінку з кабінету та редагування передбачено в S07-09.",
+  "red": {
+    "command": "DOCKER_HOST=unix://$HOME/.colima/studio-s01/docker.sock DOCKER_CONTEXT=default .venv/bin/python -m tools.local_stack test .venv/bin/python -m pytest --import-mode=importlib -q --tb=short server/tests/contracts/programs/test_program_catalog.py server/tests/integration/programs/test_program_catalog_access.py --show-capture=no -x and playwright test tests/e2e/s07-08-catalog.spec.js -x",
+    "exit_code": 1,
+    "result": "Unauthenticated route 404 instead of 401/503, paid tier received 404 instead of 200, template absent."
+  },
+  "green": {
+    "command": "DOCKER_HOST=unix://$HOME/.colima/studio-s01/docker.sock DOCKER_CONTEXT=default .venv/bin/python -m tools.local_stack test .venv/bin/python -m pytest --import-mode=importlib -q --tb=short server/tests/contracts/programs/test_program_catalog.py server/tests/integration/programs/test_program_catalog_access.py --show-capture=no -x and playwright test tests/e2e/s07-08-catalog.spec.js --repeat-each=2",
+    "exit_code": 0,
+    "result": "9 contract/integration cases passed including 50 targets; 8 Playwright cases passed."
+  },
+  "regressions": [
+    "289 affected tests before query aggregation. Rerun 9 focused cases after aggregation. Local dev and test verified on 0033. Ruff and mypy passed.",
+    "Personally reviewed current Chromium screenshots on /programs in UK and EN, light and dark 1440/390/320 px, open/closed sessions and empty collection or 402/503. Synthetic UI data in private-evidence/s05. Keyboard, language, retry and search exercised in Playwright. Fixed visible photo edge in banner and inspected again."
+  ],
+  "review": "Read-only review identified repeated instructions per target (50 rows instead of 1 in RED, SQL now aggregates), stale archived item and wrong subscription link. Both additional UI cases failed then passed. Flaky retry fixture changed to require visible 503 before recovery, after snapshot showed that premature recovery skipped the error.",
+  "unverified": [
+    "No live subscriptions or real content. Editor and dashboard integration next."
+  ],
+  "next_action": "S07-09 — спільний конструктор програм і перехід до каталогу.",
+  "push_status": "pending_at_commit",
+  "base_sha": "7aa6677b7e676ce1db38fa31e759b86fd11f8b14"
+}
