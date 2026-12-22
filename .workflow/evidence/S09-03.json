@@ -1,0 +1,37 @@
+{
+  "task_id": "S09-03",
+  "status": "done",
+  "scope": "Облік активних відрізків. 0026 уже використано, обираю 0041 після 0040. Підключення до training/routes.py, реєстру моделей у server/alembic/env.py і tools/check_migrations.py, перевірки ізоляції та двох точних очікувань версії head у test_migration_baseline і test_entitlement_projection. Обліковий час визначає сервер. Робочий поріг перевірки після відсутності зв'язку — 5 хвилин. До підтвердження такого проміжку його не зараховуємо. Узгодження з таймером у браузері і перевірка видимості сторінки належать S09-07.",
+  "changed_paths": [
+    "server/studio/training/timing.py",
+    "server/studio/training/routes.py",
+    "server/alembic/versions/0041_session_time.py",
+    "server/tests/integration/training/test_session_timing.py",
+    "server/alembic/env.py",
+    "tools/check_migrations.py",
+    "server/tests/integration/database/test_migration_baseline.py",
+    "server/tests/integration/onboarding/test_entitlement_projection.py"
+  ],
+  "red": {
+    "command": "tools.local_stack test pytest --import-mode=importlib -q server/tests/integration/training/test_session_timing.py -x",
+    "exit_code": 1,
+    "result": "POST pause повертав 404 замість 200. Додатковий тест БД спіймав unpaid замість приховування чужого ресурсу. Після першого GREEN додано тести на два зауваження незалежного огляду. 5 RED у -k \"gap or parent\". Запропонований час зростав до відповіді, а пряме завершення сесії залишало відкритий відрізок."
+  },
+  "green": {
+    "command": "tools.local_stack test pytest --import-mode=importlib -q server/tests/integration/training/test_session_timing.py",
+    "exit_code": 0,
+    "result": "11 passed. Пауза й продовження, повтор та відкат у двох транзакціях, інтервали, відсутність зв’язку, обидва варіанти підтвердження, доступ, незмінність закритого відрізка. Замість первісного очікування одного відрізка після include перевірено два відрізки та точну рівність показаному часу. Це виключає очікування в діалозі з обліку."
+  },
+  "review": "Два зауваження незалежного огляду закрито і повторно перевірено. Перший запит фіксує prompt_at у БД, наступний запит до тієї ж сесії показує той самий проміжок. Зміна статусу закриває відрізок на останньому підтвердженому часі.",
+  "regressions": [
+    "Профілі DEV і TEST мігровано до 0041. Під час відлагодження на ізольованій TEST функції та поле prompt_at оновлено адресно. У DEV застосовано остаточний Alembic upgrade. Обидві схеми і ролі перевірено через tools.local_runtime verify. 8 тестів інструментів міграцій, Ruff, mypy (110 файлів), один head.",
+    "196 passed у server/tests/integration/training, planning, database/test_migration_baseline.py та onboarding/test_entitlement_projection.py. Серед них чиста БД, повторний upgrade, перевірки ізоляції. Одне попередження Starlette TestClient про httpx.",
+    "Окремий локальний Chromium → requestApi → FastAPI TestClient → PostgreSQL із тестовим обліковим записом і серверною ознакою. Повторний старт, повторний запис нуля, 409 на застарілу зміну, pause, подвійний resume, reconcile-time, перезавантаження сторінки. У БД один запис підходу і два активні відрізки, з яких один закритий. 1 passed. Перевірено шлях API, кнопка старту в кабінеті ще вимкнена."
+  ],
+  "unverified": [
+    "Запуск у production, фактичний інтерфейс вправи і відновлення офлайн. Команди ввімкнено серверною ознакою на тестах. Тривале очікування перевірено через реальний відрізок із початком дві години тому на TEST."
+  ],
+  "next_action": "S09-04 — завершити заняття й сформувати звіт в одній транзакції. Для активного заняття до завершення перевірити проміжок із серверним часом і дочекатися вибору за необхідності.",
+  "base_sha": "1d3eea123a8d86e9052396fa00edbc62de7a7923",
+  "push_status": "pending_at_commit"
+}

@@ -1,6 +1,6 @@
 """Authenticated training commands always use the current session owner."""
 
-from typing import Annotated
+from typing import Annotated, Literal
 from uuid import UUID
 
 from fastapi import APIRouter, Header, HTTPException, Request
@@ -14,7 +14,7 @@ from studio.auth.dependencies import authenticated_actor
 from studio.auth.oauth_routes import HEADERS
 from studio.db import UnsafeWebRole
 from studio.shared.errors import error_response
-from studio.training import set_logs, start
+from studio.training import set_logs, start, timing
 
 router = APIRouter(prefix="/api")
 
@@ -22,6 +22,58 @@ router = APIRouter(prefix="/api")
 class StartRequest(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
     expected_revision: int = Field(ge=1, le=2147483647)
+
+
+class ClockRequest(BaseModel):
+    """Uses the session revision, independent of set-log edits."""
+
+    model_config = ConfigDict(extra="forbid", strict=True)
+    expected_revision: int = Field(ge=1, le=2147483646)
+
+
+class ReconcileRequest(ClockRequest):
+    choice: Literal["check", "include", "exclude"]
+
+
+async def _clock(request: Request, sid: UUID, body: ClockRequest, action: str) -> JSONResponse:
+    actor, transaction = await authenticated_actor(request, mutating=True)
+    try:
+        result = await run_db(
+            timing.apply,
+            transaction,
+            actor,
+            sid,
+            action,
+            body.expected_revision,
+            enabled=request.app.state.settings.training_write_ready,
+        )
+    except timing.Conflict:
+        raise HTTPException(409) from None
+    except (SQLAlchemyError, UnsafeWebRole):
+        raise HTTPException(503) from None
+    if result.get("error") == "time_confirmation_required":
+        return error_response(
+            409,
+            request.state.request_id,
+            code="time_confirmation_required",
+            field_errors=[{"field": "choice", "gap_ms": result["gap_ms"]}],
+        )
+    return JSONResponse(result, headers=HEADERS)
+
+
+@router.post("/sessions/{id}/pause")
+async def pause(request: Request, id: UUID, body: ClockRequest) -> JSONResponse:
+    return await _clock(request, id, body, "pause")
+
+
+@router.post("/sessions/{id}/resume")
+async def resume(request: Request, id: UUID, body: ClockRequest) -> JSONResponse:
+    return await _clock(request, id, body, "resume")
+
+
+@router.post("/sessions/{id}/reconcile-time")
+async def reconcile(request: Request, id: UUID, body: ReconcileRequest) -> JSONResponse:
+    return await _clock(request, id, body, body.choice)
 
 
 @router.post("/scheduled-workouts/{id}/start", status_code=201)
