@@ -1,0 +1,32 @@
+{
+  "task_id": "S14-02",
+  "status": "done",
+  "changed_paths": [
+    "server/studio/media/adapters/__init__.py",
+    "server/studio/media/adapters/base.py",
+    "server/studio/media/access.py",
+    "server/tests/unit/analysis/test_media_access_boundary.py"
+  ],
+  "scope": "Внутрішня перевірка доступу до конкретної версії матеріалу. Можливість переглянути посилання не відкриває ШІ доступу. Обробник отримує тільки ідентифікатори після перевірки власника і дозволу, усі зовнішні підключення вимкнено.",
+  "red": {
+    "command": ".venv/bin/python -m pytest -q --tb=short server/tests/unit/analysis/test_media_access_boundary.py -x",
+    "exit_code": 1,
+    "result": "test_view_not_analysis: media access policy absent."
+  },
+  "green": {
+    "command": ".venv/bin/python -m pytest -q --tb=short server/tests/unit/analysis/test_media_access_boundary.py",
+    "exit_code": 0,
+    "result": "12 passed using only synthetic version IDs and an in-memory adapter."
+  },
+  "regressions": [
+    "90 analysis unit and contract checks passed",
+    "ruff, mypy server/studio: pass"
+  ],
+  "review": "Read-only review found no issues within the synthetic access boundary. No HTTP or publication methods.",
+  "unverified": [
+    "G_VIDEO, G_PRIVACY, real provider access and any processing."
+  ],
+  "next_action": "S07-07 — копії для наступних версій програми. S14-03 — окрема черга аналізу.",
+  "push_status": "pending_at_commit",
+  "base_sha": "9105f722ebebe852879e167c02fcefcf5eb15c87"
+}
