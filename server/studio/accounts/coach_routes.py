@@ -3,18 +3,18 @@
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, HTTPException, Query, Request
+from fastapi import APIRouter, Header, HTTPException, Query, Request
 from fastapi.encoders import jsonable_encoder
 from sqlalchemy.exc import SQLAlchemyError
 from starlette.responses import JSONResponse
 
 from studio.accounts import coach_access
-from studio.accounts.service import RevisionConflict
 from studio.auth.db_work import run_db
 from studio.auth.dependencies import authenticated_actor
 from studio.auth.oauth_routes import HEADERS
 from studio.db import UnsafeWebRole
 from studio.planning import assignments
+from studio.shared.idempotency import IdempotencyMismatch
 
 router = APIRouter(prefix="/api/coach/clients")
 
@@ -43,7 +43,10 @@ async def client_detail(request: Request, id: UUID) -> JSONResponse:
 
 @router.post("/{id}/assignments", status_code=201)
 async def assign_primary(
-    request: Request, id: UUID, body: assignments.AssignPrimary
+    request: Request,
+    id: UUID,
+    body: assignments.AssignPrimary | assignments.CalendarRequest,
+    idempotency_key: Annotated[str | None, Header(pattern=r"^[!-~]{1,128}$")] = None,
 ) -> JSONResponse:
     actor, transaction = await authenticated_actor(request, mutating=True)
     settings = request.app.state.settings
@@ -56,8 +59,19 @@ async def assign_primary(
         if enabled
     )
     try:
+        if isinstance(body, assignments.CalendarRequest):
+            if len(request.headers.getlist("idempotency-key")) > 1:
+                raise HTTPException(422)
+            result = await run_db(
+                assignments.calendar, transaction, actor, id, body, ready=ready, key=idempotency_key
+            )
+            return JSONResponse(
+                result, headers=HEADERS, status_code=200 if body.action == "preview" else 201
+            )
         result = await run_db(assignments.assign_primary, transaction, actor, id, body, ready=ready)
-    except RevisionConflict as conflict:
+    except IdempotencyMismatch:
+        raise HTTPException(409) from None
+    except assignments.AssignmentConflict as conflict:
         return JSONResponse({"current": conflict.current}, status_code=409, headers=HEADERS)
     except assignments.InvalidStart:
         raise HTTPException(422) from None

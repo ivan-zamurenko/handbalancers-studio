@@ -3080,7 +3080,7 @@
       "module": "planning",
       "kind": "e2e",
       "depends_on": [
-        "S08-04"
+        "S08-04a"
       ],
       "gates": [],
       "files": [
@@ -9526,6 +9526,68 @@
       "card": "roadmap/tasks/S05-11_programme_routes.md",
       "read": [
         "docs/decisions.md"
+      ]
+    },
+    {
+      "id": "S08-04a",
+      "stage": "08",
+      "slug": "coach_calendar",
+      "order": 62.5,
+      "title": "Попередній перегляд і запис календаря тренером",
+      "goal": "Зберегти вибір тренера та розклад клієнта однією командою з перевіркою джерела й доступу.",
+      "module": "planning",
+      "kind": "integration",
+      "depends_on": [
+        "S08-04"
+      ],
+      "gates": [],
+      "files": [
+        "roadmap/tasks/S08-04a_coach_calendar.md",
+        "roadmap/tasks/S08-05_coach_assignment_ui.md",
+        "roadmap/tasks.json",
+        "roadmap/stages/S08.md",
+        "docs/contracts.md",
+        "server/studio/planning/assignments.py",
+        "server/studio/accounts/coach_routes.py",
+        "server/alembic/versions/0038_coach_calendar.py",
+        "server/tests/integration/planning/test_coach_calendar.py",
+        "server/tests/integration/database/test_migration_baseline.py",
+        "server/tests/integration/onboarding/test_entitlement_projection.py"
+      ],
+      "test_file": "server/tests/integration/planning/test_coach_calendar.py",
+      "test_cases": [
+        {
+          "name": "preview_before_confirmation",
+          "expected": "Уповноважений тренер отримує точні дати, номер версії і перелік змін без запису у графік."
+        },
+        {
+          "name": "calendar_commit",
+          "expected": "Підтвердження атомарно створює призначення, тижні й заняття за вибраними днями без вигаданого часу."
+        },
+        {
+          "name": "replace_future_only",
+          "expected": "Заміна скасовує тільки заплановані заняття попередньої основної програми від дати заміни. Минулі, розпочаті, завершені й додаткові лишаються."
+        },
+        {
+          "name": "stale_and_replay",
+          "expected": "Зміна контексту, повтор і паралельне підтвердження не створюють дублікатів."
+        },
+        {
+          "name": "closed_access",
+          "expected": "Чужий клієнт, втрата доступу, неоплачений тариф, відсутній графік чи приватна програма не дають записати зміни."
+        }
+      ],
+      "api": "Розширення чинного POST /api/coach/clients/{id}/assignments, без нового публічного маршруту.",
+      "db": "0038 — вузька операція з повноваженнями тренера, без нових таблиць.",
+      "notes": "Потрібно для S08-05. Сервіси S08-03 і S08-04 працюють від імені клієнта. Підміняти його особу не можна.",
+      "command": "uv run pytest server/tests/integration/planning/test_coach_calendar.py -q",
+      "commit": "feat(planning): [S08-04a] coach calendar",
+      "status": "todo",
+      "migration_id": "0038",
+      "card": "roadmap/tasks/S08-04a_coach_calendar.md",
+      "read": [
+        "docs/contracts.md",
+        "docs/database-invariants.md"
       ]
     }
   ]

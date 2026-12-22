@@ -1,9 +1,10 @@
 """An explicit coach action pins a published catalogue version in the member's plan."""
 
-from datetime import date, datetime
+from datetime import UTC, date, datetime, timedelta
+from typing import Annotated, Literal, Self
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 from sqlalchemy import (
     Date,
     DateTime,
@@ -17,16 +18,17 @@ from sqlalchemy import (
     text,
 )
 from sqlalchemy.dialects.postgresql import JSONB
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, Session, mapped_column
 
 from studio.accounts.coach_access import require_client
 from studio.accounts.models import User
-from studio.accounts.service import RevisionConflict, WebTransaction
+from studio.accounts.service import WebTransaction
 from studio.db import Base
 from studio.planning.models import TrainingPlan
 from studio.programs.models import ProgramVersion
 from studio.shared.authorization import AccessDenied, ResourceHidden
 from studio.shared.context import Actor
+from studio.shared.idempotency import Receipt, execute_once
 
 
 class Assignment(Base):
@@ -83,13 +85,10 @@ class Assignment(Base):
     row_version: Mapped[int] = mapped_column(Integer, server_default=text("1"))
 
 
-class AssignPrimary(BaseModel):
+class AssignmentDates(BaseModel):
     model_config = ConfigDict(extra="forbid", hide_input_in_errors=True)
     program_version_id: UUID
     starts_on: date
-    training_plan_id: UUID | None = None
-    expected_revision: int = Field(strict=True, ge=0, le=2147483646)
-    replaces_assignment_id: UUID | None = None
 
     @field_validator("starts_on", mode="before")
     @classmethod
@@ -103,8 +102,47 @@ class AssignPrimary(BaseModel):
         return date.fromisoformat(value)
 
 
+class AssignPrimary(AssignmentDates):
+    training_plan_id: UUID | None = None
+    expected_revision: int = Field(strict=True, ge=0, le=2147483646)
+    replaces_assignment_id: UUID | None = None
+
+
+class CalendarRequest(AssignmentDates):
+    action: Literal["preview", "confirm"]
+    weekdays: list[Annotated[int, Field(strict=True, ge=1, le=7)]] | None = Field(
+        default=None, min_length=1, max_length=3
+    )
+    preview_token: str | None = Field(default=None, pattern=r"^[0-9]{10}:[0-9a-f]{64}$")
+
+    @model_validator(mode="after")
+    def check_confirmation(self) -> Self:
+        if (self.action == "confirm") != (self.preview_token is not None):
+            raise ValueError("Confirm a preview exactly as displayed")
+        if self.weekdays and len(set(self.weekdays)) != len(self.weekdays):
+            raise ValueError("Choose distinct days")
+        return self
+
+
+class AssignmentConflict(Exception):
+    def __init__(self, current: dict) -> None:
+        self.current = current
+
+
 class InvalidStart(Exception):
     pass
+
+
+def _checked(result: dict | None) -> dict:
+    if result is None:
+        raise ResourceHidden
+    if result.get("error") == "denied":
+        raise AccessDenied
+    if result.get("error") == "date":
+        raise InvalidStart
+    if "error" in result:
+        raise AssignmentConflict(result.get("current", {}))
+    return result
 
 
 def assign_primary(
@@ -132,12 +170,58 @@ def assign_primary(
                 "previous": data.replaces_assignment_id,
             },
         )
-        if result is None:
-            raise ResourceHidden
-        if result.get("error") == "denied":
+        return _checked(result)
+
+
+def calendar(
+    transaction: WebTransaction,
+    actor: Actor,
+    member_id: UUID,
+    data: CalendarRequest,
+    *,
+    ready: frozenset[str],
+    key: str | None,
+) -> dict:
+    def run(session: Session, token: str | None) -> dict:
+        return _checked(
+            session.scalar(
+                text(
+                    "SELECT studio.coach_calendar(:member,:version,:day,CAST(:days AS smallint[]),:token)"
+                ),
+                {
+                    "member": member_id,
+                    "version": data.program_version_id,
+                    "day": data.starts_on,
+                    "days": data.weekdays,
+                    "token": token,
+                },
+            )
+        )
+
+    def authorize(session: Session) -> None:
+        # A receipt is never an access grant, even for the same coach.
+        run(session, "authorize")
+
+    def write(session: Session) -> Receipt:
+        result = run(session, data.preview_token)
+        return Receipt(UUID(result["id"]), 201)
+
+    with transaction(actor) as session:
+        require_client(session, actor, member_id)
+        if not {"training_write", "weekly_human_review"}.issubset(ready):
             raise AccessDenied
-        if result.get("error") == "date":
+        if data.action == "preview":
+            return run(session, None)
+        if key is None:
             raise InvalidStart
-    if "error" in result:
-        raise RevisionConflict(result["current"])
-    return result
+        receipt = execute_once(
+            session,
+            actor,
+            operation="coach.calendar",
+            key=key,
+            payload={"member_id": str(member_id), **data.model_dump(mode="json")},
+            authorize=authorize,
+            effect=write,
+            expires_at=datetime.now(UTC) + timedelta(days=1),
+        )
+        return {"id": str(receipt.resource_id)}

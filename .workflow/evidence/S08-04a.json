@@ -1,0 +1,39 @@
+{
+  "task_id": "S08-04a",
+  "status": "done",
+  "changed_paths": [
+    "roadmap/tasks/S08-04a_coach_calendar.md",
+    "roadmap/tasks/S08-05_coach_assignment_ui.md",
+    "roadmap/tasks.json",
+    "roadmap/stages/S08.md",
+    "docs/contracts.md",
+    "server/studio/planning/assignments.py",
+    "server/studio/accounts/coach_routes.py",
+    "server/alembic/versions/0038_coach_calendar.py",
+    "server/tests/integration/planning/test_coach_calendar.py",
+    "server/tests/integration/database/test_migration_baseline.py",
+    "server/tests/integration/onboarding/test_entitlement_projection.py"
+  ],
+  "scope": "Тренер може побачити й підтвердити календар опублікованої версії. Зберігаємо тижні від неділі та змінюємо тільки заплановані основні заняття від дати заміни. Чинні доступ та оплату перевіряємо в кожній команді. Локальні dev і test оновлені до 0038.",
+  "red": {
+    "command": "DOCKER_HOST=unix://$HOME/.colima/studio-s01/docker.sock DOCKER_CONTEXT=default .venv/bin/python -m tools.local_stack test .venv/bin/python -m pytest --import-mode=importlib -q --tb=short server/tests/integration/planning/test_coach_calendar.py -x",
+    "exit_code": 1,
+    "result": "test_preview_before_confirmation відхилено 422 замість 200. Додатковий RED під час review — інша назва, пропущене скасування, невиявлений перетин тижнів."
+  },
+  "green": {
+    "command": "DOCKER_HOST=unix://$HOME/.colima/studio-s01/docker.sock DOCKER_CONTEXT=default .venv/bin/python -m tools.local_stack test .venv/bin/python -m pytest --import-mode=importlib -q --tb=short server/tests/integration/planning server/tests/integration/database/test_migration_baseline.py server/tests/integration/onboarding/test_entitlement_projection.py server/tests/integration/onboarding/test_coach_access.py server/tests/security/accounts/test_coach_bootstrap.py",
+    "exit_code": 0,
+    "result": "156 passed. З них 13 перевірок календаря зі справжніми транзакціями, паралельними командами, доступом, зміною зони та відкотом. Новий сервісний виняток дозволяє передати 409 через контекст транзакції, на відміну від frozen RevisionConflict."
+  },
+  "regressions": [
+    "Оновлено точне значення head 0037 → 0038 у двох перевірках після додавання 0038. Нова міграція без нових таблиць. Єдиний head, ізоляцію ролей і поточну схему перевірено через tools.check_migrations --heads-only та tools.local_runtime verify test/dev після migrate.",
+    "Ruff check, mypy server/studio (102 файли), diff --check, roadmap validate пройшли. Формат перевірено на 4 файлах реалізації та тестів. Окремий format --check ще показує давні відхилення в двох великих тестах, де змінено тільки номер head. Не переформатовували сторонні рядки."
+  ],
+  "review": "За незалежним переглядом перевірено й виправлено назву зі знімка публікації, повторні заміни зі зміною дати на ранішу, межі сусідніх періодів UTC. Час перевіряється повторно після блокування занять.",
+  "unverified": [
+    "Окремого тесту з очікуванням до закінчення терміну перегляду немає. Навантаження не оцінюється. Поза production і зовнішніми підписками."
+  ],
+  "next_action": "S08-05 — форма тренера для перегляду та підтвердження календаря.",
+  "push_status": "pending_at_commit",
+  "base_sha": "7b3f9ff10dd9b4aea687423ac9aa7efc249a7d29"
+}
