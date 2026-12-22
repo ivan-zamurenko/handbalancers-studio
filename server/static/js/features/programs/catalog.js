@@ -8,6 +8,8 @@ const notice = get('.library-notice');
 const more = get('[data-more]');
 const retry = get('[data-retry]');
 const plans = get('[data-plans]');
+const newProgram = get('[data-new-program]');
+let copying=false;
 const search = get('input[type=search]');
 const locale = () => document.documentElement.lang === 'en' ? 'en' : 'uk';
 const tr = (uk,en) => locale()==='en' ? en : uk;
@@ -31,6 +33,7 @@ function message(pair=null,action=null){
 function failure(error,again){
   if(error.status===401 || error.status===402 || error.status===403){
     ++listRequest; ++treeRequest;
+    newProgram.hidden=true;
     items=[]; next=active=detail=null;
     renderList(); renderTree();
     if(error.status===401){ location.replace('/login?lang='+locale()); return; }
@@ -86,6 +89,29 @@ function showExercise(container,x){
     demo.href=x.demo.url;demo.rel='noopener noreferrer';demo.target='_blank';
   }
 }
+const editorPath=id=>'/programs/'+encodeURIComponent(id)+'/edit?lang='+locale();
+
+async function cloneProgram(source,button){
+  if(copying)return;
+  copying=true;
+  button.disabled=true;
+  try{
+    const session=await requestApi('/api/session');
+    if(!session.authenticated){location.replace('/login?lang='+locale());return;}
+    if(detail!==source)return;
+    const draft=await requestApi('/api/program-versions/'+encodeURIComponent(source.version_id)+'/clone',{
+      method:'POST',csrfToken:session.csrf_token,body:{mode:source.mine?'new_revision':'private_derivative'}
+    });
+    if(detail===source)location.assign(editorPath(draft.id));
+  }catch(error){
+    if(detail!==source)return;
+    if(error.status===409)message(['Вже є чернетка. Відкрийте «Мої програми».','A draft already exists. Open My programmes.']);
+    else if(error.status===404||error.status===422)message(['Цю версію вже не можна скопіювати.','This version can no longer be copied.']);
+    else if([401,402,403].includes(error.status))failure(error);
+    else message(['Перевірте «Мої програми», перш ніж повторювати копіювання.','Check My programmes before making another copy.']);
+  }finally{copying=false;button.disabled=false;}
+}
+
 function renderTree(preserve=false){
   const open=preserve?[...tree.querySelectorAll('details')].map(entry=>entry.open):[];
   tree.replaceChildren();
@@ -94,6 +120,14 @@ function renderTree(preserve=false){
   if(!detail){add(tree,'p',tr('Завантажуємо заняття…','Loading sessions…'));return;}
   add(tree,'h2',detail.title);
   add(tree,'p',summary(detail)+' · '+tr('Версія ','Version ')+detail.version_number);
+  if(detail.publication_state==='draft' && detail.mine){
+    const link=add(tree,'a',tr('Редагувати чернетку','Edit draft'));
+    link.dataset.edit='';link.href=editorPath(detail.id);link.className='btn';
+  } else if(detail.publication_state==='published' && (detail.mine || detail.kind==='regular')){
+    const button=add(tree,'button',detail.mine?tr('Нова версія','New version'):tr('Створити власну копію','Make a private copy'));
+    button.dataset.clone='';
+    button.onclick=()=>cloneProgram(detail,button);
+  }
   if(!detail.workouts.length)add(tree,'p',tr('У чернетці ще немає занять.','This draft has no sessions yet.'));
   let week=null;
   detail.workouts.forEach((w,index)=>{
@@ -149,6 +183,7 @@ async function load(append=false){
   try{
     const data=await requestApi('/api/'+(own?'me':'catalog')+'/programs?'+params);
     if(current!==listRequest)return;
+    newProgram.hidden=false;
     const start=items.length;
     items.push(...data.items);next=data.next;
     renderList();message();

@@ -27,6 +27,7 @@ for(const width of [390,1440])for(const theme of ['light','dark'])test(`cabinet 
  await expect(page.locator('[data-member-nav]')).not.toContainText(/Напрями|Методика|Тарифи|Сьогодні/);
  await expect(page.locator('[data-member-nav] a[aria-current=page]')).toHaveAttribute('href','/dashboard?lang=uk');
  await expect(page.locator('[data-today-empty]')).toBeVisible();
+ await expect(page.locator('[data-today-empty] a.btn')).toHaveAttribute('href','/programs?lang=uk');
  await expect(page.locator('[data-empty-metric]')).toHaveCount(4);
  for(const metric of await page.locator('[data-empty-metric]').all())await expect(metric).toHaveText('—');
  await expect(page.locator('[data-heatmap-empty]')).toBeVisible();

@@ -1,0 +1,39 @@
+{% extends "shared/base.html" %}
+{% block title %}{{ copy('Конструктор','Programme builder') }} · Handbalancer’s Studio{% endblock %}
+{% block head %}
+<link rel="stylesheet" href="/static/css/exercise-editor.css">
+<link rel="stylesheet" href="/static/css/program-builder.css">
+{% endblock %}
+{% block content %}
+<header class="editor-bar">
+  <div class="editor-width">
+    <a class="editor-mark" href="/dashboard?lang={{ language }}" aria-label="Handbalancer’s Studio">h<span>.</span></a>
+    <a class="studio-link" href="/programs?lang={{ language }}">{{ copy('Програми','Programmes') }}</a>
+    <span class="editor-crumb">{{ copy('Конструктор','Programme builder') }}</span>
+    <nav class="locale-nav" aria-label="{{ copy('Мова','Language') }}">
+      {% for code,label in [('uk','UA'),('en','EN')] %}
+      <a href="{{ page_path }}?lang={{ code }}" lang="{{ code }}"{% if code == language %} aria-current="page"{% endif %}>{{ label }}</a>
+      {% endfor %}
+    </nav>
+    <button class="editor-theme" type="button" aria-label="{{ copy('Змінити тему','Change theme') }}" data-theme-control disabled>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 0 0 17z" fill="currentColor"/></svg>
+    </button>
+  </div>
+</header>
+<main class="editor-width builder" data-builder="{{ request.path_params.get('id', '') }}">
+  <header class="builder-heading">
+    <div>
+      <p class="editor-label">{{ copy('Конструктор програм','Programme builder') }}</p>
+      <h1 tabindex="-1">{{ copy('Нова програма','New programme') }}</h1>
+    </div>
+    <div class="build-actions" data-actions></div>
+  </header>
+  <div class="build-status" role="status" tabindex="-1" data-status>{{ copy('Завантажуємо…','Loading…') }}</div>
+  <div class="build-layout">
+    <section data-outline aria-label="{{ copy('Структура програми','Programme outline') }}"></section>
+    <aside data-panel class="panel" aria-labelledby="panel-title" hidden></aside>
+  </div>
+  <noscript>{{ copy('Для створення програми потрібен JavaScript.','Enable JavaScript to build a programme.') }}</noscript>
+</main>
+{% endblock %}
+{% block scripts %}<script type="module" src="/static/js/features/programs/builder.js"></script>{% endblock %}

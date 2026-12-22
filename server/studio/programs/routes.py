@@ -160,3 +160,10 @@ page_router = APIRouter(include_in_schema=False)
 async def programs_page(request: Request) -> HTMLResponse:
     await authenticated_actor(request, mutating=False)
     return render(request, "member/programs.html", signed_in=True)
+
+
+@page_router.get("/programs/new")
+@page_router.get("/programs/{id:uuid}/edit")
+async def program_builder_page(request: Request) -> HTMLResponse:
+    await authenticated_actor(request, mutating=False)
+    return render(request, "shared/program_builder.html", signed_in=True)

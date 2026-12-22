@@ -1,0 +1,44 @@
+{
+  "task_id": "S07-09",
+  "status": "done",
+  "changed_paths": [
+    "server/templates/shared/program_builder.html",
+    "server/static/js/features/programs/builder.js",
+    "server/static/css/program-builder.css",
+    "tests/e2e/s07-09-builder-ui.spec.js",
+    "server/studio/programs/routes.py",
+    "server/templates/member/dashboard.html",
+    "server/templates/member/programs.html",
+    "server/static/js/features/programs/catalog.js",
+    "server/static/css/programs.css",
+    "tests/fixtures/render_programs.py",
+    "tests/e2e/s07-08-catalog.spec.js",
+    "server/tests/contracts/programs/test_program_catalog.py",
+    "tests/e2e/member-cabinet.spec.js",
+    "server/tests/integration/programs/test_program_catalog_access.py",
+    "server/studio/programs/queries.py"
+  ],
+  "scope": "Спільний конструктор для учасника й тренера. Перехід з кабінету, копіювання програм і нові версії, блоки, вправи, підказки та цілі, перевірка й публікація. У читанні дерева додано available для закріпленої вправи. Нового API та міграцій немає. Чернетка завантажується із БД після кожної зміни. Вхід і права запису перевіряє сервер.",
+  "red": {
+    "command": "playwright test tests/e2e/s07-09-builder-ui.spec.js -x; pytest server/tests/contracts/programs/test_program_catalog.py; playwright test tests/e2e/s07-09-builder-ui.spec.js -g 'discard is explicit|unavailable exercise|search resets'; pytest server/tests/integration/programs/test_program_catalog_access.py -k draft_review",
+    "exit_code": 1,
+    "result": "Немає шаблону конструктора. Два 404 замість захищених сторінок, два переходи не працювали. Додатковий RED під час review — discard, archived version і search locale. PostgreSQL KeyError available."
+  },
+  "green": {
+    "command": "DOCKER_HOST=unix://$HOME/.colima/studio-s01/docker.sock DOCKER_CONTEXT=default .venv/bin/python -m tools.local_stack test .venv/bin/python -m pytest --import-mode=importlib -q --tb=short server/tests/integration/programs server/tests/contracts/programs && playwright test tests/e2e/s07-09-builder-ui.spec.js tests/e2e/member-cabinet.spec.js tests/e2e/s07-08-catalog.spec.js",
+    "exit_code": 0,
+    "result": "63 реальні інтеграційні та контрактні перевірки авторизації й даних. 25 Playwright із тестовими даними. Додатково один успішний локальний сценарій Chromium → FastAPI TestClient → PostgreSQL від каталогу до фіксації приватної версії."
+  },
+  "regressions": [
+    "Окремий локальний прогін .local-tools/test_program_browser.py з тимчасовим тестовим обліковим записом і тестовим провайдером входу. Усі операції через справжні HTTP-обробники й роль studio_web. Перевірено перезавантаження чернетки, публікацію і збережені повторення та 30000 мс відпочинку.",
+    "Оглянуто Chromium 1440/390/320 UA/EN light/dark. Кабінет і мобільне меню, каталог закритий та відкритий, порожній і помилки, створення для обох ролей, порожня та заповнена чернетка, заняття, блок, вправа, підходи, перевірка, конфлікт, відкидання, закритий доступ. Окремо desktop перевірка й успіх публікації з БД. Знімки у private-evidence/s05. Перевірено клавіатуру, відсутність overflow, збереження тексту.",
+    "Ruff check, format --check, mypy server/studio 96 файлів. Змінено формат відповідей тестового сервера відповідно до programs/service.py. У fixture звузили маршрут до /api від кореня, бо він перехоплював GET /static/js/api/client.js як запис і вимагав CSRF для JavaScript. Перевірку CSRF для команд збережено."
+  ],
+  "review": "Після незалежного перегляду виправлено безумовну втрату введення при 402 та скасуванні, застарілу пагінацію при зміні мови/пошуку, відсутність ознаки архівованої вправи в перевірці перед публікацією.",
+  "unverified": [
+    "Архівовану вправу у чернетці видно як недоступну. Для її заміни чи вилучення необхідна окрема серверна команда. Зовнішня авторизація, реальні підписки та продакшн не перевірялися."
+  ],
+  "next_action": "S08-01 — один поточний план на учасника.",
+  "push_status": "pending_at_commit",
+  "base_sha": "c982910c70da5ca5a7b521d4455d3972703ded7d"
+}

@@ -74,3 +74,23 @@ test('subscription link leads to the member page',async({page})=>{
   await expect(page.locator('[data-plans]')).toBeVisible();
   await expect(page.locator('[data-plans]')).toHaveAttribute('href','/subscription?lang=uk',{timeout:1500});
 });
+
+test('only active access offers a private copy and draft editor',async({page})=>{
+  const state=await open(page);
+  await expect(page.locator('[data-new-program]')).toHaveAttribute('href','/programs/new?lang=uk');
+  await page.route('**/api/session',r=>r.fulfill({json:{authenticated:true,csrf_token:'token'}}));
+  await page.route('**/api/program-versions/version-0/clone',r=>{
+    expect(r.request().headers()['x-csrf-token']).toBe('token');
+    expect(r.request().postDataJSON()).toEqual({mode:'private_derivative'});
+    return r.fulfill({status:402,json:{}});
+  });
+  await page.locator('[data-clone]').click({timeout:2400});
+  await expect(page.locator('[data-plans]')).toBeVisible();
+  await expect(page.locator('[data-new-program]')).toBeHidden();
+  state.items[0].mine=true;
+  state.items[0].publication_state='draft';
+  await page.route('**/api/me/programs*',r=>r.fulfill({json:{items:[state.items[0]],next:null}}));
+  await page.locator('[data-mine]').click();
+  await expect(page.locator('[data-edit]')).toHaveAttribute('href','/programs/program-0/edit?lang=uk');
+  await expect(page.locator('[data-clone]')).toHaveCount(0);
+});

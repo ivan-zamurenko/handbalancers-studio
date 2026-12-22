@@ -78,3 +78,13 @@ html[data-theme="dark"] .library-intro { color:#f6f7ed; background:linear-gradie
   .program-tree summary { font-size:15px; gap:8px; }
   .session-block { padding:14px; }
 }
+.library-tools { flex-wrap:wrap; }
+.library-tools [data-new-program] { order:1; }
+.program-tree > [data-edit], .program-tree > [data-clone] { margin:14px 0 2px; color:var(--green); }
+@media(max-width:940px) {
+  .library-tools form { order:2; width:100%; }
+  .library-tools { gap:12px; }
+}
+@media(max-width:640px) {
+  .library-tools [data-new-program] { order:0; width:100%; }
+}

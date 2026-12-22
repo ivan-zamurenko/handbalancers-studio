@@ -1,4 +1,4 @@
-"""Render only the actual program catalogue template for offline UI interaction tests."""
+"""Render only the actual program catalogue and builder templates for offline UI interaction tests."""
 
 import sys
 
@@ -7,15 +7,22 @@ from studio.main import create_app
 from studio.public.routes import render
 
 app = create_app({"app_env": "test"})
+builder = sys.argv[2:3] == ["builder"]
+program_id = sys.argv[3] if builder and len(sys.argv) > 3 else ""
+path = "/programs"
+if builder:
+    path += f"/{program_id}/edit" if program_id else "/new"
+
 request = Request(
     {
         "type": "http",
         "method": "GET",
         "app": app,
-        "path": "/programs",
+        "path": path,
         "headers": [],
-        "path_params": {},
+        "path_params": {"id": program_id},
         "query_string": f"lang={sys.argv[1]}".encode(),
     }
 )
-print(render(request, "member/programs.html", signed_in=True).body.decode())
+template = "shared/program_builder.html" if builder else "member/programs.html"
+print(render(request, template, signed_in=True).body.decode())

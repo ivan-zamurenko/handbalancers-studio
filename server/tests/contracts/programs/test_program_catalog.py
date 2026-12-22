@@ -14,6 +14,8 @@ from studio.main import create_app
         "/api/me/programs",
         f"/api/program-versions/{uuid4()}/tree",
         "/programs",
+        "/programs/new",
+        f"/programs/{uuid4()}/edit",
     ],
 )
 def test_authorized_read_only(path):

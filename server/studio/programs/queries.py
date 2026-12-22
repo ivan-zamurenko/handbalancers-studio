@@ -48,7 +48,10 @@ def tree(transaction: WebTransaction, actor: Actor, version_id: UUID) -> dict:
         _access(session, actor)
         rows = session.execute(
             text("""
-SELECT to_jsonb(v) AS metadata, r.*
+SELECT to_jsonb(v) AS metadata, r.*,
+       EXISTS (SELECT FROM studio.published_catalog c
+               WHERE c.version_id=r.exercise_version_id AND c.exercise_id=r.exercise_id)
+           AS available
 FROM studio.available_program_versions v
 LEFT JOIN studio.available_program_rows r ON r.version_id=v.version_id
 WHERE v.version_id=:version
@@ -95,6 +98,7 @@ ORDER BY r.week_number,r.workout_position,r.block_position,r.exercise_position
                 "side_mode": row["side_mode"],
                 "notes_snapshot": row["notes_snapshot"],
                 "tracking_kind": row["tracking_kind"],
+                "available": row["available"],
                 "demo": example(row["approved_demo"]),
                 "translations": {tr["locale"]: tr for tr in row["translations_snapshot"]},
                 "targets": row["targets"],

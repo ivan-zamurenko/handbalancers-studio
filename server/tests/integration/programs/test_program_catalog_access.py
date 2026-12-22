@@ -127,6 +127,12 @@ def test_paging_and_exact_release(coach):
     assert [i["id"] for i in first["items"] + second["items"]] == sorted(t["id"] for t in trees)
     assert client.get(MINE, params={"limit": 101}).status_code == 422
     assert client.get("/programs").status_code == 200
+    for program, path in [("", "new"), (trees[0]["id"], f"{trees[0]['id']}/edit")]:
+        result = client.get("/programs/" + path)
+        assert result.status_code == 200
+        assert result.headers["cache-control"] == "no-store"
+        assert f'data-builder="{program}"' in result.text
+        assert "Library " not in result.text
 
 
 def test_one_database_row_per_prescription(coach):
@@ -145,3 +151,20 @@ def test_one_database_row_per_prescription(coach):
     response = client.get(url(draft))
     saved = response.json()["workouts"][0]["blocks"][0]["exercises"][0]["targets"]
     assert [t["set_number"] for t in saved] == list(range(1, 51))
+
+
+def test_draft_review_reports_archived_version_without_changing_snapshot(coach):
+    client, db, _, _ = coach
+    draft = copies.clone(client, copies.source(client, "catalog")).json()
+
+    def item():
+        return client.get(url(draft)).json()["workouts"][0]["blocks"][0]["exercises"][0]
+
+    before = item()
+    assert before["available"] is True
+    with db.begin() as writer:
+        writer.execute(
+            text("UPDATE studio.exercises SET archived_at=now() WHERE id=:id"),
+            {"id": before["exercise_id"]},
+        )
+    assert item() == {**before, "available": False}
