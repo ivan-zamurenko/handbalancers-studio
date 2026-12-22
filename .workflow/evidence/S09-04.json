@@ -1,0 +1,38 @@
+{
+  "task_id": "S09-04",
+  "status": "done",
+  "scope": "Атомарне завершення і версійний звіт із фактичними результатами. Замість зайнятої 0027 міграція 0042. Підключення до training/routes.py, реєстру моделей у server/alembic/env.py і tools/check_migrations.py, перевірки ізоляції та двох точних очікувань версії head у test_migration_baseline і test_entitlement_projection. За тривалого розриву клієнт отримує time_confirmation_required і звіряє час через S09-03 перед повторним завершенням. Підтвердження partial прив’язане до актуальної data_revision. Причина необов'язкова.",
+  "changed_paths": [
+    "server/studio/training/complete.py",
+    "server/studio/training/reports.py",
+    "server/studio/training/routes.py",
+    "server/alembic/versions/0042_training_reports.py",
+    "server/tests/integration/training/test_complete_session.py",
+    "server/alembic/env.py",
+    "tools/check_migrations.py",
+    "server/tests/integration/database/test_migration_baseline.py",
+    "server/tests/integration/onboarding/test_entitlement_projection.py"
+  ],
+  "red": {
+    "command": "tools.local_stack test pytest --import-mode=importlib -q server/tests/integration/training/test_complete_session.py -x",
+    "exit_code": 1,
+    "result": "test_repeat_complete_one_effect отримав 404 замість 200 на завершенні розпочатого заняття із записаним нулем."
+  },
+  "green": {
+    "command": "tools.local_stack test pytest --import-mode=importlib -q server/tests/integration/training/test_complete_session.py",
+    "exit_code": 0,
+    "result": "11 passed. Одна транзакція на звіт і зміну статусів. Повторний запит з тим самим або новим ключем, конкурентні завершення і зміна результату, застаріла data_revision, відкат після помилки вставки, пауза, контроль часу, оплата та захист історії. Підтверджений нуль, праворуч і ліворуч, пропуск, відсутній і додатковий підходи обліковуються окремо."
+  },
+  "review": "Незалежна перевірка не виявила відтворюваного дефекту за критеріями S09-04. Якщо сервер повертає time_confirmation_required, треба викликати reconcile-time з choice=check, показати тривалість і після вибору повторити завершення з новою data_revision.",
+  "regressions": [
+    "Міграція 0042 і tools.local_runtime verify DEV і TEST. 8 тестів інструментів міграцій, Ruff, mypy (112 файлів), один head.",
+    "207 passed у server/tests/integration/training, planning, database/test_migration_baseline.py та onboarding/test_entitlement_projection.py. Серед них чиста БД й повторний upgrade. Одне попередження Starlette TestClient про httpx.",
+    "Окремий Chromium → requestApi → FastAPI TestClient → PostgreSQL із синтетичним обліковим записом і серверною ознакою. Старт і запис 0 із повтором, конфлікт застарілої правки, пауза, подвійне продовження, звірка часу, подвійне завершення, перезавантаження. Одна завершена сесія, один звіт, календар без цієї майбутньої події, обидва відрізки закриті. 1 passed. Це API, кнопка старту в кабінеті ще вимкнена."
+  ],
+  "unverified": [
+    "Запуск у production, фактичний інтерфейс вправи, відновлення офлайн. Оцінювання техніки й надсилання відео поза цією карткою."
+  ],
+  "next_action": "S09-05 — зберегти факти покинутого заняття без зарахування до статистики завершених.",
+  "base_sha": "7f08bd454c41922cfef85a255c31c1c11bbbe5ec",
+  "push_status": "pending_at_commit"
+}

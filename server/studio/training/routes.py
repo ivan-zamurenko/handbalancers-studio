@@ -14,7 +14,7 @@ from studio.auth.dependencies import authenticated_actor
 from studio.auth.oauth_routes import HEADERS
 from studio.db import UnsafeWebRole
 from studio.shared.errors import error_response
-from studio.training import set_logs, start, timing
+from studio.training import complete, set_logs, start, timing
 
 router = APIRouter(prefix="/api")
 
@@ -74,6 +74,35 @@ async def resume(request: Request, id: UUID, body: ClockRequest) -> JSONResponse
 @router.post("/sessions/{id}/reconcile-time")
 async def reconcile(request: Request, id: UUID, body: ReconcileRequest) -> JSONResponse:
     return await _clock(request, id, body, body.choice)
+
+
+@router.post("/sessions/{id}/complete")
+async def finish_workout(
+    request: Request,
+    id: UUID,
+    body: complete.Completion,
+    idempotency_key: Annotated[str, Header(pattern=r"^[!-~]{1,128}$")],
+) -> JSONResponse:
+    actor, transaction = await authenticated_actor(request, mutating=True)
+    if len(request.headers.getlist("idempotency-key")) != 1:
+        raise HTTPException(422)
+    try:
+        result = await run_db(
+            complete.finish,
+            transaction,
+            actor,
+            id,
+            body,
+            idempotency_key,
+            enabled=request.app.state.settings.training_write_ready,
+        )
+    except complete.TimeConfirmationRequired:
+        return error_response(409, request.state.request_id, code="time_confirmation_required")
+    except complete.Conflict:
+        raise HTTPException(409) from None
+    except (SQLAlchemyError, UnsafeWebRole):
+        raise HTTPException(503) from None
+    return JSONResponse(jsonable_encoder(result), headers=HEADERS)
 
 
 @router.post("/scheduled-workouts/{id}/start", status_code=201)
