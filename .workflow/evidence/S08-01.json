@@ -1,0 +1,36 @@
+{
+  "task_id": "S08-01",
+  "status": "done",
+  "changed_paths": [
+    "server/studio/planning/models.py",
+    "server/studio/planning/plans.py",
+    "server/alembic/versions/0034_training_plans.py",
+    "server/tests/integration/planning/test_single_plan.py",
+    "server/alembic/env.py",
+    "tools/check_migrations.py",
+    "server/tests/integration/database/test_migration_baseline.py",
+    "server/tests/integration/onboarding/test_entitlement_projection.py"
+  ],
+  "scope": "Єдиний активний або призупинений особистий план. Міграція 0034, бо історичний номер 0020 вже зайнятий. Нові ORM та перевірка ізоляції, актуалізовано дві перевірки номера head. Беремо режим із серверних прав та стану готовності, підтверджуємо під блокуванням. Нових HTTP дій немає.",
+  "red": {
+    "command": "DOCKER_HOST=unix://$HOME/.colima/studio-s01/docker.sock DOCKER_CONTEXT=default .venv/bin/python -m tools.local_stack test .venv/bin/python -m pytest --import-mode=importlib -q --tb=short server/tests/integration/planning/test_single_plan.py -x",
+    "exit_code": 1,
+    "result": "test_concurrent_create_one_plan — відсутня studio.training_plans."
+  },
+  "green": {
+    "command": "DOCKER_HOST=unix://$HOME/.colima/studio-s01/docker.sock DOCKER_CONTEXT=default .venv/bin/python -m tools.local_stack test .venv/bin/python -m pytest --import-mode=importlib -q --tb=short server/tests/integration/planning server/tests/integration/billing/test_tier_transitions.py server/tests/integration/database/test_auth_storage.py::test_model_matches_head server/tests/integration/database/test_migration_baseline.py server/tests/integration/onboarding/test_entitlement_projection.py",
+    "exit_code": 0,
+    "result": "10 вузьких, 120 у перевірці залежностей. Порожній план, паралельне створення, пауза, архів, скасування підписки під час очікування блокування, відмова чужому користувачеві, обмеження ролі, зміна режиму, відкат."
+  },
+  "regressions": [
+    "Ruff і mypy 98 файлів, Alembic один head 0034. Оновлено й перевірено локальні test і dev із різними обліковими записами служб, ORM та ізоляцією.",
+    "У тесті спочатку рахували всі плани спільної БД модуля. Виправлено фільтр перевірки і зміни відповідно до вимоги один план на власника. Надалі PostgreSQL відмовила у FK тимчасової таблиці на постійну. Та сама перевірка FK тепер у звичайній таблиці в тестовій транзакції з rollback."
+  ],
+  "review": "Незалежна перевірка підтвердила причину помилки FK. Додано конкуренцію з відкликанням прав саме під час блокування.",
+  "unverified": [
+    "Підготовлено серверну команду. Зовнішня підписка, запуск ШІ та робочий сервер не перевірені. Планування за правилами — наступні картки."
+  ],
+  "next_action": "S08-02 — призначення тренером опублікованої програми.",
+  "push_status": "pending_at_commit",
+  "base_sha": "82132c1f0b5da62914460a8279c908c1cc6188f6"
+}
