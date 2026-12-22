@@ -160,14 +160,11 @@ Safari, реальні телефони й системна екранна кл�
 всіх трьох перевірених ширинах. Висота touch-зони 48 px, видимий hint
 згортання прибраний; Escape/backdrop/focus/expiry/pause/recovery збережені.
 
-`assets/cinema-handstand.png` — згенерований Figma generate_image постер
-із попередньої [Focus03-пропозиції](../../../docs/design/focus-03.md),
-копія gitignored `private-evidence/focus-design-v3/exercise-poster.png`.
-Це content-only asset, не screenshot UI; кадр користувача не використано.
-Видиме «Демоілюстрація» й alt пояснюють походження. Фото показується лише
-для free handstand, решта вправ — попередні відповідні SVG. Повна фігура
-збережена без crop. Production-демонстрації потребують затвердженого
-тренером матеріалу; цей placeholder техніку не підтверджує.
+З 22.12.2026 для вільної стійки Focus використовує лише оригінальний
+[кадр Івана на блоках](https://www.instagram.com/p/Cbz6Ek9swDw/)
+з поясненнями (`assets/ivan-line.jpg`, другий кадр). Для решти вправ
+залишено схеми SVG. Це приклад лінії, остаточна відеодемонстрація ще
+потребує матеріалів тренера.
 
 ```sh
 PLAYWRIGHT_BROWSERS_PATH=.local-tools/playwright-browsers .local-tools/node-v24.21.0-darwin-arm64/bin/node tools/previews/training-flow/cinema-browser-check.mjs

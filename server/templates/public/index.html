@@ -13,7 +13,11 @@
     </div>
     <p class="public-status" data-public-status>{% if email_auth_enabled or 'google' in oauth_providers %}{{ copy('Студія в розробці. Уже можна створити акаунт і заповнити анкету. Тренування й оплата ще недоступні.', 'The studio is in development. You can create an account and fill in your profile. Training and payments are not available yet.') }}{% else %}{{ copy('Студія в розробці. Поки можна ознайомитися з напрямами й обрати пакет. Тренування й оплата ще недоступні.', 'The studio is in development. For now, explore the directions and choose a plan. Training and payments are not available yet.') }}{% endif %}</p>
   </div>
-  <img src="/static/images/studio-balance.jpg" width="1122" height="1402" fetchpriority="high" alt="">
+  <figure class="school-portrait">
+    <img src="/static/images/studio-balance.jpg?v=ivan-2" width="3024" height="4032" fetchpriority="high"
+         alt="{{ copy('Іван Замуренко тримає стійку на одній руці на тростині', 'Ivan Zamurenko balancing on one hand on a handstand cane') }}">
+    <figcaption>{{ copy('Іван Замуренко', 'Ivan Zamurenko') }} · {{ copy('Фото', 'Photo') }} @dariphoto</figcaption>
+  </figure>
 </section>
 <section class="sample wrap" id="practice-example" aria-labelledby="example-title">
   <div class="section-heading">

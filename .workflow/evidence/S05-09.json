@@ -1,0 +1,46 @@
+{
+  "task_id": "S05-09",
+  "status": "done",
+  "changed_paths": [
+    "server/static/images/studio-balance.jpg",
+    "server/static/images/ivan-coach.jpg",
+    "server/templates/public/index.html",
+    "server/templates/member/programs.html",
+    "server/static/css/school.css",
+    "server/static/css/programs.css",
+    "server/tests/contracts/test_owner_photos.py",
+    "docs/decisions.md",
+    "roadmap/tasks.json",
+    "roadmap/tasks/S05-09_owner_photos.md",
+    "tools/previews/training-flow/app.js",
+    "tools/previews/training-flow/assets/cinema-handstand.png",
+    "tools/previews/training-flow/assets/ivan-line.jpg",
+    "tools/previews/training-flow/README.md",
+    "tools/previews/training-flow/cinema-browser-check.mjs",
+    "tools/previews/training-flow/flow.css"
+  ],
+  "scope": "На прохання власника залишено лише фото Івана. Головна та каталог завантажують два локальні оригінали з підписом фотографа. У Focus й у вікні техніки використано кадр з розбору на блоках. Обидві офлайн-версії й пакет для перегляду оновлено окремо від Git.",
+  "red": {
+    "command": ".venv/bin/python -m pytest server/tests/contracts/test_owner_photos.py -q + node tools/previews/training-flow/cinema-browser-check.mjs",
+    "exit_code": 1,
+    "result": "3 failed. Старий кадр у static, старе посилання, згенерований постер у Focus. Окремий RED у вікні техніки — очікувався img, відображалася схема."
+  },
+  "green": {
+    "command": ".venv/bin/python -m pytest server/tests/contracts/test_owner_photos.py -q",
+    "exit_code": 0,
+    "result": "3 passed. Перевірено байтові контрольні суми, повні переліки посилань на знімки і підписи."
+  },
+  "regressions": [
+    "playwright test tests/e2e/s05-08-focused-public-journey.spec.js tests/e2e/s07-08-catalog.spec.js — 17 passed",
+    "node tools/previews/training-flow/cinema-browser-check.mjs — 12/12 комбінацій, перевірка обох показів оригіналу та дій заняття.",
+    "Візуально переглянуто 1440/390/320, UA/EN, обидві теми. Головна, мобільне меню, каталог із відкритим та закритим заняттям, порожній стан і помилки, вільна стійка, техніка, відпочинок. Приватні знімки в private-evidence/s05 та cinema-focus. Перевірено дві офлайн-версії без зовнішніх запитів та 19 файлів ZIP.",
+    "ruff check і format --check, roadmap validate. До зміни фото 897 серверних тестів пройшли на схемі 0033."
+  ],
+  "review": "Read-only перевірка виявила ризик додаткового src. Додано перевірку всього списку джерел у шаблонах. Дозволені растрові кадри перевіряються в static/images, щоб не зачіпати службові іконки в інших каталогах.",
+  "unverified": [
+    "Умови комерційного використання фото @dariphoto до публічного запуску. Продуктивність на мобільній мережі для оригіналів 932 і 843 КіБ. Деплой не виконувався."
+  ],
+  "next_action": "S07-09 — спільний конструктор програм.",
+  "push_status": "pending_at_commit",
+  "base_sha": "7cdc4f5def02fc1818ccc2aa09326e1f0a8ecdc7"
+}

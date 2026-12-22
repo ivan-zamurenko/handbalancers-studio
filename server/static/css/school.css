@@ -6,11 +6,12 @@
   gap: clamp(32px, 5vw, 84px);
   padding-block: clamp(40px, 4vw, 72px);
 }
+.school-portrait { width: min(100%, 462px); margin: 0; justify-self: end; }
+.school-portrait figcaption { margin-top: 10px; font-size: 13px; color: var(--muted); text-align: right; }
 .school img {
+  display: block;
   width: 100%;
   height: auto;
-  aspect-ratio: 1 / 1.12;
-  object-fit: cover;
   border-radius: var(--radius-panel);
 }
 .school h1 { font-size: clamp(36px, 4.65vw, 70px); margin-block: 26px; }
@@ -56,7 +57,7 @@
 @media (max-width: 760px) {
   .school { grid-template-columns: 1fr; gap: 26px; }
   .school h1 { font-size: clamp(31px, 8.6vw, 50px); margin-block: 20px; }
-  .school img { max-height: 520px; aspect-ratio: 1; }
+  .school-portrait { justify-self: center; }
   .school-actions { margin-top: 20px; gap: 4px 18px; }
   .school .public-status { margin-top: 14px; }
   .sample .practice-path li { font-size: 12px; }

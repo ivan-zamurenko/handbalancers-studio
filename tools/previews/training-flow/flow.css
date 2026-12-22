@@ -341,7 +341,12 @@ button:disabled { opacity:.45; cursor:not-allowed; }
 .focus-workspace{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
 .focus-practice{min-width:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--surface)}
 .cinema-media{height:330px;position:relative;background:#b0aa9e;isolation:isolate}
-.cinema-media:has(>img){height:auto;aspect-ratio:16/9}
+#dialog-body>img{display:block;width:100%;height:auto;max-height:54svh;object-fit:contain}
+.cinema-media:has(>img){height:auto;aspect-ratio:16/9;background:var(--raised);container-type:inline-size}
+@container (max-width: 640px){
+ .cinema-media>img{object-position:left}
+ .flow-shell .cinema-media>img~.cinema-technique{left:auto;right:4%;max-width:46%;text-align:left}
+}
 .cinema-media>img{display:block;width:100%;height:100%;object-fit:contain}
 .cinema-media .art-stage,.cinema-media .pose-art{height:100%}
 .cinema-media .pose-art{padding:10px 0 36px}

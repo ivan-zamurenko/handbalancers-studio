@@ -10,8 +10,9 @@
 .library-kicker { font-size:12px; font-weight:650; letter-spacing:.11em; text-transform:uppercase; }
 .library-intro h1 { margin:10px 0 12px; letter-spacing:-.05em; font-size:clamp(36px,4.4vw,60px); }
 .library-intro p:last-child { font-size:16px; max-width:32em; }
-.library-photo { position:absolute; inset:12px 10% 0 auto; aspect-ratio:4/5; z-index:-1; }
+.library-photo { position:absolute; inset:12px 10% 0 auto; margin:0; aspect-ratio:3/4; z-index:-1; }
 .library-photo img { width:100%; height:100%; display:block; object-fit:cover; border-radius:54px 54px 0 0; }
+.library-photo figcaption { position:absolute; bottom:0; width:100%; padding:12px 0 6px; background:linear-gradient(transparent,#000c); color:#fff; font-size:12px; text-align:center; }
 .library-photo::before,.library-photo::after { content:''; position:absolute; z-index:-1; inset:24% -32% -48%; border:1px solid currentColor; border-radius:50%; opacity:.26; }
 .library-photo::after { inset:12% -47% -60%; opacity:.18; }
 html[data-theme="dark"] .library-intro { color:#f6f7ed; background:linear-gradient(115deg,#182a20,#313c2c 60%,#89765b); }

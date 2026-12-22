@@ -36,10 +36,22 @@ try{
     assert.ok(form.y>=description.y+description.height-1,'Result follows the description');
     assert.ok(submit.y+submit.height<=900,'Primary action visible without scrolling at the tested viewport');
     assert.equal(await page.locator('.cinema-media img').count(),i===2?1:0,'Poster belongs only to freestanding handstand');
-    if(i===2)assert.ok(await page.locator('.cinema-media img').evaluate(el=>el.complete&&el.naturalWidth>0),'Poster loaded');
+    if(i===2){
+      const photo=page.locator('.cinema-media img');
+      await expect(photo).toHaveAttribute('src','./assets/ivan-line.jpg');
+      await photo.evaluate(el=>el.decode());
+      assert.equal(await photo.evaluate(el=>el.naturalWidth),1440,'Original photo loaded');
+    }
     await expect(page.locator('.workout-metadata')).toContainText(`0${i+1}`);
     await shot(`exercise-${i}`,width,theme,lang);
-    if(i===2){await click('preview');await shot('demonstration',width,theme,lang);await page.keyboard.press('Escape');}
+    if(i===2){
+      await click('preview');
+      const detail=page.locator('dialog[open] img');
+      await expect(detail).toHaveAttribute('src','./assets/ivan-line.jpg');
+      await detail.evaluate(el=>el.decode());
+      await shot('demonstration',width,theme,lang);
+      await page.keyboard.press('Escape');
+    }
    }
    await page.locator('#actual').fill(n===0?'0':'20');await page.locator('#set-form [type=submit]').click();
    if(n<7){
