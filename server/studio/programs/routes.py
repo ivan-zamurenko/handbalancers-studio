@@ -13,7 +13,7 @@ from studio.auth.db_work import run_db
 from studio.auth.dependencies import authenticated_actor
 from studio.auth.oauth_routes import HEADERS
 from studio.db import UnsafeWebRole
-from studio.programs import blocks, prescriptions, publishing, service, targets, workouts
+from studio.programs import blocks, cloning, prescriptions, publishing, service, targets, workouts
 from studio.shared.context import Actor
 
 router = APIRouter(prefix="/api/programs")
@@ -57,6 +57,11 @@ async def rename(request: Request, id: UUID, body: service.RenameProgram) -> JSO
 
 
 version_router = APIRouter(prefix="/api/program-versions")
+
+
+@version_router.post("/{id}/clone", status_code=201)
+async def clone(request: Request, id: UUID, body: cloning.Clone) -> JSONResponse:
+    return await _call(request, cloning.clone, id, body)
 
 
 @version_router.post("/{id}/publish", status_code=201)

@@ -1,0 +1,35 @@
+{
+  "task_id": "S07-07",
+  "status": "done",
+  "changed_paths": [
+    "server/studio/programs/cloning.py",
+    "server/studio/programs/routes.py",
+    "server/alembic/versions/0032_clone_program.py",
+    "server/tests/integration/programs/test_clone_derivative.py",
+    "server/tests/integration/onboarding/test_entitlement_projection.py",
+    "server/tests/integration/database/test_migration_baseline.py"
+  ],
+  "scope": "Нова редакція та приватна копія отримують власні ідентифікатори й зберігають джерело. Чинна 0025 забороняє вебролі записувати source_program_version_id, створювати версію 2 або читати чужі програми. Додано лише вузьку функцію в міграції 0032 без змін таблиць, RLS і прямих прав на дані, реєстрацію в маршрутах та дві перевірки актуальної версії схеми.",
+  "red": {
+    "command": "DOCKER_HOST=unix://$HOME/.colima/studio-s01/docker.sock DOCKER_CONTEXT=default .venv/bin/python -m tools.local_stack test .venv/bin/python -m pytest --import-mode=importlib -q --tb=short server/tests/integration/programs/test_clone_derivative.py --show-capture=no -x",
+    "exit_code": 1,
+    "result": "test_clone_new_ids: 404 instead of 201."
+  },
+  "green": {
+    "command": "DOCKER_HOST=unix://$HOME/.colima/studio-s01/docker.sock DOCKER_CONTEXT=default .venv/bin/python -m tools.local_stack test .venv/bin/python -m pytest --import-mode=importlib -q --tb=short server/tests/integration/programs/test_clone_derivative.py --show-capture=no -x",
+    "exit_code": 0,
+    "result": "6 passed including injected failure on final insert, two-client race, stale tab and private isolation."
+  },
+  "regressions": [
+    "DOCKER_HOST=unix://$HOME/.colima/studio-s01/docker.sock DOCKER_CONTEXT=default .venv/bin/python -m tools.local_stack test .venv/bin/python -m pytest --import-mode=importlib -q --tb=short server/tests/integration/programs/ server/tests/integration/database/test_auth_storage.py::test_model_matches_head server/tests/integration/database/test_migration_baseline.py server/tests/integration/onboarding/test_entitlement_projection.py server/tests/security/database --show-capture=no: 171 passed",
+    "Dev/test updated to 0032 and verified via tools.local_runtime. Ruff, mypy server/studio passed.",
+    "Earlier full server collection at S14-02 passed 882 cases, excludes the new clone tests."
+  ],
+  "review": "Review identified row_version reuse via old program rename. RED -k stale_tab: 200 instead of 409. Same-root revisions now continue max+1. Replaced preliminary expectation of 1 in the copy test with exact 11 for this fixture. New private identity still starts at 1.",
+  "unverified": [
+    "Hosted, UI and real content publication."
+  ],
+  "next_action": "S07-08 — каталог програм і перегляд доступних версій.",
+  "push_status": "pending_at_commit",
+  "base_sha": "e7f13d6825e4d061edccdc75f2d2005d63716425"
+}
