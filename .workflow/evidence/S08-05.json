@@ -1,0 +1,37 @@
+{
+  "task_id": "S08-05",
+  "status": "done",
+  "changed_paths": [
+    "server/templates/coach/assignment.html",
+    "server/static/js/features/coach/assignment.js",
+    "server/static/css/assignment.css",
+    "server/studio/programs/routes.py",
+    "server/templates/member/programs.html",
+    "tests/fixtures/render_programs.py",
+    "tests/e2e/s08-05-coach-assignment-ui.spec.js",
+    "server/tests/integration/planning/test_assignment_page.py"
+  ],
+  "scope": "Тренер відкриває призначення з каталогу, вибирає учня та опубліковану версію, звіряє дати, корегує дні, бачить скасування і підтверджує. Додано реєстрацію HTML у programs/routes.py, навігацію member/programs.html, окремі стилі, fixture та інтеграційний тест захисту сторінки.",
+  "red": {
+    "command": "npx playwright test tests/e2e/s08-05-coach-assignment-ui.spec.js -x і pytest server/tests/integration/planning/test_assignment_page.py",
+    "exit_code": 1,
+    "result": "Відсутній шаблон, сторінка повертала 404 для обох ролей. Ще три RED під час review — перша зайнята дата, однакові назви та зміна акаунта."
+  },
+  "green": {
+    "command": "npx playwright test tests/e2e/s08-05-coach-assignment-ui.spec.js tests/e2e/s07-08-catalog.spec.js",
+    "exit_code": 0,
+    "result": "22 passed. Захищені сторінки й каталог 8 passed. Браузер Chromium за замовчуванням — у Playwright немає іменованого проєкту chromium."
+  },
+  "regressions": [
+    "Оглянуто Chromium 1440, 390, 320 в обох темах UA/EN. Каталог і перехід, порожній список, форма, вибір версії, повторювані назви, попередній перегляд, заміна днів, конфлікт, відкликаний доступ, помилка без втрати вибору, повтор та успіх, клавіатура і локалізація. Приватні знімки залишено поза Git.",
+    "Повна серверна перевірка 933 passed і 23 помилки налаштування через відсутність CLI Supabase у PATH. Повторено весь модуль auth і наскрізну перевірку форми з локальним CLI — 107 passed, серед них усі 23. export UV_CACHE_DIR=\"$PWD/.local-tools/uv-cache\" PATH=\"$PWD/.local-tools/node/bin:$PWD/.local-tools/uv-env/bin:$PATH\" PLAYWRIGHT_BROWSERS_PATH=\"$PWD/.local-tools/playwright-browsers\";  export PATH=\"$PWD/.local-tools/supabase-cli/node_modules/.bin:$PATH\"; DOCKER_HOST=unix://$HOME/.colima/studio-s01/docker.sock DOCKER_CONTEXT=default .venv/bin/python -m tools.local_stack test .venv/bin/python -m pytest --import-mode=importlib -q --tb=short server/tests/integration/auth .local-tools/test_calendar_browser.py",
+    "Окремий Chromium → TestClient → PostgreSQL на локальному тестовому обліковому записі. Перевірено два перегляди, підтвердження, дані двох понеділків. Серверна тестова авторизація. Ruff check та format, mypy 102 файли, diff --check."
+  ],
+  "review": "Незалежна перевірка виявила 3 проблеми. Після змін можна вибрати інші дні при конфлікті, відрізнити дублікати за коротким ідентифікатором та сховати попередній список при зміні облікового запису.",
+  "unverified": [
+    "Реальні учні, зовнішній OAuth, реальна оплата і production поза перевіркою. Тести використовують штучні дані. Підбір навантаження окремо."
+  ],
+  "next_action": "S08-06 — показати наступне реальне заняття у кабінеті учня.",
+  "push_status": "pending_at_commit",
+  "base_sha": "1b7c9e6608f3cad2588dbf4f4afbf31b1bef3cc0"
+}

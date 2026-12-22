@@ -1,0 +1,88 @@
+{% extends "shared/base.html" %}
+{% block title %}{{ copy('Призначити програму','Assign a programme') }} · Handbalancer’s Studio{% endblock %}
+{% block head %}<link rel="stylesheet" href="/static/css/exercise-editor.css">
+<link rel="stylesheet" href="/static/css/assignment.css">{% endblock %}
+{% block content %}
+<header class="editor-bar">
+  <div class="editor-width">
+    <a class="editor-mark" href="/programs?lang={{ language }}" aria-label="Handbalancer’s Studio">h<span>.</span></a>
+    <a class="studio-link" href="/programs?lang={{ language }}">{{ copy('Програми','Programmes') }}</a>
+    <span class="editor-crumb">{{ copy('Тренер','Coach') }}</span>
+    <nav class="locale-nav" aria-label="{{ copy('Мова','Language') }}">
+      {% for code,label in [('uk','UA'),('en','EN')] %}
+      <a href="{{ page_path }}?lang={{ code }}" lang="{{ code }}"{% if code == language %} aria-current="page"{% endif %}>{{ label }}</a>
+      {% endfor %}
+    </nav>
+    <button class="editor-theme" type="button" aria-label="{{ copy('Змінити тему','Change theme') }}" data-theme-control disabled>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 0 0 17z" fill="currentColor"/></svg>
+    </button>
+  </div>
+</header>
+<main class="editor-width editor assignment" data-assignment>
+  <div class="editor-top">
+    <div>
+      <p class="editor-label">{{ copy('Розклад учня','Student calendar') }}</p>
+      <h1>{{ copy('Призначити програму','Assign a programme') }}</h1>
+    </div>
+    <a class="btn" href="/coach/exercises?lang={{ language }}">{{ copy('Додати вправу','Add exercise') }} ↗</a>
+  </div>
+  <div class="calendar-layout">
+    <form class="panel" autocomplete="off">
+      <fieldset class="editor-fields" data-fields disabled>
+        <legend class="editor-sr">{{ copy('Параметри програми','Programme details') }}</legend>
+        <label class="form-field">
+          <span class="form-field__label">{{ copy('Учень','Student') }}</span>
+          <select name="client" class="form-field__control" required>
+            <option value="">{{ copy('Оберіть учня','Choose a student') }}</option>
+          </select>
+        </label>
+        <button type="button" class="next-page" data-more-clients hidden>{{ copy('Показати ще учнів','Show more students') }}</button>
+        <label class="form-field">
+          <span class="form-field__label">{{ copy('Програма з каталогу','Catalogue programme') }}</span>
+          <select name="version" class="form-field__control" required>
+            <option value="">{{ copy('Оберіть програму','Choose a programme') }}</option>
+          </select>
+        </label>
+        <button type="button" class="next-page" data-more-versions hidden>{{ copy('Показати ще програми','Show more programmes') }}</button>
+        <label class="form-field">
+          <span class="form-field__label">{{ copy('Початок першого тижня','Start of week one') }}</span>
+          <input type="date" name="starts_on" class="form-field__control" required>
+        </label>
+        <fieldset class="editor-fields days" data-days hidden>
+          <legend class="form-field__label" data-day-title>{{ copy('Доступні дні','Available days') }}</legend>
+          <div data-choices></div>
+          <p class="small" data-check-days hidden>{{ copy('Оберіть до трьох днів. Під час перегляду студія звірить їх з анкетою учня.', 'Choose up to three days. The preview will check the student’s availability.') }}</p>
+          <button type="button" class="next-page" data-reset-days>{{ copy('Усі дні з анкети','Use all available days') }}</button>
+        </fieldset>
+        <p class="small" data-hint>{{ copy('Дні з анкети учня з’являться під час перегляду. Потім можна вибрати, які залишити.', 'Preview the schedule to see which days the student is available. You can then narrow the selection.') }}</p>
+        <button type="submit" class="primary" data-preview disabled>{{ copy('Переглянути розклад','Preview schedule') }}</button>
+      </fieldset>
+      <p role="status" tabindex="-1" data-status>{{ copy('Завантажуємо…','Loading…') }}</p>
+      <button type="button" data-retry hidden>{{ copy('Завантажити знову','Reload') }}</button>
+    </form>
+    <section class="schedule panel" tabindex="-1" aria-labelledby="calendar-title" data-calendar>
+      <header>
+        <h2 id="calendar-title">{{ copy('Календар занять','Session calendar') }}</h2>
+        <span class="version" data-phase>{{ copy('Перегляд','Preview') }}</span>
+      </header>
+      <div class="calendar-empty" data-empty>
+        <svg width="66" height="66" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <rect x="7" y="12" width="50" height="44" rx="8"/><path d="M7 25h50M19 6v12M45 6v12" stroke-linecap="round"/>
+          <path d="M18 35h5m7 0h5m7 0h5M18 45h5m7 0h5" stroke-linecap="round" stroke-width="3"/>
+        </svg>
+        <h3>{{ copy('Спочатку перевірте дати','Check the dates first') }}</h3>
+        <p>{{ copy('Тут ви побачите нові заняття й ті, які буде скасовано. Учень побачить зміни після підтвердження.', 'Review new sessions and cancellations here. The student’s schedule changes only when you confirm.') }}</p>
+      </div>
+      <div data-result hidden>
+        <div data-summary></div>
+        <ol data-created></ol>
+        <div data-cancel hidden></div>
+        <p class="small" data-preserve>{{ copy('Завершені й розпочаті заняття залишаться в історії. Додаткові заняття також збережуться.', 'Completed, ongoing and extra sessions are kept.') }}</p>
+        <button type="button" class="primary" data-confirm hidden>{{ copy('Підтвердити призначення','Confirm assignment') }}</button>
+      </div>
+    </section>
+  </div>
+  <noscript>{{ copy('Для призначення програми потрібен JavaScript.','Enable JavaScript to assign a programme.') }}</noscript>
+</main>
+{% endblock %}
+{% block scripts %}<script type="module" src="/static/js/features/coach/assignment.js"></script>{% endblock %}

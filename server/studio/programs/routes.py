@@ -10,7 +10,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from starlette.responses import HTMLResponse, JSONResponse
 from studio.accounts.service import WebTransaction
 from studio.auth.db_work import run_db
-from studio.auth.dependencies import authenticated_actor
+from studio.auth.dependencies import authenticated_actor, verified_profile
 from studio.auth.oauth_routes import HEADERS
 from studio.db import UnsafeWebRole
 from studio.programs import (
@@ -158,8 +158,21 @@ page_router = APIRouter(include_in_schema=False)
 
 @page_router.get("/programs")
 async def programs_page(request: Request) -> HTMLResponse:
-    await authenticated_actor(request, mutating=False)
+    profile = await verified_profile(request)
+    if getattr(request.app.state, "web_transaction", None) is None:
+        raise HTTPException(503)
+    request.state.show_assignments = profile.get("role") == "coach"
     return render(request, "member/programs.html", signed_in=True)
+
+
+@page_router.get("/coach/assignments/new")
+async def assignment_page(request: Request) -> HTMLResponse:
+    profile = await verified_profile(request)
+    if profile.get("role") != "coach":
+        raise HTTPException(403)
+    if getattr(request.app.state, "web_transaction", None) is None:
+        raise HTTPException(503)
+    return render(request, "coach/assignment.html", signed_in=True)
 
 
 @page_router.get("/programs/new")
