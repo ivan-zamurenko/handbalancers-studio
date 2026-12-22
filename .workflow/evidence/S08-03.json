@@ -1,0 +1,36 @@
+{
+  "task_id": "S08-03",
+  "status": "done",
+  "changed_paths": [
+    "server/studio/planning/weeks.py",
+    "server/alembic/versions/0036_training_weeks.py",
+    "server/tests/integration/planning/test_training_weeks.py",
+    "server/alembic/env.py",
+    "tools/check_migrations.py",
+    "server/tests/integration/database/test_migration_baseline.py",
+    "server/tests/integration/onboarding/test_entitlement_projection.py"
+  ],
+  "scope": "Тренувальні тижні від місцевої неділі до наступної мають незмінні межі UTC, часовий пояс і ціль з анкети. Перевірено весняний, осінній і подвійний початок доби, відсутність перетинів, ізоляцію та одночасне створення. Локальні бази dev і test на 0036.",
+  "red": {
+    "command": "DOCKER_HOST=unix://$HOME/.colima/studio-s01/docker.sock DOCKER_CONTEXT=default .venv/bin/python -m tools.local_stack test .venv/bin/python -m pytest --import-mode=importlib -q --tb=short server/tests/integration/planning/test_training_weeks.py -x",
+    "exit_code": 1,
+    "result": "test_sunday_boundary — відсутні тижневі записи studio.training_weeks. Додатковий тест після review із -k repeated_midnight відтворив хибну межу 05:00 UTC замість 04:00 UTC для America/Havana."
+  },
+  "green": {
+    "command": "DOCKER_HOST=unix://$HOME/.colima/studio-s01/docker.sock DOCKER_CONTEXT=default .venv/bin/python -m tools.local_stack test .venv/bin/python -m pytest --import-mode=importlib -q --tb=short server/tests/integration/planning server/tests/integration/billing/test_tier_transitions.py server/tests/integration/database/test_auth_storage.py::test_model_matches_head server/tests/integration/database/test_migration_baseline.py server/tests/integration/onboarding/test_entitlement_projection.py",
+    "exit_code": 0,
+    "result": "140 passed з одним попередженням Starlette. Окремо 10 прямих тестів і перевірка чистої БД. Модель узгоджена з Alembic."
+  },
+  "regressions": [
+    "Наступний вільний номер 0036 замість використаного 0022. Оновлено імпорти ORM, список ізоляції та два номери head у тестах зі збереженням вимог.",
+    "ruff check по файлах, format --check по трьох нових файлах, mypy server/studio 100 файлів, alembic heads, git diff --check та roadmap validate пройшли.",
+    "Локальні migrate та verify для dev і test пройшли. Окремої інсталяції розширень PostgreSQL не потрібно."
+  ],
+  "review": "Відтворено зауваження незалежного розбору на реальній PostgreSQL. Виправлено обидві межі і CHECK, додано перевірку обох повторень півночі та суміжного тижня.",
+  "unverified": [
+    "Немає нового публічного API. При зміні зони чинний тиждень зберігається. Якщо новий інтервал перетинає збережений, сервіс повертає WeekConflict. Автоматична зміна історії та правило перехідного неповного тижня не погоджені. Хмарну БД не змінено."
+  ],
+  "next_action": "S08-04 — конкретні заняття календаря.",
+  "push_status": "pending_at_commit",
+  "base_sha": "e52abc836c68cfa61cca0a5024345ffc286a9bb6"
+}

@@ -21,6 +21,7 @@ from studio.db import Base, include_migration_name
 from studio.media.permissions import ProcessingPermission  # noqa: F401
 from studio.planning.assignments import Assignment  # noqa: F401
 from studio.planning.models import TrainingPlan  # noqa: F401
+from studio.planning.weeks import TrainingWeek  # noqa: F401
 from studio.programs.blocks import WorkoutBlock  # noqa: F401
 from studio.programs.models import Program  # noqa: F401
 from studio.programs.prescriptions import ProgramExercise  # noqa: F401
@@ -121,6 +122,7 @@ def verify_isolation(connection: Connection, *, owner: str = "migration_owner") 
         "studio.exercise_categories",
         "studio.training_plans",
         "studio.user_programs",
+        "studio.training_weeks",
         "studio.programs",
         "studio.program_versions",
         "studio.program_workouts",
