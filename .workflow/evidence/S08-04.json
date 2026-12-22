@@ -1,0 +1,39 @@
+{
+  "task_id": "S08-04",
+  "status": "done",
+  "changed_paths": [
+    "server/studio/planning/schedule.py",
+    "server/alembic/versions/0037_scheduled_workouts.py",
+    "server/tests/integration/planning/test_scheduled_occurrences.py",
+    "server/studio/planning/weeks.py",
+    "server/alembic/env.py",
+    "tools/check_migrations.py",
+    "server/tests/integration/database/test_migration_baseline.py",
+    "server/tests/integration/onboarding/test_entitlement_projection.py",
+    "server/tests/security/accounts/test_coach_bootstrap.py",
+    "server/tests/security/auth/test_jwt_validation.py"
+  ],
+  "scope": "Внутрішня команда для конкретного заняття в календарі. Перевіряє власника, оплату, опубліковане джерело, дату тижня, ключ повтору і тип програми. Додаткове заняття можна записати без окремого призначення. Обидві локальні схеми на 0037.",
+  "red": {
+    "command": "DOCKER_HOST=unix://$HOME/.colima/studio-s01/docker.sock DOCKER_CONTEXT=default .venv/bin/python -m tools.local_stack test .venv/bin/python -m pytest --import-mode=importlib -q --tb=short server/tests/integration/planning/test_scheduled_occurrences.py -x",
+    "exit_code": 1,
+    "result": "test_additional_without_fake_primary — відсутні реальні заняття studio.scheduled_workouts."
+  },
+  "green": {
+    "command": "DOCKER_HOST=unix://$HOME/.colima/studio-s01/docker.sock DOCKER_CONTEXT=default .venv/bin/python -m tools.local_stack test .venv/bin/python -m pytest --import-mode=importlib -q --tb=short server/tests/security/accounts/test_coach_bootstrap.py server/tests/security/auth/test_jwt_validation.py server/tests/integration/planning/test_scheduled_occurrences.py server/tests/integration/database/test_auth_storage.py::test_model_matches_head",
+    "exit_code": 0,
+    "result": "28 passed включно з 8 тестами календаря, обома перевірками після виправлення й перевіркою метаданих."
+  },
+  "regressions": [
+    "Повний прогін до виправлення двох тестів — 939 passed, 2 failed. Точний список шляхів тренера не враховував POST призначень S08-02. Додано тільки цей шлях. У тесті часу випуску JWT відлік 300 секунд ішов від збору тестів і сплив у 371-секундному прогоні. Тепер відлік від виконання, вимога відхилення збережена. Робочий код авторизації без змін.",
+    "244 Playwright passed, 1 додаткова локальна перевірка конструктора Chromium + FastAPI + PostgreSQL.",
+    "0037 замість зайнятої 0023. Додатковий ключ у моделі тижня, імпорти й перевірка ізоляції, номери head у двох перевірках. Ruff check і format основних файлів, mypy 101, alembic heads та git diff --check пройшли. Migrate і verify test/dev пройшли."
+  ],
+  "review": "Незалежна перевірка не виявила дефектів за умовами картки. S08-05 потребує окремої передумови — право тренера застосувати попередній розклад замість підміни клієнта.",
+  "unverified": [
+    "Без production та публічного API календаря. Повний прогін після виправлення тестів заплановано на наступну зміну інтерфейсу."
+  ],
+  "next_action": "Поточний пріоритет власника — S05-10, чотири рівні, пакети і дизайн «Маршрут». Далі серверний календар тренера перед S08-05.",
+  "push_status": "pending_at_commit",
+  "base_sha": "04ba5c7c43687e8790ec0686dc105cdd5533e92f"
+}

@@ -38,6 +38,7 @@ class TrainingWeek(Base):
             name="fk_week_owner",
         ),
         UniqueConstraint("id", "user_id", name="uq_week_owner"),
+        UniqueConstraint("id", "user_id", "training_plan_id", name="uq_week_plan"),
         UniqueConstraint("user_id", "starts_on", name="uq_week_sunday"),
         Index("ix_week_plan", "training_plan_id", "user_id"),
     )

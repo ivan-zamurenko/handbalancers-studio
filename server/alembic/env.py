@@ -14,6 +14,7 @@ from studio.media.permissions import ProcessingPermission  # noqa: F401
 from studio.migration_connection import migration_owner_username_matches
 from studio.planning.assignments import Assignment  # noqa: F401
 from studio.planning.models import TrainingPlan  # noqa: F401
+from studio.planning.schedule import ScheduledWorkout  # noqa: F401
 from studio.planning.weeks import TrainingWeek  # noqa: F401
 from studio.programs.blocks import WorkoutBlock  # noqa: F401
 from studio.programs.models import Program  # noqa: F401

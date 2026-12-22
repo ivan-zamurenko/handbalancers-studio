@@ -57,7 +57,7 @@ def test_member_cannot_promote(flow):
                 {"r": role},
             )
     paths = create_app({"app_env": "test"}).openapi()["paths"]
-    # S05-06 adds exactly two read-only roster routes, never role administration.
+    # S08-02 permits assignment to an authorised client, never role administration.
     assert {
         p: set(methods)
         for p, methods in paths.items()
@@ -65,6 +65,7 @@ def test_member_cannot_promote(flow):
     } == {
         "/api/coach/clients": {"get"},
         "/api/coach/clients/{id}": {"get"},
+        "/api/coach/clients/{id}/assignments": {"post"},
         "/api/coach/exercises": {"post"},
         "/api/coach/exercises/{id}/publish": {"post"},
         "/api/coach/exercises/{id}": {"get", "patch"},

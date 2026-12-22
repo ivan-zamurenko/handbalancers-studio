@@ -75,7 +75,6 @@ def test_reject_unsigned(token):
         {"sub": "not-uuid"},
         {"session_id": None},
         {"exp": None},
-        {"iat": int(time.time()) + 300},
     ],
 )
 def test_reject_wrong_project_expired_or_invalid_identity(changes):
@@ -84,6 +83,15 @@ def test_reject_wrong_project_expired_or_invalid_identity(changes):
     verifier, _ = make_validator()
     with pytest.raises(InvalidIdentity):
         asyncio.run(verifier.verify(signed(**changes)))
+
+
+def test_reject_future_issue_time():
+    from studio.auth.jwt import InvalidIdentity
+
+    # Collection may precede execution by more than five minutes on a full run.
+    verifier, _ = make_validator()
+    with pytest.raises(InvalidIdentity):
+        asyncio.run(verifier.verify(signed(iat=int(time.time()) + 300)))
 
 
 def test_refresh_jwks_unknown_kid_is_bounded():
