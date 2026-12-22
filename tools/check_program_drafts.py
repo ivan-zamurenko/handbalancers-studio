@@ -4,6 +4,7 @@ import csv
 import re
 from collections import Counter
 from pathlib import Path
+from runpy import run_path
 
 ROOT = Path(__file__).resolve().parents[1] / "docs/content"
 
@@ -45,6 +46,16 @@ def validate(root=ROOT):
     )
     if Counter(row["level"] for row in programs) != dict.fromkeys("1234", 3):
         raise ValueError("need three programmes per level")
+    route_source = Path(__file__).resolve().parents[1] / "server/studio/public/levels.py"
+    routes = run_path(str(route_source))["LEVELS"]
+    expected = {
+        (str(number), uk, en)
+        for number, route in enumerate(routes, 1)
+        for (uk, en), _ in route.sessions
+    }
+    names = {(row["level"], row["name_uk"], row["name_en"]) for row in programs}
+    if names != expected or len(expected) != len(programs):
+        raise ValueError("unmatched route topics in draft programmes")
     levels = {}
     for ex in exercises:
         key = ex["id"]

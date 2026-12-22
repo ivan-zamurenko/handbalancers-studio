@@ -25,7 +25,8 @@
     <div>
       <p class="library-kicker">Handbalancer’s Studio</p>
       <h1>{{ copy('Програми','Programmes') }}</h1>
-      <p>{{ copy('Виберіть програму, щоб переглянути заняття, вправи й підходи.', 'Choose a programme to explore the sessions, exercises and sets.') }}</p>
+      <p>{{ copy('Оберіть рівень за тим, що вмієте сьогодні. Знаєте назву програми?', 'Start with what you can do today. Know the programme name?') }}</p>
+      <a href="#catalogue">{{ copy('Перейти до каталогу','Go to the catalogue') }} ↓</a>
     </div>
     <figure class="library-photo">
       <img src="/static/images/ivan-coach.jpg" width="3003" height="4004" loading="lazy"
@@ -33,7 +34,33 @@
       <figcaption>{{ copy('Фото', 'Photo') }} @dariphoto</figcaption>
     </figure>
   </div>
-  <div class="library-tools">
+  <section class="library-levels" aria-label="{{ copy('З чого почати','Where to start') }}">
+    <div data-route-rail aria-label="{{ copy('Рівень програми','Programme level') }}">
+      {% for level in levels %}
+      <a data-route-choice id="choice-{{ loop.index }}" href="#level-{{ loop.index }}">
+        <span aria-hidden="true">0{{ loop.index }}</span>
+        <strong>{{ copy(*level.label) }}</strong>
+        <small>{{ copy(*level.goal) }}</small>
+      </a>
+      {% endfor %}
+    </div>
+    {% for level in levels %}
+    <article data-route-panel id="level-{{ loop.index }}" aria-labelledby="choice-{{ loop.index }}">
+      <div>
+        <h2>{{ copy(*level.title) }}</h2>
+        <p data-minimum>{{ copy(*level.minimum) }}</p>
+        <p>{{ copy(*level.outcome) }}</p>
+      </div>
+      <div class="library-topics">
+        <h3>{{ copy('Знайти в каталозі','Find in the catalogue') }}</h3>
+        {% for name, description in level.sessions %}
+        <button type="button" data-topic><span>{{ copy(*name) }}</span><span aria-hidden="true">↓</span></button>
+        {% endfor %}
+      </div>
+    </article>
+    {% endfor %}
+  </section>
+  <div class="library-tools" id="catalogue" tabindex="-1">
     <a class="btn primary" data-new-program href="/programs/new?lang={{ language }}" hidden>{{ copy('+ Нова програма','+ New programme') }}</a>
     <div class="library-switch" role="group" aria-label="{{ copy('Джерело програм','Programme source') }}">
       <button type="button" aria-pressed="true" data-shared>{{ copy('Каталог','Catalogue') }}</button>
@@ -58,4 +85,7 @@
   <noscript>{{ copy('Увімкніть JavaScript для перегляду програм.', 'Enable JavaScript to view programmes.') }}</noscript>
 </main>
 {% endblock %}
-{% block scripts %}<script type="module" src="/static/js/features/programs/catalog.js"></script>{% endblock %}
+{% block scripts %}
+<script type="module" src="/static/js/features/public/levels.js"></script>
+<script type="module" src="/static/js/features/programs/catalog.js"></script>
+{% endblock %}

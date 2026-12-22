@@ -94,3 +94,39 @@ test('only active access offers a private copy and draft editor',async({page})=>
   await expect(page.locator('[data-edit]')).toHaveAttribute('href','/programs/program-0/edit?lang=uk');
   await expect(page.locator('[data-clone]')).toHaveCount(0);
 });
+
+for (const width of [1440,390,320]) test('find a published topic from a starting level '+width, async({page})=>{
+  const state=await open(page,{width});
+  const levels=page.locator('[data-route-choice]');
+  await expect(levels).toHaveCount(4,{timeout:1600});
+  const panel=page.locator('[data-route-panel]:visible');
+  for(let i=0;i<4;i++){
+    await levels.nth(i).click();
+    await expect(panel.locator('[data-minimum]')).not.toBeEmpty();
+    await expect(panel.locator('[data-topic]')).toHaveCount(3);
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+  }
+  await levels.last().press('ArrowLeft');
+  await expect(panel).toContainText('Перші секунди без стіни');
+  await page.locator('a[lang=en]').click();
+  await expect(panel).toContainText('First seconds without the wall');
+  await page.locator('a[lang=uk]').click();
+  await page.locator('[data-mine]').click();
+  await expect(page.locator('[data-list] button')).toHaveCount(0);
+  state.items[0].title='Як повернути баланс';
+  await panel.locator('[data-topic]').nth(1).click();
+  await expect(page.locator('[data-shared]')).toHaveAttribute('aria-pressed','true');
+  await expect(page.locator('input[type=search]')).toHaveValue('Як повернути баланс');
+  await expect(page.locator('[data-tree] h2')).toHaveText('Як повернути баланс');
+  await expect(page.locator('[data-list] button')).toHaveCount(1);
+  await panel.locator('[data-topic]').last().click();
+  await expect(page.locator('[data-tree]')).toBeHidden();
+  await expect(page.locator('[data-message]')).toContainText('Нічого не знайдено');
+  await page.locator('[data-shared]').click();
+  await expect(page.locator('[data-list] button')).toHaveCount(3);
+  state.error=402;
+  await panel.locator('[data-topic]').first().click();
+  await expect(page.locator('[data-plans]')).toBeVisible();
+  await expect(page.locator('[data-new-program]')).toBeHidden();
+  await expect(page.locator('[data-tree]')).toBeHidden();
+});

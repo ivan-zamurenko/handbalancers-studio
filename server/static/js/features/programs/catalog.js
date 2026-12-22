@@ -196,12 +196,20 @@ async function load(append=false){
     if(current===listRequest)failure(error,()=>load(append));
   }finally{if(current===listRequest)more.disabled=false;}
 }
-for(const button of [get('[data-shared]'),get('[data-mine]')]){
-  button.onclick=()=>{
-    own=button.hasAttribute('data-mine');
-    get('[data-shared]').setAttribute('aria-pressed',String(!own));
-    get('[data-mine]').setAttribute('aria-pressed',String(own));
-    search.value=query='';load();
+function showSource(mine,term=''){
+  own=mine;
+  get('[data-shared]').setAttribute('aria-pressed',String(!own));
+  get('[data-mine]').setAttribute('aria-pressed',String(own));
+  search.value=query=term;
+  load();
+}
+get('[data-shared]').onclick=()=>showSource(false);
+get('[data-mine]').onclick=()=>showSource(true);
+for(const topic of root.querySelectorAll('[data-topic]')){
+  topic.onclick=()=>{
+    showSource(false,topic.firstElementChild.textContent.trim());
+    get('#catalogue').scrollIntoView({block:'start'});
+    search.focus({preventScroll:true});
   };
 }
 get('form').onsubmit=event=>{event.preventDefault();query=search.value.trim();load();};

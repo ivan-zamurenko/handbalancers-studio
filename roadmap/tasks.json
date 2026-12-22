@@ -9474,6 +9474,59 @@
       "read": [
         "docs/decisions.md"
       ]
+    },
+    {
+      "id": "S05-11",
+      "stage": "05",
+      "order": 41.98,
+      "slug": "programme_routes",
+      "title": "Вибір рівня і пошук програми в кабінеті",
+      "goal": "Використати ті самі 4 рівні у розділі Програми та 12 двомовних чернетках. Пошук повертає лише дозволені сервером результати.",
+      "module": "programs",
+      "kind": "e2e",
+      "depends_on": [
+        "S05-10",
+        "S07-08"
+      ],
+      "gates": [],
+      "files": [
+        "roadmap/tasks/S05-11_programme_routes.md",
+        "roadmap/tasks.json",
+        "docs/content/README.md",
+        "docs/content/exercises.csv",
+        "docs/content/programmes.csv",
+        "tools/check_program_drafts.py",
+        "server/templates/member/programs.html",
+        "server/static/css/programs.css",
+        "server/static/js/features/programs/catalog.js",
+        "tests/e2e/s07-08-catalog.spec.js"
+      ],
+      "test_file": "tests/e2e/s07-08-catalog.spec.js",
+      "test_cases": [
+        {
+          "name": "member_levels",
+          "expected": "Чотири рівні й мінімальні вміння, три теми на рівень, UA/EN та клавіатура."
+        },
+        {
+          "name": "catalogue_results",
+          "expected": "Після вибору теми показати результат пошуку у спільному каталозі або чесний порожній стан. Не відкривати редактор при 402 та не виводити чернетки у спільному каталозі."
+        },
+        {
+          "name": "drafts",
+          "expected": "Усі 12 чернеток відповідають темам на двох мовах. Кожна має три різні послідовності вправ свого або нижчого рівня."
+        }
+      ],
+      "api": "Без зміни доступу та API.",
+      "db": "Без зміни схеми.",
+      "notes": "Поточний пріоритет власника.",
+      "command": "npx playwright test tests/e2e/s07-08-catalog.spec.js && python tools/check_program_drafts.py",
+      "commit": "feat(programs): [S05-11] guide members through four starting levels",
+      "status": "todo",
+      "migration_id": null,
+      "card": "roadmap/tasks/S05-11_programme_routes.md",
+      "read": [
+        "docs/decisions.md"
+      ]
     }
   ]
 }
