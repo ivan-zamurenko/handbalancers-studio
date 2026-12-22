@@ -14,9 +14,9 @@ from studio.auth.dependencies import authenticated_actor
 from studio.auth.oauth_routes import HEADERS
 from studio.db import UnsafeWebRole
 from studio.shared.errors import error_response
-from studio.training import start
+from studio.training import set_logs, start
 
-router = APIRouter(prefix="/api/scheduled-workouts")
+router = APIRouter(prefix="/api")
 
 
 class StartRequest(BaseModel):
@@ -24,7 +24,7 @@ class StartRequest(BaseModel):
     expected_revision: int = Field(ge=1, le=2147483647)
 
 
-@router.post("/{id}/start", status_code=201)
+@router.post("/scheduled-workouts/{id}/start", status_code=201)
 async def begin_workout(
     request: Request,
     id: UUID,
@@ -51,3 +51,27 @@ async def begin_workout(
     except (SQLAlchemyError, UnsafeWebRole):
         raise HTTPException(503) from None
     return JSONResponse(jsonable_encoder(result), status_code=201, headers=HEADERS)
+
+
+@router.put("/sessions/{id}/set-logs/{log_id}")
+async def record_set(
+    request: Request, id: UUID, log_id: UUID, body: set_logs.Record
+) -> JSONResponse:
+    actor, transaction = await authenticated_actor(request, mutating=True)
+    try:
+        result = await run_db(
+            set_logs.record,
+            transaction,
+            actor,
+            id,
+            log_id,
+            body,
+            enabled=request.app.state.settings.training_write_ready,
+        )
+    except set_logs.Conflict:
+        raise HTTPException(409) from None
+    except set_logs.InvalidRecord:
+        raise HTTPException(422) from None
+    except (SQLAlchemyError, UnsafeWebRole):
+        raise HTTPException(503) from None
+    return JSONResponse(jsonable_encoder(result), headers=HEADERS)

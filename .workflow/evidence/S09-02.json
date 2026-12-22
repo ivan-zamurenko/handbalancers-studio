@@ -1,0 +1,37 @@
+{
+  "task_id": "S09-02",
+  "status": "done",
+  "changed_paths": [
+    "server/studio/training/set_logs.py",
+    "server/studio/training/routes.py",
+    "server/alembic/versions/0040_set_logs.py",
+    "server/tests/integration/training/test_record_sets.py",
+    "server/alembic/env.py",
+    "tools/check_migrations.py",
+    "server/tests/integration/database/test_migration_baseline.py",
+    "server/tests/integration/onboarding/test_entitlement_projection.py"
+  ],
+  "scope": "Сервер приймає результат підходу або пропуск. Повтор ідентичного PUT не збільшує лічильники. Збереження перевіряє власника, оплату, версію запису й ціль та підвищує версію даних заняття і контексту плану. Створення за expected_revision=0, потім версія підходу. Чинний контракт completed|skipped. Дробова вага передається текстом. Міграція 0040 замість зайнятої 0025, підключено маршрут і реєстр, актуалізовано дві точні перевірки head.",
+  "red": {
+    "command": "pytest server/tests/integration/training/test_record_sets.py -x та -k stale_revision_409",
+    "exit_code": 1,
+    "result": "Немає studio.set_logs, PUT 404 замість 200. Незалежний огляд додав RED на округлення ваги JSON (200 замість 422) і спробу використати UUID іншого учня (409 замість 404)."
+  },
+  "green": {
+    "command": "pytest server/tests/integration/training/test_record_sets.py",
+    "exit_code": 0,
+    "result": "13 passed. Створення, повтор, застарілий запис, дві транзакції, rollback і версії. Цілі, додатковий підхід, ліворуч та праворуч, нуль, явний пропуск, час, вага, CSRF, відключення підписки, RLS, заборона змін завершеного."
+  },
+  "regressions": [
+    "Повний прогін tools.local_stack test із pytest --import-mode=importlib -q server/tests — 993 passed, одне попередження Starlette TestClient про httpx. Усі сценарії S08-06, S09-01 та S09-02 тепер пройдені разом. 284 Playwright пройшли на останній зміні UI S08-06.",
+    "Окремий локальний Chromium → FastAPI TestClient → PostgreSQL у синтетичному акаунті із серверним прапорцем увімкненим для перевірки. Клієнтський requestApi двічі стартував те саме заняття, двічі зберіг 0, отримав 409 на застарілій правці, після перезавантаження огляд показав розпочате заняття. Одна сесія й один запис у БД. Це перевірка API. Кнопка старту в інтерфейсі лишається вимкненою.",
+    "tools.local_stack migrate test/dev і tools.local_runtime verify test/dev. Моделі й ізольовані ролі збігаються з 0040. tools.check_migrations --heads-only, 8 тестів міграцій tooling, Ruff, mypy 109 файлів і diff --check."
+  ],
+  "review": "Два зауваження незалежної перевірки виправлено. Наближені дробові числа відхиляються на межі запиту, підтримано точний десятковий текст і цілий нуль. Чужий ідентифікатор повертає 404 без даних. Тести відтворили обидві помилки до виправлення.",
+  "unverified": [
+    "Немає UI виконання до S09-07, бойового запуску і живих платежів. Відео й навчальні матеріали не завантажувались до БД."
+  ],
+  "next_action": "S09-03 — відокремити паузу від відпочинку й обробити перерву у зв’язку.",
+  "push_status": "pending_at_commit",
+  "base_sha": "d662982580bcf8c6eab9464b0acb2962865af80e"
+}

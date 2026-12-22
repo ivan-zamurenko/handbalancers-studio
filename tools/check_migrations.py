@@ -30,6 +30,7 @@ from studio.programs.targets import SetTarget  # noqa: F401
 from studio.programs.workouts import ProgramWorkout  # noqa: F401
 from studio.shared.idempotency import IdempotencyRecord  # noqa: F401
 from studio.training.models import TrainingSession  # noqa: F401
+from studio.training.set_logs import SetLog  # noqa: F401
 
 from server.tests.support.database_guard import require_test_database
 from tools import local_stack
@@ -129,6 +130,7 @@ def verify_isolation(connection: Connection, *, owner: str = "migration_owner") 
         "studio.scheduled_workouts",
         "studio.training_sessions",
         "studio.session_exercises",
+        "studio.set_logs",
         "studio.programs",
         "studio.program_versions",
         "studio.program_workouts",
