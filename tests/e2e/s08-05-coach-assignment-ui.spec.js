@@ -47,6 +47,11 @@ async function open(page,{width=1440,theme='light',lang='uk',empty=false,error=0
       cancel:[{id:'old',scheduled_for:'2030-01-10'}],preview_token:'token-'+state.previews.length}});
   });
   await page.goto('/programs?lang='+lang);
+  if(lang==='uk'&&width===1440){
+    await page.locator('.locale-nav [lang=en]').click();
+    await expect(page.locator('[data-assign-link]')).toContainText('Assign to a student');
+    await page.locator('.locale-nav [lang=uk]').click();
+  }
   await page.locator('[data-assign-link]').click();
   await expect(page.locator('[data-assignment]')).toBeVisible();
   return state;
@@ -118,6 +123,7 @@ for(const width of [1440,390,320])for(const theme of ['light','dark']){
     await choose(page);
     await expect(page.locator('[data-created] li')).toHaveCount(3);
     await page.locator('.locale-nav [lang=en]').click();
+    await expect(page.locator('.editor-top a')).toContainText('Add exercise');
     await expect(page.locator('[data-created]')).toContainText('First toe pull');
     await expect(page.locator('[name=version]')).toHaveValue('v3');
     await page.locator('[name=client]').selectOption('two');

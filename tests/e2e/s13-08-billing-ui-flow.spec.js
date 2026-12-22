@@ -12,6 +12,7 @@ async function setup(page,path='/subscription',summary=baseSummary(),getAttempt=
  if(!cache.has(key))cache.set(key,execFileSync('.venv/bin/python',['tests/fixtures/render_member_page.py',path,lang,'billing'],{encoding:'utf8'}));
  await page.route(`**${path}?*`,r=>r.fulfill({contentType:'text/html',body:cache.get(key)}));
  await page.route('**/api/session',r=>r.fulfill({json:{authenticated:true,csrf_token:'a'.repeat(64),setup_required:false,user:{id:'billing-member'}}}));
+ if(path==='/dashboard')await page.route('**/api/me/plan',r=>r.fulfill({json:{plan:null,primary:null,next:null,today:'2030-01-07',timezone:'Europe/Kyiv'}}));
  await page.route('**/api/me/preferences',r=>r.fulfill({json:{theme_preference:'auto',revision:0}}));
  await page.route('**/api/me/subscription',r=>r.fulfill({json:summary}));
  await page.route(`**/api/me/checkout-attempts/${id}`,r=>r.fulfill({json:getAttempt()}));

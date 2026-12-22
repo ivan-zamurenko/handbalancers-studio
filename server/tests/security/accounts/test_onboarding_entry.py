@@ -44,7 +44,11 @@ def test_completed_new_device_skips_onboarding_and_enters_dashboard(device):
     assert result.status_code == 303 and result.headers["location"] == "/dashboard?lang=en"
     result = client.get("/dashboard?lang=en")
     assert result.status_code == 200
-    assert "No workout assigned yet" in result.text
+    assert "Loading your schedule…" in result.text
+    assert "data-next hidden" in result.text
+    assert "data-occurrence=" not in result.text
+    assert "data-start disabled" in result.text
+    assert client.get("/api/me/plan").status_code == 402
     assert "data-start-workout" not in result.text
     assert "no-store" in result.headers["cache-control"]
 

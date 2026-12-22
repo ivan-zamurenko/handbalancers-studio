@@ -1,0 +1,43 @@
+{
+  "task_id": "S08-06",
+  "status": "done",
+  "changed_paths": [
+    "server/studio/planning/queries.py",
+    "server/studio/planning/routes.py",
+    "server/studio/main.py",
+    "server/templates/member/dashboard.html",
+    "server/static/js/features/member/today.js",
+    "server/static/css/today.css",
+    "server/tests/integration/planning/test_member_today.py",
+    "tests/e2e/s08-06-client-today.spec.js",
+    "tests/e2e/member-cabinet.spec.js",
+    "server/templates/member/programs.html",
+    "server/templates/coach/assignment.html",
+    "tests/e2e/s08-05-coach-assignment-ui.spec.js",
+    "tests/e2e/s13-08-billing-ui-flow.spec.js",
+    "server/tests/security/accounts/test_onboarding_entry.py"
+  ],
+  "scope": "У кабінеті учень бачить найближче або розпочате заняття, план і точну версію вправ. Читання власних /api/me/plan та /api/me/calendar (1–42 дні) під RLS без автозапису. Старт вимкнено до реалізації журналу. Додано окремий стиль, маршрути, інтеграційні тести й виправлено перемикання мови посилань на трьох пов’язаних сторінках.",
+  "red": {
+    "command": "pytest server/tests/integration/planning/test_member_today.py -x та npx playwright test tests/e2e/s08-06-client-today.spec.js -x",
+    "exit_code": 1,
+    "result": "Немає API, 404 замість 200. Не існувало картки з data-occurrence=occurrence-17. Додаткові RED про часові пояси, версію та переклад відтворено до виправлення."
+  },
+  "green": {
+    "command": "pytest server/tests/integration/planning/test_member_today.py та npx playwright test tests/e2e/s08-06-client-today.spec.js",
+    "exit_code": 0,
+    "result": "9 перевірок PostgreSQL і 10 браузерних пройшли. Chromium є типовим браузером без іменованого проєкту."
+  },
+  "regressions": [
+    "Повний npx playwright test — 284 passed після оновлення тестових відповідей. Тести меню кабінету та підписки підміняють сесію без cookie, тому для нової кінцевої точки потрібна теж явна відповідь з порожнім планом. Перша повна перевірка дала 278 passed і 6 редиректів на вхід через справжню 401. Вимоги до меню збережено.",
+    "Повна серверна перевірка дала 964 passed і 1 застарілу перевірку статичного тексту без розкладу. У test_onboarding_entry.py замість старого No workout assigned yet перевірено завантаження, приховану картку, відсутність чужого ID, вимкнену дію та 402 для цього акаунта. Повторено весь файл, нові DB тести і два приватні Chromium → FastAPI TestClient → PostgreSQL сценарії тренера й учня. 20 passed. Ruff check, format та mypy (104 файли) пройшли.",
+    "Оглянуто Chromium UA/EN у двох темах на 1440, 390 та 320. Огляд, очікування, порожній стан, план, розпочате заняття, пауза, інша версія, архів, відкриті й згорнуті вправи, відсутня оплата, помилка й повтор. Мобільне меню, клавіатура, геометрія. Після змін повторно перевірено посилання у каталозі, формі тренера та огляді двома мовами і темами на трьох ширинах. Знімки в private-evidence."
+  ],
+  "review": "Незалежна перевірка знайшла дві помилки. Після зміни часового поясу дата вираховується у зоні тижня, точний час перевіряємо окремо. Назву й версію показуємо за ідентифікатором версії. Обидві зміни повторно перевірені.",
+  "unverified": [
+    "Синтетичний вхід, без тестування зовнішніх платежів і бойового середовища. Виконання вправ і журнал ще окремі задачі."
+  ],
+  "next_action": "S09-01 — атомарний старт заняття з фіксацією вправ і цілей.",
+  "push_status": "pending_at_commit",
+  "base_sha": "0481b993578073d746afe6a4ba20f5a82acd86a6"
+}

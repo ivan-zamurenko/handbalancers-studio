@@ -7,6 +7,7 @@ async function member(page,path,lang='uk'){
  if(!html.has(key))html.set(key,execFileSync('.venv/bin/python',['tests/fixtures/render_member_page.py',path,lang],{encoding:'utf8'}));
  await page.route(`**${path}?lang=${lang}`,r=>r.fulfill({contentType:'text/html',body:html.get(key)}));
  await page.route('**/api/session',r=>r.fulfill({json:{authenticated:true,setup_required:false,user:{id:'test-member'},csrf_token:'a'.repeat(64)}}));
+ if(path==='/dashboard')await page.route('**/api/me/plan',r=>r.fulfill({json:{plan:null,primary:null,next:null,today:'2030-01-07',timezone:'Europe/Kyiv'}}));
  await page.route('**/api/me/preferences',r=>r.fulfill({json:{theme_preference:'auto',revision:0}}));
  await page.goto(`${path}?lang=${lang}`);
  await expect.poll(()=>page.evaluate(()=>localStorage.getItem('studio:account:test-member:theme'))).not.toBeNull();

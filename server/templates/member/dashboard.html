@@ -1,16 +1,65 @@
 {% extends "member/base.html" %}
 {% block title %}{{ copy('Огляд','Overview') }} · Handbalancer’s Studio{% endblock %}
+{% block head %}{{ super() }}<link rel="stylesheet" href="/static/css/today.css">{% endblock %}
 {% block member_content %}
-<div class="cabinet-page-head"><p class="eyebrow">{{ copy('Ваш простір для руху','Your space to move') }}</p><h1 id="today-title">{{ copy('Ваша практика.', 'Your practice.') }}</h1><p>{{ copy('Заняття, ритм і поступ — в одному місці.', 'Your sessions, rhythm and progress, in one place.') }}</p></div>
-<div class="cabinet-grid">
-  <section class="cabinet-card workout-card" data-today-empty aria-labelledby="workout-title">
-    <div class="workout-copy"><p class="eyebrow"><span class="quiet-dot" aria-hidden="true"></span>{{ copy('Поточне заняття','Current session') }}</p><h2 id="workout-title">{{ copy('Заняття ще не призначено', 'No workout assigned yet') }}</h2><p>{{ copy('Відкрийте каталог, щоб переглянути заняття, або зберіть власну програму з вправ студії.', 'Browse the sessions in the catalogue or build your own programme using studio exercises.') }}</p><a class="btn primary" href="/programs?lang={{ language }}">{{ copy('Відкрити програми','View programmes') }}<span aria-hidden="true">↗</span></a></div>
-    <div class="workout-art" aria-hidden="true"><svg viewBox="0 0 240 240" fill="none"><circle class="art-orbit" cx="120" cy="120" r="96"/><circle class="art-orbit" cx="120" cy="120" r="72"/><path class="art-ground" d="M56 198h128"/><g class="art-figure"><path d="M103 195v-45l17-10 17 10v45M120 140V91M120 91l-33-46M120 91l34-46"/><circle cx="120" cy="160" r="10"/></g><path class="art-accent" d="M120 140V91"/><circle class="art-point" cx="210" cy="84" r="4"/></svg></div>
-  </section>
-  <aside class="cabinet-card practice-note"><span class="note-mark" aria-hidden="true">↗</span><p class="eyebrow">{{ copy('Крок за кроком','Step by step') }}</p><h2>{{ copy('Маленькі кроки. Помітні зміни.','Small steps. Visible change.') }}</h2><p>{{ copy('Тут збиратиметься ваша практика — без гонитви за чужими цифрами.', 'This is where your practice takes shape, at your own pace.') }}</p><a class="cabinet-text-link" href="/progress?lang={{ language }}">{{ copy('До прогресу','View progress') }}<span aria-hidden="true">→</span></a></aside>
+<div class="cabinet-page-head today-heading">
+  <div>
+    <p class="eyebrow" data-today-date>{{ copy('Розклад','Schedule') }}</p>
+    <h1 id="today-title">{{ copy('Моя практика','My practice') }}</h1>
+  </div>
+  <a class="btn" href="/programs?lang={{ language }}">{{ copy('Програми','Programmes') }} <span aria-hidden="true">↗</span></a>
 </div>
-<div class="cabinet-section-head"><h2>{{ copy('Ваш ритм','Your rhythm') }}</h2><span>{{ copy('Показники з’являться після перших занять','Metrics will appear after your first sessions') }}</span></div>
+<div data-today aria-live="polite">
+  <div class="cabinet-card today-message" data-today-message>
+    <h2 data-today-label>{{ copy('Завантажуємо розклад…','Loading your schedule…') }}</h2>
+    <a class="btn primary" data-today-plans hidden href="/plans?lang={{ language }}">{{ copy('Переглянути тарифи','View plans') }}</a>
+    <button data-today-retry type="button" hidden>{{ copy('Спробувати ще раз','Retry') }}</button>
+  </div>
+  <div class="cabinet-grid" data-today-content hidden>
+    <section class="cabinet-card workout-card today-focus">
+      <div class="workout-copy">
+        <div data-today-empty hidden>
+          <p class="eyebrow">{{ copy('Наступне заняття','Next session') }}</p>
+          <h2 data-waiting-title></h2>
+          <p data-waiting-note></p>
+          <a class="btn primary" href="/programs?lang={{ language }}">{{ copy('Відкрити програми','View programmes') }} <span aria-hidden="true">↗</span></a>
+        </div>
+        <div data-next hidden>
+          <p class="eyebrow" data-when></p>
+          <h2 data-workout-name></h2>
+          <p class="today-when"><time></time><span data-minutes></span></p>
+          <p data-workout-source></p>
+          <button class="primary" type="button" data-outline-toggle aria-expanded="false" aria-controls="today-outline"></button>
+        </div>
+      </div>
+      <figure class="today-portrait">
+        <img src="/static/images/studio-balance.jpg?v=ivan-2" alt="{{ copy('Іван Замуренко','Ivan Zamurenko') }}" width="3024" height="4032">
+        <figcaption>{{ copy('Фото','Photo') }} @dariphoto</figcaption>
+      </figure>
+    </section>
+    <aside class="cabinet-card today-program" data-main-program>
+      <p class="eyebrow" data-program-label></p>
+      <h2 data-program-name></h2>
+      <p data-program-note></p>
+      <a class="cabinet-text-link" href="/progress?lang={{ language }}">{{ copy('Мій прогрес','My progress') }} <span aria-hidden="true">→</span></a>
+    </aside>
+  </div>
+  <section id="today-outline" data-today-outline class="cabinet-card" aria-labelledby="outline-title" hidden>
+    <h2 id="outline-title">{{ copy('План заняття','Session outline') }}</h2>
+    <div data-blocks></div>
+  </section>
+  <div class="today-start" hidden data-start-panel>
+    <button type="button" data-start disabled aria-describedby="start-gate"></button>
+    <p id="start-gate">{{ copy('Поки можна переглянути вправи. Запис підходів ще недоступний.', 'You can preview the exercises. Set logging is not available yet.') }}</p>
+  </div>
+</div>
+<div class="cabinet-section-head"><h2>{{ copy('Мій ритм','My rhythm') }}</h2><span>{{ copy('Показники з’являться після перших занять','Metrics will appear after your first sessions') }}</span></div>
 {% include 'member/metrics.html' %}
-<section class="cabinet-card activity-card" aria-labelledby="activity-title"><div class="cabinet-card-head"><h2 id="activity-title">{{ copy('Карта регулярності','Consistency map') }}</h2><a class="cabinet-text-link" href="/progress?lang={{ language }}">{{ copy('Детальніше','Explore') }}<span aria-hidden="true">↗</span></a></div>{% include 'member/heatmap.html' %}</section>
-<p class="cabinet-footnote">{{ copy('Студія готується до відкриття. Запис тренувань ще недоступний.', 'The studio is getting ready to open. Workout logging is not available yet.') }}</p>
+<section class="cabinet-card activity-card" aria-labelledby="activity-title">
+  <div class="cabinet-card-head"><h2 id="activity-title">{{ copy('Карта регулярності','Consistency map') }}</h2>
+    <a class="cabinet-text-link" href="/progress?lang={{ language }}">{{ copy('Детальніше','Explore') }}<span aria-hidden="true">↗</span></a>
+  </div>
+  {% include 'member/heatmap.html' %}
+</section>
 {% endblock %}
+{% block scripts %}<script type="module" src="/static/js/features/member/today.js"></script>{% endblock %}

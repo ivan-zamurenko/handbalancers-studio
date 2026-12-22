@@ -62,7 +62,7 @@
   </section>
   <div class="library-tools" id="catalogue" tabindex="-1">
     {% if request.state.show_assignments | default(false) %}
-    <a class="btn" data-assign-link href="/coach/assignments/new?lang={{ language }}">{{ copy('Призначити учневі','Assign to a student') }} ↗</a>
+    <a class="btn" data-assign-link href="/coach/assignments/new?lang={{ language }}">{{ copy('Призначити учневі','Assign to a student') }} <span aria-hidden="true">↗</span></a>
     {% endif %}
     <a class="btn primary" data-new-program href="/programs/new?lang={{ language }}" hidden>{{ copy('+ Нова програма','+ New programme') }}</a>
     <div class="library-switch" role="group" aria-label="{{ copy('Джерело програм','Programme source') }}">
