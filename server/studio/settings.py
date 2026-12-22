@@ -26,6 +26,8 @@ class Settings(BaseModel):
     auth_client_attempts_per_minute: int = Field(default=10, ge=1, le=10)
     auth_account_attempts_per_minute: int = Field(default=10, ge=1, le=10)
     oauth_google_enabled: bool = False
+    training_write_ready: bool = False
+    weekly_human_review_ready: bool = False
     billing_enabled: bool = False
     stripe_price_essential: str = ""
     stripe_price_plus: str = ""

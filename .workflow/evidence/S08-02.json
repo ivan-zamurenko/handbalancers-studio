@@ -1,0 +1,39 @@
+{
+  "task_id": "S08-02",
+  "status": "done",
+  "changed_paths": [
+    "server/studio/planning/assignments.py",
+    "server/alembic/versions/0035_assignments.py",
+    "server/tests/integration/planning/test_primary_assignment.py",
+    "server/studio/accounts/coach_routes.py",
+    "server/alembic/env.py",
+    "tools/check_migrations.py",
+    "server/tests/integration/database/test_migration_baseline.py",
+    "server/tests/integration/onboarding/test_entitlement_projection.py",
+    "server/studio/settings.py",
+    ".env.example"
+  ],
+  "scope": "Тренер може призначити своєму клієнту з активним Pro/Pro+ одну спільну опубліковану програму. Заміна перевіряє план, ревізію та попередника й зберігає історію. Реалізовано POST у coach_routes з вимкненими за замовчуванням training_write та weekly_human_review. Схеми dev та test перевірено на 0035.",
+  "red": {
+    "command": "DOCKER_HOST=unix://$HOME/.colima/studio-s01/docker.sock DOCKER_CONTEXT=default .venv/bin/python -m tools.local_stack test .venv/bin/python -m pytest --import-mode=importlib -q --tb=short server/tests/integration/planning/test_primary_assignment.py -x",
+    "exit_code": 1,
+    "result": "test_one_current_primary повернув 404 замість 201. Після review окремі RED для закритої функції (201 замість 403) й повтору (відсутній current). Виправлено також FrozenInstanceError для 409 усередині транзакції."
+  },
+  "green": {
+    "command": "DOCKER_HOST=unix://$HOME/.colima/studio-s01/docker.sock DOCKER_CONTEXT=default .venv/bin/python -m tools.local_stack test .venv/bin/python -m pytest --import-mode=importlib -q --tb=short server/tests/integration/planning server/tests/integration/billing/test_tier_transitions.py server/tests/integration/database/test_auth_storage.py::test_model_matches_head server/tests/integration/database/test_migration_baseline.py server/tests/integration/onboarding/test_entitlement_projection.py server/tests/integration/onboarding/test_coach_access.py server/tests/unit/foundation/test_settings.py",
+    "exit_code": 0,
+    "result": "159 passed, одне попередження Starlette. З них перевірені конкурентне призначення, доступ тренера, відмова для чужого чи приватного джерела, закриті workflow, відновлення після втрати відповіді."
+  },
+  "regressions": [
+    "До review 189 passed із модулями програм. Після виправлень 33 passed включно з settings, потім 159 passed.",
+    "Наступна доступна ревізія 0035 замість зайнятої 0021. Оновлено реєстрацію ORM й очікуваний head у двох перевірках без змін інваріантів. Локальні migrate та verify для dev і test пройшли.",
+    "ruff check змінених Python-файлів, format --check чотирьох основних файлів, mypy server/studio (99), alembic heads і git diff --check пройшли. Старі службові файли env.py, test_migration_baseline та test_entitlement_projection мають відхилення форматування поза зміною."
+  ],
+  "review": "Повторний незалежний статичний розбір підтвердив закриття обох зауважень. Поточний стан на 409 доступний лише після перевірок авторизації й оплати.",
+  "unverified": [
+    "Тестові облікові записи, без production, реального платежу та робочого екрана призначення. Доступ до запису та перевірки тренером вимкнений до готовності супутніх функцій."
+  ],
+  "next_action": "S08-03 — межі тижнів і планові хвилини.",
+  "push_status": "pending_at_commit",
+  "base_sha": "487889bb9260369a253e7ebf74016e52bd8160a8"
+}

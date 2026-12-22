@@ -12,6 +12,7 @@ from studio.catalog.models import Exercise  # noqa: F401
 from studio.db import Base, include_migration_name
 from studio.media.permissions import ProcessingPermission  # noqa: F401
 from studio.migration_connection import migration_owner_username_matches
+from studio.planning.assignments import Assignment  # noqa: F401
 from studio.planning.models import TrainingPlan  # noqa: F401
 from studio.programs.blocks import WorkoutBlock  # noqa: F401
 from studio.programs.models import Program  # noqa: F401
