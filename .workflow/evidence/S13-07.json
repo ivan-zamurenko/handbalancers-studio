@@ -1,0 +1,33 @@
+{
+  "task_id": "S13-07",
+  "status": "done",
+  "changed_paths": [
+    "server/studio/billing/lifecycle.py",
+    "server/studio/planning/__init__.py",
+    "server/studio/planning/management.py",
+    "server/tests/integration/billing/test_tier_transitions.py",
+    "server/studio/billing/entitlements.py"
+  ],
+  "scope": "Сервер обирає режим ведення за чинною підпискою та доступністю функцій. Перевіряє зв’язок тренера з учнем, для старої пропозиції Plus повторно перевіряє власника, ревізію, політику й незмінний ідентифікатор дозволу. У billing/entitlements.py окремо позначено читання власного опублікованого відгуку і зчитування часу разом із версією підписки. Реальне застосування змін плану залишається в наступних задачах.",
+  "red": {
+    "command": "DOCKER_HOST=unix://$HOME/.colima/studio-s01/docker.sock DOCKER_CONTEXT=default .venv/bin/python -m tools.local_stack test .venv/bin/python -m pytest --import-mode=importlib -q --tb=short server/tests/integration/billing/test_tier_transitions.py --show-capture=no -x",
+    "exit_code": 1,
+    "result": "test_expiry_history_retained: missing published feedback read entitlement after expiry."
+  },
+  "green": {
+    "command": "DOCKER_HOST=unix://$HOME/.colima/studio-s01/docker.sock DOCKER_CONTEXT=default .venv/bin/python -m tools.local_stack test .venv/bin/python -m pytest --import-mode=importlib -q --tb=short server/tests/integration/billing server/tests/integration/analysis server/tests/integration/onboarding/test_entitlement_projection.py server/tests/integration/onboarding/test_coach_access.py server/tests/security/onboarding server/tests/contracts --show-capture=no server/tests/integration/programs server/tests/integration/catalog -x",
+    "exit_code": 0,
+    "result": "352 passed including 14 transition tests on PostgreSQL."
+  },
+  "regressions": [
+    "13 initial transition cases passed, 274 related checks before review.",
+    "ruff and mypy server/studio passed."
+  ],
+  "review": "Read-only review identified a stale state/time pair. -k effective_time failed [False] != [True]. Now one statement with statement_timestamp() in both coach and member preflight. Existing pure projection reader retained.",
+  "unverified": [
+    "Policy only. No planner mutations, history/feedback endpoints, real generation, human review delivery or live billing."
+  ],
+  "next_action": "S01-08 — перевірити окремі службові логіни dev/test. S07-07 та S14-02 наступні незалежні завдання.",
+  "push_status": "pending_at_commit",
+  "base_sha": "d7444664eae6d6ec6d63e4cd0e63f42256c0bf56"
+}

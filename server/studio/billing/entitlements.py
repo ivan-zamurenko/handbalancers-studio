@@ -4,7 +4,7 @@ from dataclasses import dataclass
 from datetime import datetime
 from uuid import UUID
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from studio.billing.catalog import PLANS
@@ -31,6 +31,7 @@ class Entitlements:
     capabilities: frozenset[str] = frozenset()
     can_read_own_profile: bool = True
     can_read_own_history: bool = True
+    can_read_own_published_feedback: bool = True
 
 
 def load_subscription(session: Session, actor: Actor) -> SubscriptionProjection | None:
@@ -40,6 +41,14 @@ def load_subscription(session: Session, actor: Actor) -> SubscriptionProjection 
     must bind the authenticated actor to RLS, then recheck for every paid command.
     This read is not a lock or an authorization receipt for a later transaction.
     """
+    timed = load_timed_subscription(session, actor)
+    return timed[0] if timed else None
+
+
+def load_timed_subscription(
+    session: Session, actor: Actor
+) -> tuple[SubscriptionProjection, datetime] | None:
+    """Compare the period at the same statement that saw this revision."""
     row = (
         session.execute(
             select(
@@ -49,12 +58,17 @@ def load_subscription(session: Session, actor: Actor) -> SubscriptionProjection 
                 Subscription.current_period_start,
                 Subscription.current_period_end,
                 Subscription.row_version,
+                func.statement_timestamp().label("observed_at"),
             ).where(Subscription.user_id == actor.user_id)
         )
         .mappings()
         .one_or_none()
     )
-    return SubscriptionProjection(**row) if row is not None else None
+    if row is None:
+        return None
+    data = dict(row)
+    observed_at = data.pop("observed_at")
+    return SubscriptionProjection(**data), observed_at
 
 
 def evaluate_entitlements(
