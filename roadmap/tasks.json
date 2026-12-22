@@ -9407,6 +9407,73 @@
         "docs/decisions.md",
         "docs/frontend.md"
       ]
+    },
+    {
+      "id": "S05-10",
+      "stage": "05",
+      "order": 41.97,
+      "slug": "route",
+      "title": "Маршрут і вибір програми",
+      "goal": "Чотири зрозумілі рівні, чотири формати супроводу і робочий макет заняття на фото Івана.",
+      "module": "public",
+      "kind": "e2e",
+      "depends_on": [
+        "S05-09"
+      ],
+      "gates": [],
+      "files": [
+        "roadmap/tasks/S05-10_route.md",
+        "roadmap/tasks.json",
+        "docs/decisions.md",
+        "docs/content/market-and-routes.md",
+        "server/studio/public/routes.py",
+        "server/studio/public/levels.py",
+        "server/templates/public/index.html",
+        "server/templates/public/levels.html",
+        "server/templates/public/plan_cards.html",
+        "server/templates/member/subscription.html",
+        "server/static/css/school.css",
+        "server/static/css/billing.css",
+        "server/static/js/features/public/levels.js",
+        "tests/e2e/s05-10-route.spec.js",
+        "tests/e2e/s05-03-public-pages.spec.js",
+        "tools/previews/training-flow/app.js",
+        "tools/previews/training-flow/flow.css",
+        "tools/previews/training-flow/export-route.mjs",
+        "server/static/js/features/billing/checkout.js",
+        "tests/e2e/s13-08-billing-ui-flow.spec.js",
+        "tests/e2e/onboarding-entry.spec.js"
+      ],
+      "test_file": "tests/e2e/s05-10-route.spec.js",
+      "test_cases": [
+        {
+          "name": "four_routes",
+          "expected": "Чотири рівні за метою і вмінням з мінімумом на старті та прикладом заняття."
+        },
+        {
+          "name": "support",
+          "expected": "Однакові чотири пакети й ціни незалежно від рівня. Видно відмінність ШІ та роботи Івана."
+        },
+        {
+          "name": "accessible",
+          "expected": "Клавіатура, мовний перемикач, обидві теми та вузький екран зберігають вибраний рівень."
+        },
+        {
+          "name": "route_demo",
+          "expected": "Десктопний макет відкриває Маршрут, фотографії лише власника. Навігація і приклад працюють без мережі."
+        }
+      ],
+      "api": "Без зміни доступу та API.",
+      "db": "Без зміни схеми.",
+      "notes": "Поточний пріоритет власника.",
+      "command": "npx playwright test tests/e2e/s05-10-route.spec.js",
+      "commit": "feat(public): [S05-10] route and coaching options",
+      "status": "todo",
+      "migration_id": null,
+      "card": "roadmap/tasks/S05-10_route.md",
+      "read": [
+        "docs/decisions.md"
+      ]
     }
   ]
 }

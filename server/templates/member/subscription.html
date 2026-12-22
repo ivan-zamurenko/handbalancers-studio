@@ -2,7 +2,7 @@
 {% block title %}{{ copy('Підписка','Subscription') }} · Handbalancer’s Studio{% endblock %}
 {% block head %}{{ super() }}<link rel="stylesheet" href="/static/css/billing.css">{% endblock %}
 {% block member_content %}
-<div class="cabinet-page-head"><p class="eyebrow">{{ copy('Ваш пакет','Your plan') }}</p><h1>{{ copy('Практика у вашому ритмі.','Practice at your pace.') }}</h1><p>{{ copy('Оберіть пакет і керуйте підпискою в одному місці.','Choose a plan and manage your subscription in one place.') }}</p></div>
+<div class="cabinet-page-head"><p class="eyebrow">{{ copy('Ваш пакет','Your plan') }}</p><h1>{{ copy('Ваша підписка','Your subscription') }}</h1><p>{{ copy('Оберіть пакет і керуйте підпискою в одному місці.','Choose a plan and manage your subscription in one place.') }}</p></div>
 <section class="billing-layout" data-billing-page data-enabled="{{ 'true' if billing_available else 'false' }}">
   <div class="billing-notice">{{ copy('Тестова оплата. Реальні кошти не списуються. Програми й запис тренувань ще готуються.','Test payments. No real money is charged. Programmes and workout logging are still being prepared.') }}</div>
   <section class="cabinet-card billing-current" aria-labelledby="subscription-heading">
@@ -14,7 +14,9 @@
   <form class="billing-form" data-billing-form hidden>
     <fieldset class="billing-plans"><legend>{{ copy('Оберіть пакет','Choose your plan') }}</legend>
       {% for code, name, cents, uk_tag, en_tag, uk_items, en_items in plans %}
-      <label class="billing-plan"><input type="radio" name="plan_code" value="{{ code }}" required><span class="billing-plan-name">{{ name }}</span><span class="billing-price">€{{ '%.2f' | format(cents / 100) }}<small>{{ copy('/ місяць','/ month') }}</small></span><span class="billing-plan-note">{{ copy(uk_tag,en_tag) }}</span></label>
+      <label class="billing-plan"><input type="radio" name="plan_code" data-monthly-minor="{{ cents }}" value="{{ code }}" required><span class="billing-plan-name">{{ name }}</span><span class="billing-price">€{{ '%.2f' | format(cents / 100) }}<small>{{ copy('/ місяць','/ month') }}</small></span><span class="billing-plan-note">{{ copy(uk_tag,en_tag) }}</span>
+        <span class="billing-benefits">{% for feature in uk_items %}<span>{{ copy(feature,en_items[loop.index0]) }}</span>{% endfor %}</span>
+      </label>
       {% endfor %}
     </fieldset>
     <div class="cabinet-card billing-confirm">

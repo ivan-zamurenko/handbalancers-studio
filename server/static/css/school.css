@@ -62,3 +62,102 @@
   .school .public-status { margin-top: 14px; }
   .sample .practice-path li { font-size: 12px; }
 }
+
+/* The four programme choices use the same numbered path as a practice session. */
+.school { padding-block: clamp(32px, 3.8vw, 64px); }
+.school h1 { font-weight: 580; letter-spacing: -.06em; font-size: clamp(46px, 5.1vw, 76px); text-wrap: balance; }
+.school h1 span { font-family: Georgia, 'Times New Roman', serif; font-weight: 400; font-style: italic; letter-spacing: -.045em; }
+.school .hero-description { max-width: 43ch; line-height: 1.55; }
+.school-portrait { width: min(100%, 418px); }
+.school .school-links { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 24px; font-size: 15px; }
+.school-links a, .route-next { text-underline-offset: 5px; }
+.school-links a { display: inline-flex; align-items: center; min-height: 44px; }
+.school-links span { color: var(--muted); }
+.school .public-status { margin-top: 0; font-size: 13px; }
+.school .school-actions a.primary, .route-next { gap: 24px; border-radius: 8px; }
+.school .school-actions a.primary:hover, .route-next:hover { background: var(--button); color: var(--button-text); }
+.school .school-actions a:last-child { text-decoration: none; }
+.school .school-actions a:last-child:hover { text-decoration: underline; }
+.routes { border-top: 1px solid var(--line); padding-block: clamp(44px, 5vw, 80px); }
+.route-heading { display: grid; grid-template-columns: 1.3fr 1fr; align-items: end; gap: 24px; }
+.route-heading .eyebrow, .route-entry .eyebrow { color: var(--accent); margin: 0; font-weight: 600; }
+.route-heading h2 { font-size: clamp(34px, 3.8vw, 54px); line-height: 1.12; font-weight: 550; letter-spacing: -.045em; margin: 16px 0 0; }
+.route-heading > p { margin: 0; color: var(--muted); max-width: 47ch; font-size: 17px; line-height: 1.52; justify-self: end; }
+.route-rail { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin: 36px 0 28px; }
+.route-choice { display: flex; align-items: center; gap: 14px; padding: 16px 4px 20px; border-bottom: 2px solid var(--line); text-decoration: none; }
+.route-number { display: grid; flex: 0 0 38px; height: 38px; place-items: center; border: 1px solid var(--line); color: var(--muted); border-radius: 50%; font-size: 14px; font-variant-numeric: tabular-nums; }
+.route-choice strong, .route-choice small { display: block; }
+.route-choice strong { font-size: clamp(17px, 1.38vw, 21px); letter-spacing: -.03em; font-weight: 550; }
+.route-choice small { margin-top: 5px; font-size: 14px; color: var(--muted); }
+.route-choice:is(:hover,[aria-selected=true]) { border-color: var(--accent); color: var(--accent); }
+.route-choice[aria-selected=true] .route-number { background: var(--accent); color: var(--button-text); border-color: var(--accent); }
+.route-detail { display: grid; grid-template-columns: minmax(0,.91fr) minmax(0,1.09fr); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: var(--surface); }
+.route-detail[hidden] { display: none; }
+.route-detail + .route-detail { margin-top: 16px; }
+.route-entry, .route-sessions { padding: clamp(24px, 3.1vw, 48px); }
+.route-entry { display: flex; flex-direction: column; align-items: start; background: var(--soft); }
+.route-entry h3 { margin: 18px 0; font-size: clamp(30px, 3vw, 43px); letter-spacing: -.045em; font-weight: 550; line-height: 1.11; text-wrap: balance; }
+.route-minimum { font-size: 18px; line-height: 1.52; margin: 0; }
+.route-outcome { color: var(--muted); line-height: 1.52; font-size: 15px; margin: 14px 0 28px; }
+.route-next { margin-top: auto; display: inline-flex; align-items: center; justify-content: center; min-height: 50px; background: var(--accent); color: var(--button-text); padding: 13px 20px; font-weight: 550; text-decoration: none; }
+.route-sessions h4 { margin: 0 0 20px; font-size: 21px; font-weight: 550; letter-spacing: -.02em; }
+.route-sessions details { border-top: 1px solid var(--line); }
+.route-sessions details:last-child { border-bottom: 1px solid var(--line); }
+.route-sessions summary { display: grid; grid-template-columns: 24px 1fr 18px; gap: 15px; align-items: center; list-style: none; cursor: pointer; min-height: 64px; padding-block: 14px; }
+.route-sessions summary::-webkit-details-marker { display:none; }
+.route-sessions summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+.route-sessions summary strong { font-weight: 500; font-size: 17px; line-height: 1.4; }
+.route-sessions summary span { color: var(--muted); font-size: 14px; font-variant-numeric: tabular-nums; }
+.route-sessions summary::after { content: '+'; color: var(--accent); font-size: 22px; text-align: center; font-weight: 400; }
+.route-sessions details[open] summary::after { content: '−'; }
+.route-sessions details[open] strong, .route-sessions summary:hover strong { color: var(--accent); }
+.route-sessions details p { margin: -2px 20px 24px 39px; color: var(--muted); font-size: 16px; line-height: 1.55; }
+.plans-section .section-heading { margin-bottom: 24px; }
+.plans-section .catalogue-note { line-height:1.55; font-size: 17px; }
+.plans-section .plan-top { justify-content: space-between; min-height: 36px; }
+.plans-section .plan-card { padding: 24px; border-radius: 12px; }
+.plans-section .plan-card:has(input:checked) { background: var(--soft); transform: none; box-shadow: inset 0 0 0 1px var(--accent); }
+.plan-indicator { border: 1px solid var(--muted); border-radius: 50%; width: 20px; height: 20px; }
+.plan-card:has(input:checked) .plan-indicator { border: 6px solid var(--accent); }
+.plan-card:has(input:checked) .choice-empty, .plan-card:not(:has(input:checked)) .choice-set { display: none; }
+.plans-section .plan-description { color: var(--text); margin: 16px 0 20px; line-height: 1.5; }
+.plans-section .trial-label { margin-top: 16px; font-size: 14px; }
+.plans-section .plan-choice { font-weight: 550; }
+.plan-features .checkmark { color: var(--accent); }
+@media (max-width: 1000px) {
+  .route-choice { gap: 8px; }
+  .route-number { flex-basis: 30px; height: 30px; font-size: 13px; }
+  .route-detail { grid-template-columns: 1fr 1fr; }
+  .route-sessions summary { gap: 8px; }
+  .route-sessions details p { margin-left: 32px; }
+}
+@media (max-width: 760px) {
+  .school h1 { font-size: clamp(32px, 9.6vw, 54px); }
+  .school .school-links { gap: 0 12px; margin-top: 10px; font-size: 14px; }
+  .school-links span { display: none; }
+  .route-heading, .route-detail { grid-template-columns: 1fr; gap: 0; }
+  .route-heading > p { justify-self: start; margin-top: 14px; font-size: 16px; }
+  .route-rail { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 14px; margin: 20px 0; }
+  .route-choice { display: block; padding: 12px 0; }
+  .route-choice strong { font-size: 16px; }
+  .route-choice small { font-size: 13px; line-height: 1.4; }
+  .route-number { width: 29px; height: 29px; margin-bottom: 8px; }
+  .route-entry,.route-sessions { padding: 22px 18px; }
+  .route-minimum { font-size: 16px; }
+  .route-sessions details p { margin: 0 0 20px; font-size: 15px; }
+  .route-sessions summary strong { font-size: 16px; }
+  .route-sessions h4 { font-size:19px; }
+}
+.plans-section { padding-top: clamp(42px,4vw,70px); }
+.plans-section .goals-link { margin-bottom: 20px; }
+.plans-section .plan-features { gap: 10px; padding-bottom: 22px; }
+.plans-section .plan-description { margin-bottom: 8px; }
+.plans-section .price { letter-spacing: -.04em; }
+.plans-section .currency { margin-left: 5px; font-size: .68em; }
+.plans-section .plan-action { margin-top: 24px; }
+.plans-section .trial-terms { font-size: 14px; }
+.plans-section .plan-top,.plans-section .plan-name { line-height: 1.2; }
+@media (max-width: 560px) {
+  .plans-section .plans-grid { grid-template-columns: minmax(0,1fr); }
+  .plans-section .plan-card { padding: 20px; }
+}

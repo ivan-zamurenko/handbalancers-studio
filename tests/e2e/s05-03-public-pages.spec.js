@@ -75,12 +75,12 @@ for (const width of [390, 1440]) for (const theme of ['light', 'dark']) {
     await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
     await page.reload();
     await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
-    await expect(page.getByRole('heading', { level: 1 })).toContainText('Рухатися вільніше.');
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('Біля стіни стою.');
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     await openMenuOnPhone(page);
     await page.getByRole('link', { name: 'EN', exact: true }).click();
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
-    await expect(page.getByRole('heading', { level: 1 })).toContainText('Move more freely.');
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('I can hold at the wall.');
     await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -104,7 +104,7 @@ test('public copy and prices work without JavaScript', async ({ browser }) => {
   const context = await browser.newContext({ javaScriptEnabled: false });
   const page = await context.newPage();
   await page.goto('http://127.0.0.1:8765/');
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('Рухатися вільніше.');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Біля стіни стою.');
   await expect(page.locator('[data-plan="plus"]')).toContainText('49,99');
   await expect(page.locator('noscript p')).toContainText('JavaScript');
   await context.close();
@@ -113,7 +113,7 @@ test('public copy and prices work without JavaScript', async ({ browser }) => {
 test('plans heading and keyboard selection; unknown saved choice falls back safely', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('studio:public:plan', '__proto__'));
   await page.goto('/plans?lang=en');
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Your goals. My attention.');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Who helps with your plan?');
   const plus = page.getByRole('radio', { name: 'Plus', exact: true });
   await expect(plus).toBeChecked();
   await plus.focus();

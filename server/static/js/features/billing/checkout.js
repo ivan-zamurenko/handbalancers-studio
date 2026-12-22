@@ -1,7 +1,8 @@
 // Only presentation state is browser-owned. Subscription/owner/price come from the server.
 const $=selector=>document.querySelector(selector);
 const names={essential:'Essential',plus:'Plus',pro:'Pro','pro-plus':'Pro+'};
-const prices={essential:'19.99',plus:'49.99',pro:'179.99','pro-plus':'299.99'};
+const prices=Object.fromEntries([...document.querySelectorAll('[data-monthly-minor]')].map(radio =>
+ [radio.value,(Number(radio.dataset.monthlyMinor)/100).toFixed(2)]));
 const english=()=>document.documentElement.lang==='en';
 const text=(uk,en)=>english()?en:uk;
 const page=$('[data-billing-page]');
@@ -19,7 +20,25 @@ async function request(path,options={}){
  if(!response.ok)throw new Error('Unavailable');
  return response.json();
 }
-function active(sub){return sub&&['active','trialing'].includes(sub.status)&&Date.parse(sub.current_period_end)>Date.now();}
+function active(sub){
+ const now=Date.now();
+ return sub && Object.hasOwn(names,sub.plan_code)
+   && (sub.status==='active'||(sub.status==='trialing'&&['essential','plus'].includes(sub.plan_code)))
+   && Date.parse(sub.current_period_start)<=now && now<Date.parse(sub.current_period_end);
+}
+function canBuy(summary) {
+ const sub=summary.subscription;
+ return !summary.active_attempt && (!sub || ['canceled','incomplete_expired'].includes(sub.status));
+}
+function periodText(sub, hasAccess) {
+ if(!sub)return '';
+ const start=Date.parse(sub.current_period_start),end=Date.parse(sub.current_period_end);
+ const date=new Intl.DateTimeFormat(english()?'en-GB':'uk-UA',{dateStyle:'medium'});
+ if(start>Date.now()&&['active','trialing'].includes(sub.status))return text('Початок періоду ','Period starts ')+date.format(start);
+ if(!Number.isFinite(end))return '';
+ if(hasAccess)return text('Діє до ','Valid until ')+date.format(end);
+ return (end<=Date.now()?text('Період завершився ','Period ended '):text('Кінець періоду ','Period ends '))+date.format(end);
+}
 function render(){
  if(!$('[data-billing-error]').hidden)showError();
  if(page&&summary){
@@ -28,12 +47,12 @@ function render(){
   const badge=$('[data-subscription-state]');
   badge.dataset.state=!hasAccess?'inactive':Date.parse(sub.current_period_end)-Date.now()<=5*86400000?'expiring':'active';
   badge.textContent=hasAccess?(sub.status==='trialing'?text('Пробний період','Trial'):text('Активна','Active')):text('Неактивна','Inactive');
-  $('[data-subscription-date]').textContent=sub?`${hasAccess?text('Діє до','Valid until'):text('Кінець періоду','Period ended')} ${new Intl.DateTimeFormat(english()?'en-GB':'uk-UA',{dateStyle:'medium'}).format(new Date(sub.current_period_end))}`:'';
+  $('[data-subscription-date]').textContent=periodText(sub,hasAccess);
   $('[data-billing-portal]').hidden=!summary.portal_available;
   const attempt=summary.active_attempt;
   $('[data-active-attempt]').hidden=!attempt;
   if(attempt&&validId(attempt.id))$('[data-active-link]').href=`/billing/checkout/${attempt.id}?lang=${english()?'en':'uk'}`;
-  $('[data-billing-form]').hidden=!!attempt||hasAccess;
+  $('[data-billing-form]').hidden=!canBuy(summary);
   for(const radio of document.querySelectorAll('[name=plan_code]')){radio.checked=radio.value===selected;radio.disabled=busy||!!pending;}
   const trial=summary.trial_available&&['essential','plus'].includes(selected);
   $('[data-trial-terms]').textContent=trial?text(`7 днів безкоштовно з карткою, потім €${prices[selected]} щомісяця. Один пробний період на акаунт.`,`7 days free with a card, then €${prices[selected]} monthly. One trial per account.`):text(`€${prices[selected]} щомісяця. Без пробного періоду.`,`€${prices[selected]} monthly. No trial period.`);
@@ -42,7 +61,7 @@ function render(){
  }
  if(statusPage&&payment){
   $('[data-payment-plan]').textContent=names[payment.plan_code]||'—';
-  const confirmed=payment.state==='completed'&&active(summary?.subscription);
+  const confirmed=payment.state==='completed'&&active(summary?.subscription)&&summary.subscription.plan_code===payment.plan_code;
   const ended=['expired','failed'].includes(payment.state);
   statusPage.dataset.state=confirmed?'active':ended?'inactive':'pending';
   $('[data-payment-message]').textContent=confirmed?text('Підписку підтверджено. Дякуємо!','Your subscription is confirmed. Thank you!'):ended?text('Спроба оплати завершилася без покупки. Можна повернутися до вибору пакета.','This payment attempt ended without a purchase. You can return to the plan selection.'):payment.state==='open'?text('Оплату ще не завершено. Продовжіть на сторінці Stripe.','Payment is not complete yet. Continue on Stripe.'):payment.state==='completed'?text('Цю покупку підтверджено раніше. Поточний стан підписки дивіться в кабінеті.','This purchase was confirmed earlier. Check your current subscription in your studio.'):text('Очікуємо підтвердження Stripe. Це може зайняти трохи часу.','Waiting for Stripe confirmation. This may take a little time.');
@@ -90,7 +109,7 @@ async function beginCheckout(intent){
  finally{busy=false;if(revision===generation)render();}
 }
 $('[data-billing-form]')?.addEventListener('submit',event=>{
- event.preventDefault();if(!summary||!$('[data-billing-consent]').checked)return;
+ event.preventDefault();if(!summary||!canBuy(summary)||!$('[data-billing-consent]').checked)return;
  beginCheckout(pending??{key:crypto.randomUUID(),plan:selected});
 });
 $('[data-retry-checkout]')?.addEventListener('click',()=>{

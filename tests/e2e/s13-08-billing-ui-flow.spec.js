@@ -35,12 +35,23 @@ test('cancel_recoverable restores original plan and hosted session',async({page}
  await expect(page.locator('[data-payment-state]')).not.toHaveAttribute('data-state','active');
 });
 
-for(const [status,days,semantic] of [['active',10,'active'],['trialing',3,'expiring'],['active',-1,'inactive'],['past_due',10,'inactive']])test(`status uses server projection ${status} ${days}`,async({page})=>{
- const summary={...baseSummary(),portal_available:true,subscription:{plan_code:'pro',status,current_period_end:future(days)}};
+for(const [code,status,start,days,semantic] of [
+ ['pro','active',-2,10,'active'],['plus','trialing',-1,3,'expiring'],
+ ['pro','active',-4,-1,'inactive'],['pro','past_due',-2,10,'inactive'],
+ ['pro','trialing',-1,3,'inactive'],['pro-plus','trialing',-1,3,'inactive'],
+ ['essential','active',2,14,'inactive'],['plus','canceled',-7,-3,'inactive'],
+])test(`status uses server projection ${code} ${status} ${days}`,async({page})=>{
+ const summary={...baseSummary(),portal_available:true,subscription:{plan_code:code,status,current_period_start:future(start),current_period_end:future(days)}};
  await page.addInitScript(()=>localStorage.setItem('studio:subscription','active'));
  await setup(page,'/subscription',summary);
  await expect(page.locator('[data-subscription-state]')).toHaveAttribute('data-state',semantic);
- await expect(page.locator('[data-subscription-plan]')).toHaveText('Pro');
+ await expect(page.locator('[data-billing-form]')).toBeVisible({visible:status==='canceled'});
+ if(start>0) {
+  await expect(page.locator('[data-subscription-date]')).toContainText('Початок періоду');
+  await page.locator('.locale-nav a[lang=en]').click();
+  await expect(page.locator('[data-subscription-date]')).toContainText('Period starts');
+ }
+ await expect(page.locator('[data-subscription-plan]')).toHaveText(({pro:'Pro',plus:'Plus','pro-plus':'Pro+',essential:'Essential'})[code]);
 });
 
 test('Checkout timeout keeps idempotency key, selected plan and consent for retry',async({page})=>{
@@ -119,7 +130,7 @@ test('confirmation needs completed attempt AND active server subscription',async
  const summary={...baseSummary(),subscription:null};
  await setup(page,checkout,summary,()=>attempt('completed'));
  await expect(page.locator('[data-payment-state]')).not.toHaveAttribute('data-state','active');
- summary.subscription={plan_code:'plus',status:'trialing',current_period_end:future(7)};
+ summary.subscription={plan_code:'plus',status:'trialing',current_period_start:future(-1),current_period_end:future(7)};
  await page.locator('[data-refresh-billing]').click();
  await expect(page.locator('[data-payment-state]')).toHaveAttribute('data-state','active');
 });
@@ -153,7 +164,7 @@ for(const path of ['/dashboard','/progress','/profile'])for(const width of [320,
 
 for(const width of [390,1440])for(const theme of ['light','dark'])test(`payment success and error visuals ${width} ${theme}`,async({page})=>{
  await page.setViewportSize({width,height:950});
- const summary={...baseSummary(),portal_available:true,subscription:{plan_code:'plus',status:'trialing',current_period_end:future(3)}};
+ const summary={...baseSummary(),portal_available:true,subscription:{plan_code:'plus',status:'trialing',current_period_start:future(-1),current_period_end:future(3)}};
  await setup(page,'/subscription',summary);
  await expect(page.locator('[data-subscription-state]')).toHaveAttribute('data-state','expiring');
  await page.evaluate(t=>document.dispatchEvent(new CustomEvent('studio:theme-select',{detail:t})),theme);
@@ -176,7 +187,7 @@ test('webhook commit between status reads confirms automatically',async({page})=
  const summary={...baseSummary(),subscription:null};
  await setup(page,checkout,summary,()=>{
   // Provider confirmation and projection commit together while the page is loading.
-  summary.subscription={plan_code:'plus',status:'trialing',current_period_end:future(7)};
+  summary.subscription={plan_code:'plus',status:'trialing',current_period_start:future(-1),current_period_end:future(7)};
   return attempt('completed');
  });
  await expect(page.locator('[data-payment-state]')).toHaveAttribute('data-state','active');

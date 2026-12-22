@@ -41,7 +41,7 @@ for(const width of [390,1440]) test(`language and theme preserve step, DOM and a
   await locale(page,'en');
   await expect(page.getByRole('radio',{name:'Pro',exact:true})).toBeChecked();
   await expect(page.locator('[data-continue-plan]')).toHaveText('Continue with Pro');
-  await expect(page.locator('[data-plan=pro]')).toContainText('Personal weekly review');
+  await expect(page.locator('[data-plan=pro]')).toContainText('Personal weekly video review');
 });
 
 test('profile language preserves unsaved names, answers, revision and active step',async({page})=>{

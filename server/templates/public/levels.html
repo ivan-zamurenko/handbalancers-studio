@@ -1,0 +1,37 @@
+<section id="directions" class="routes wrap" aria-labelledby="directions-title">
+  <div class="route-heading">
+    <div><p class="eyebrow">{{ copy('Програми · 4 рівні','Programs · 4 levels') }}</p>
+      <h2 id="directions-title">{{ copy('Що ви вже вмієте?', 'Where are you starting?') }}</h2>
+    </div>
+    <p>{{ copy('Оберіть найближчий опис. Для кожного рівня є свій старт і приклади занять.', 'Pick the description that fits. Each level has its own starting point and sample sessions.') }}</p>
+  </div>
+  <div class="route-rail" data-route-rail aria-label="{{ copy('Рівень програми','Program level') }}">
+    {% for level in levels %}
+    <a class="route-choice" id="choice-{{ loop.index }}" data-route-choice href="#level-{{ loop.index }}">
+      <span class="route-number">0{{ loop.index }}</span>
+      <span><strong>{{ copy(*level.label) }}</strong><small>{{ copy(*level.goal) }}</small></span>
+    </a>
+    {% endfor %}
+  </div>
+  {% for level in levels %}
+  <article class="route-detail" id="level-{{ loop.index }}" data-route-panel aria-labelledby="choice-{{ loop.index }}">
+    <div class="route-entry">
+      <p class="eyebrow">{{ copy('Рівень','Level') }} 0{{ loop.index }}</p>
+      <h3>{{ copy(*level.title) }}</h3>
+      <p class="route-minimum" data-minimum>{{ copy(*level.minimum) }}</p>
+      <p class="route-outcome">{{ copy(*level.outcome) }}</p>
+      <a class="route-next" href="#plans">{{ copy('Обрати супровід','Choose support') }}<span aria-hidden="true">↓</span></a>
+    </div>
+    {% set number = loop.index %}
+    <div class="route-sessions">
+      <h4>{{ copy('Над чим хочете працювати?', 'Which skill interests you?') if loop.last else copy('Перші три заняття','Your first three sessions') }}</h4>
+      {% for name, body in level.sessions %}
+      <details name="sessions-{{ number }}" {% if loop.first %}open{% endif %}>
+        <summary><span>0{{ loop.index }}</span><strong>{{ copy(*name) }}</strong></summary>
+        <p>{{ copy(*body) }}</p>
+      </details>
+      {% endfor %}
+    </div>
+  </article>
+  {% endfor %}
+</section>

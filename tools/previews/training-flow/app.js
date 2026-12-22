@@ -42,6 +42,7 @@ function loadDemo(type){
 }
 if(q.has('demo'))loadDemo(q.get('demo'));
 function infoArt(index=1,{overlay=false,label=true}={}){
+  if(variant===3&&index===2)return `<div class="route-photo">${linePhoto()}</div>`;
   return `<div class="art-stage">${label?`<span class="art-caption">${t('Схема виконання','Movement illustration')}</span>`:''}${pose(exercises[index].kind,{overlay})}<span class="art-foot">${t('Ілюстрація · демодані','Illustration · demo data')}</span></div>`;
 }
 function exerciseList({controls=false,table=false,future=false}={}){
@@ -131,7 +132,8 @@ function workout(){
   if(session.status==='finished')return homework();
   const i=currentIndex(),ex=exercises[i],done=session.logs.length===8;
   const blocked=session.status==='paused'||(unified&&restRemaining(session)>0);
-  const content=`<div class="movement-demo panel media-panel">${infoArt(i)}<div class="media-footer"><span>${t('Приклад виконання','Exercise demonstration')}</span>${btn(icon('play'),'preview','icon-button',`data-index="${i}" aria-label="${t('Переглянути приклад','View demonstration')}"`)}</div></div>`;
+  const isPhoto=variant===3&&i===2;
+  const content=`<div class="movement-demo panel media-panel">${infoArt(i)}<div class="media-footer"><span>${isPhoto?t('Розбір Івана · лінія тіла','Ivan’s review · body line'):t('Приклад виконання','Exercise demonstration')}</span>${btn(isPhoto?'<span aria-hidden="true">↗</span>':icon('play'),'preview','icon-button',`data-index="${i}" aria-label="${t('Переглянути приклад','View demonstration')}"`)}</div></div>`;
   const input=`<section class="panel set-card"><div class="panel-top"><p class="eyebrow">${done?t('УСІ ПІДХОДИ ЗАПИСАНІ','ALL SETS RECORDED'):t(`ПІДХІД ${session.logs.length%2+1} ІЗ 2`,`SET ${session.logs.length%2+1} OF 2`)}</p>${pill(t('Ціль','Target')+` ${ex.target} ${t('с','sec')}`)}</div>${done?`<h2>${t('Практику завершено.','Your practice is complete.')}</h2><p class="body-copy">${t('Перевірте підсумок і додайте записи, які хочете надіслати.','Review your summary and add any recordings you want to submit.')}</p>${btn(t('До підсумку','Review summary'),'finish','primary')}`:`<form id="set-form"><label for="actual">${t('Скільки секунд виконали?','How many seconds did you complete?')}</label><div class="result-field"><input id="actual" name="actual" inputmode="decimal" type="number" min="0" max="600" step="any" value="${escape(session.draft)}" placeholder="${unified?'—':ex.target}" ${blocked?'disabled':''}><span>${t('секунд','seconds')}</span></div><p class="small">${t('Запишіть фактичний результат, навіть якщо він менший за ціль.','Record what you actually completed, even if it is below the target.')}</p><p class="field-error" id="input-error" role="alert"></p><button class="primary save-next" type="submit" ${blocked?'disabled':''}>${unified?t('Зберегти підхід','Save set'):t('Зберегти й далі','Save and continue')}</button></form>${unified?'':btn(t('Пропустити підхід','Skip this set'),'skip','text-button',session.status==='paused'?'disabled':'')}`}</section>`;
   const cue=`<section class="panel soft cue"><p class="eyebrow">${t('ОДНА ПІДКАЗКА','ONE CUE')}</p><p>${t(ex.focus)}</p></section>`;
   const upload=`<div class="recording-row">${videoButton(i)}<span class="small">${t('Можна додати після заняття','You can add it after your session')}</span></div>`;
@@ -250,7 +252,7 @@ app.addEventListener('click',e=>{
     if(a==='attach'){dispatch({type:'video',index:Number(b.dataset.index),quality:b.dataset.quality});render(`[data-action=video][data-index="${b.dataset.index}"]`);}
     if(a==='preview'){
       previewIndex=Number(b.dataset.index);
-      const photo=unified&&previewIndex===2;
+      const photo=(unified||variant===3)&&previewIndex===2;
       const media=photo?linePhoto():infoArt(previewIndex);
       const caption=photo?t('Фото Івана. Розбір стійки на блоках.','Ivan’s photo. Handstand alignment on blocks.'):t('Схематичний приклад. У продукті тут буде відео тренера.','Schematic demonstration. The product will show a coach video here.');
       showDialog(`${dialogHead(t(exercises[previewIndex].name))}${media}<p class="body-copy">${t(exercises[previewIndex].focus)}</p><p class="small">${caption}</p>${btn(t('Зрозуміло','Got it'),'close-dialog','primary')}`);

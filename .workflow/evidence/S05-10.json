@@ -1,0 +1,51 @@
+{
+  "task_id": "S05-10",
+  "status": "done",
+  "changed_paths": [
+    "roadmap/tasks/S05-10_route.md",
+    "roadmap/tasks.json",
+    "docs/decisions.md",
+    "docs/content/market-and-routes.md",
+    "server/studio/public/routes.py",
+    "server/studio/public/levels.py",
+    "server/templates/public/index.html",
+    "server/templates/public/levels.html",
+    "server/templates/public/plan_cards.html",
+    "server/templates/member/subscription.html",
+    "server/static/css/school.css",
+    "server/static/css/billing.css",
+    "server/static/js/features/public/levels.js",
+    "tests/e2e/s05-10-route.spec.js",
+    "tests/e2e/s05-03-public-pages.spec.js",
+    "tools/previews/training-flow/app.js",
+    "tools/previews/training-flow/flow.css",
+    "tools/previews/training-flow/export-route.mjs",
+    "server/static/js/features/billing/checkout.js",
+    "tests/e2e/s13-08-billing-ui-flow.spec.js",
+    "tests/e2e/onboarding-entry.spec.js"
+  ],
+  "scope": "Вибрано «Маршрут». Чотири рівні окремо від чотирьох форматів супроводу. Сторінки школи, тарифів та підписки, автономний приклад і пояснення цін. Локальні матеріали курсу залишаються приватними.",
+  "red": {
+    "command": "npx playwright test tests/e2e/s05-10-route.spec.js",
+    "exit_code": 1,
+    "result": "Немає посилання hero на #directions. Далі окремі RED для назв занять курсу та недоступного з клавіатури заняття. S13-08 виявив хибний доступ trial Pro/Pro+ та купівлю до початку попередньої підписки."
+  },
+  "green": {
+    "command": "npx playwright test tests/e2e/s05-10-route.spec.js tests/e2e/s13-08-billing-ui-flow.spec.js tests/e2e/onboarding-entry.spec.js tests/e2e/s05-03-public-pages.spec.js",
+    "exit_code": 0,
+    "result": "72 passed після виправлення теми перемикачів, фокусу й текстів."
+  },
+  "regressions": [
+    "Повний Playwright 257 passed до останніх косметичних правок. 941 серверних тестів пройшли на схемі 0037 до уточнення описів перших трьох занять. Ruff, mypy для 102 файлів, roadmap validate й git diff --check пройшли.",
+    "Візуально 1440/390/320 UA/EN у двох темах. Головна, всі рівні з закритими й відкритими прикладами, зразок розбору, тарифи, вікно вибору, кабінет з тестовою проєкцією без підписки, активною, майбутньою, згодою та підтвердженням. Помилка зі збереженою згодою 390/1440. Офлайн вправа й діалог зі знімком Івана українською на трьох ширинах і двох темах. Tab, Escape, перемикання мови й клавіатура перевірені.",
+    "Заміна заголовків у s05-03 та тексту в onboarding-entry пов'язана із запитом власника. У s13-08 виправлено фікстуру початку періоду та успішного Plus згідно з entitlements. Окремо заборонено Pro/Pro+ trial та повторну купівлю до закриття підписки.",
+    "Приватні матеріали не ввійшли в застосунок. Перевірено всі 48 кліпів у ffmpeg та всі переходи до пояснень у локальному Chrome без мережі. Кадри переглянуто вибірково з кожного фрагмента."
+  ],
+  "review": "Незалежна перевірка виявила пастку Tab, пропозицію дублювати майбутню підписку і непевну обіцянку тренера. Виправлено з регресійними сценаріями.",
+  "unverified": [
+    "Реальні оплати, ШІ, доступи провайдерів, права комерційної публікації й методика не перевірені. Інтерактивна вправа — демонстрація."
+  ],
+  "next_action": "S05-11 — чернетки програм за чотирма рівнями та вибір у кабінеті. Далі календар тренера перед S08-05.",
+  "push_status": "pending_at_commit",
+  "base_sha": "2ad9182c11de271bd32c2b48fc973e9b4e8786a4"
+}
