@@ -22,6 +22,7 @@ from studio.programs.prescriptions import ProgramExercise  # noqa: F401
 from studio.programs.targets import SetTarget  # noqa: F401
 from studio.programs.workouts import ProgramWorkout  # noqa: F401
 from studio.shared.idempotency import IdempotencyRecord  # noqa: F401
+from studio.training.models import TrainingSession  # noqa: F401
 
 
 def migrate(connection: Connection) -> None:

@@ -1,0 +1,40 @@
+{
+  "task_id": "S09-01",
+  "status": "done",
+  "changed_paths": [
+    "server/studio/training/__init__.py",
+    "server/studio/training/models.py",
+    "server/studio/training/routes.py",
+    "server/studio/training/start.py",
+    "server/alembic/versions/0039_sessions.py",
+    "server/tests/integration/training/test_session_start.py",
+    "server/studio/main.py",
+    "server/alembic/env.py",
+    "tools/check_migrations.py",
+    "server/tests/integration/database/test_migration_baseline.py",
+    "server/tests/integration/onboarding/test_entitlement_projection.py"
+  ],
+  "scope": "Серверний початок заняття з перевіркою ролі учня, власника, оплати і ревізії. Повтор відкриває ту саму сесію. Дві одночасні спроби не створюють два заняття. Вправи, одиниці, цілі й тексти зафіксовано без адрес медіа. Для реєстрації додано router, імпорти й перевірки схеми. Міграція 0039 після 0038, старий номер 0024 вже зайнятий.",
+  "red": {
+    "command": "pytest server/tests/integration/training/test_session_start.py -x",
+    "exit_code": 1,
+    "result": "test_repeat_start_same_session — POST повертав 404 замість 201. Після review окремо відтворено повтор з іншою роллю (201) та CheckViolation на межі нового періоду."
+  },
+  "green": {
+    "command": "pytest server/tests/integration/training/test_session_start.py",
+    "exit_code": 0,
+    "result": "15 passed на чистій PostgreSQL. Реальні транзакції, RLS, повтор, одночасний старт, скасування, відмова CSRF, роль, інша версія та два блоки з однаковою початковою позицією."
+  },
+  "regressions": [
+    "pytest server/tests/integration/training server/tests/integration/planning server/tests/integration/database server/tests/integration/onboarding/test_entitlement_projection.py server/tests/security/accounts/test_onboarding_entry.py — 215 passed. Перевірки міграцій tooling — 8 passed. Точний head 0039 звірено у двох тестах. Ruff check, format для нових файлів, mypy 108 і diff --check.",
+    "Виправлено підготовку тестів. Для нового тижня потрібна збережена анкета. Чужому учневі додано тестову підписку, щоб перевірити саме ізоляцію після оплати. Перевірки редагування історії й чужого заняття збережено.",
+    "tools.local_stack migrate test/dev і tools.local_runtime verify test/dev. Обидві локальні БД на 0039, відповідність моделей і права входу підтверджено."
+  ],
+  "review": "Незалежна перевірка виявила повтор після зміни ролі й порожній каталог при активації підписки під час запиту. Обидва випадки тепер перевіряються до повернення даних або запису. Повторна перевірка підтвердила правки.",
+  "unverified": [
+    "Тільки серверний старт за увімкненого training_write_ready. Інтерфейс виконання S09-07, без production і live оплат."
+  ],
+  "next_action": "S09-02 — збереження фактичного підходу й явного пропуску.",
+  "push_status": "pending_at_commit",
+  "base_sha": "216b2a27c6c75cbd407deb9b10f915ec28803dd8"
+}

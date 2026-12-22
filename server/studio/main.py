@@ -45,6 +45,7 @@ from studio.shared.http import (
 from studio.shared.idempotency import IdempotencyMismatch
 from studio.shared.logging import configure_access_logging
 from studio.shared.security import RequestAdmissionMiddleware, RequestBodyLimitMiddleware
+from studio.training.routes import router as training_router
 
 
 def create_app(settings: Settings | Mapping[str, object] | None = None) -> FastAPI:
@@ -110,6 +111,7 @@ def create_app(settings: Settings | Mapping[str, object] | None = None) -> FastA
     app.include_router(accounts_router)
     app.include_router(coach_router)
     app.include_router(planning_router)
+    app.include_router(training_router)
     app.include_router(catalog_router)
     app.include_router(published_router)
     app.include_router(program_router)
